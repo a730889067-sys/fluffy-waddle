@@ -41,14 +41,38 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Rebuild web assets from the source package
+      - name: Rebuild and update curriculum source
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p extracted
           cat .mutaqin-package.parts/part*.b64 | tr -d '\n\r ' | base64 --decode > /tmp/mutaqin.tar.xz
           tar -xJf /tmp/mutaqin.tar.xz -C extracted
+
+          cat mutaqin-android/updates/patch-v2.part*.b64 | tr -d '\n\r ' > /tmp/mutaqin-1.1.0.patch.xz.b64
+          echo "86c99ac950c604c251beee7ab4b1f542d478c0e4195a2b6c368ab1c52476ce7a  /tmp/mutaqin-1.1.0.patch.xz.b64" | sha256sum --check
+          base64 --decode /tmp/mutaqin-1.1.0.patch.xz.b64 > /tmp/mutaqin-1.1.0.patch.xz
+          xz --decompress --stdout /tmp/mutaqin-1.1.0.patch.xz > /tmp/mutaqin-1.1.0.patch
+          patch --batch --forward -p1 -d extracted < /tmp/mutaqin-1.1.0.patch
+
           test -f extracted/mutaqin/yemen-content.js
           python mutaqin-android/prepare_android.py
+
+      - name: Validate bundled curriculum content
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("mutaqin-android/app/src/main/assets/www/yemen-content.js")
+          s = p.read_text(encoding="utf-8")
+          for token in ["books:", "subjects:", "notes:", "questions:", "exams:", "governorates:"]:
+              if token not in s:
+                  raise SystemExit(f"Missing curriculum section: {token}")
+          if s.count("question:") < 30:
+              raise SystemExit("Question bank is unexpectedly small")
+          print("Curriculum bundle contains the expected sections.")
+          PY
 
       - name: Build installable Android APK
         run: gradle --no-daemon -p mutaqin-android assembleDebug
@@ -56,9 +80,12 @@ jobs:
       - name: Prepare APK artifact
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
           cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.1.0.apk
           test -s dist/Mutaqin-1.1.0.apk
+          unzip -t dist/Mutaqin-1.1.0.apk >/dev/null
+          unzip -l dist/Mutaqin-1.1.0.apk | grep -q 'assets/www/yemen-content.js'
           sha256sum dist/Mutaqin-1.1.0.apk
 
       - name: Upload APK
