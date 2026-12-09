@@ -21,7 +21,11 @@
       "subject": "الكيمياء",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24964"
+      "url": "https://t.me/YemenEducationC/24964",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj",
+      "previewUrl": "https://drive.google.com/file/d/1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj/preview",
+      "downloadPage": "https://www.alktab24.com/books/كتاب-الكيمياء-الصف-الثالث-الثانوي/",
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
     },
     {
       "title": "كتاب الحديث",
@@ -42,14 +46,22 @@
       "subject": "الفيزياء",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24967"
+      "url": "https://t.me/YemenEducationC/24967",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE",
+      "previewUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "downloadPage": "https://www.alktab24.com/books/كتاب-الفيزياء-الصف-الثالث-الثانوي/",
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
     },
     {
       "title": "كتاب الأحياء",
       "subject": "الأحياء",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24968"
+      "url": "https://t.me/YemenEducationC/24968",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK",
+      "previewUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "downloadPage": "https://www.alktab24.com/books/كتاب-الاحياء-الصف-الثالث-الثانوي-اليمن/",
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
     },
     {
       "title": "كتاب الرياضيات",
@@ -57,7 +69,11 @@
       "edition": "مكتبة الوزارة",
       "source": "إدارة التعليم الإلكتروني - وزارة التربية والتعليم",
       "url": "https://e-learning-moe.edu.ye/book.php",
-      "note": "افتح المكتبة وحدد الصف الثالث الثانوي العلمي"
+      "note": "افتح المكتبة وحدد الصف الثالث الثانوي العلمي",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1BlvbcuanoGbTM677-O5VkMwQLGjedLHR",
+      "previewUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview",
+      "downloadPage": "https://www.alktab24.online/",
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
     },
     {
       "title": "كتاب اللغة العربية",
@@ -530,6 +546,374 @@
       "url": "https://t.me/YemenEducationC/15378",
       "format": "PDF",
       "hasAnswers": false
+    }
+  ],
+  "bookLessons": [
+    {
+      "id": "phy-momentum",
+      "subject": "الفيزياء",
+      "book": "كتاب الفيزياء 2026",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "كمية التحرك",
+      "excerpt": "كمية التحرك الخطي للجسم تساوي كتلة الجسم في سرعته. وكمية التحرك كمية متجهة، ويكون اتجاهها باتجاه سرعة الجسم المتحرك.",
+      "source": "نص مستخرج من محتوى كتاب الفيزياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الفيزياء-الصف-الثالث-الثانوي/",
+      "page": null
+    },
+    {
+      "id": "phy-conservation",
+      "subject": "الفيزياء",
+      "book": "كتاب الفيزياء 2026",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "مبدأ حفظ كمية التحرك الخطي",
+      "excerpt": "ينص مبدأ حفظ كمية التحرك الخطي على أن كمية التحرك الكلية للأجسام المتصادمة قبل التصادم تساوي كمية التحرك الكلية لها بعد التصادم.",
+      "source": "نص مستخرج من محتوى كتاب الفيزياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الفيزياء-الصف-الثالث-الثانوي/",
+      "page": null
+    },
+    {
+      "id": "bio-neuron",
+      "subject": "الأحياء",
+      "book": "كتاب الأحياء 2026",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "الإحساس في الكائنات وحيدة الخلية",
+      "excerpt": "الإحساس خاصية من خواص بروتوبلازم الكائن الحي. الأميبا تحس بالمؤثرات في الوسط الذي تعيش فيه عن طريق بروتوبلازم خليتها، فتتحرك نحو الغذاء وتنفر من الضوء الشديد وتبتعد عن المواد الكيميائية عالية التركيز.",
+      "source": "نص مستخرج من محتوى كتاب الأحياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الاحياء-الصف-الثالث-الثانوي-اليمن/",
+      "page": null
+    },
+    {
+      "id": "bio-paramecium",
+      "subject": "الأحياء",
+      "book": "كتاب الأحياء 2026",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "استقبال المؤثرات في البراميسيوم",
+      "excerpt": "في الطلائعيات الهدبية كالبراميسيوم تتصل أهدابها بحبيبات قاعدية مغمورة في بروتوبلازم البراميسيوم، وتتصل هذه الحبيبات ببعضها بخيوط دقيقة تنتقل خلالها المؤثرات الحسية إلى الحبيبات التي تتصل بدورها بالأهداب فتسبب حركتها.",
+      "source": "نص مستخرج من محتوى كتاب الأحياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الاحياء-الصف-الثالث-الثانوي-اليمن/",
+      "page": null
+    },
+    {
+      "id": "bio-internal",
+      "subject": "الأحياء",
+      "book": "كتاب الأحياء 2026",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "وظيفة الجهازين العصبي والهرموني",
+      "excerpt": "تتم السيطرة والتنظيم للمحافظة على ثبات الوضع الداخلي بواسطة الجهازين العصبي والهرموني، والتنظيم عن طريق الأعصاب يكون عادة أسرع من التنظيم عن طريق الهرمونات.",
+      "source": "نص مستخرج من محتوى كتاب الأحياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الاحياء-الصف-الثالث-الثانوي-اليمن/",
+      "page": null
+    },
+    {
+      "id": "chem-electron",
+      "subject": "الكيمياء",
+      "book": "كتاب الكيمياء 2026",
+      "unit": "الوحدة الأولى: العناصر الانتقالية",
+      "lesson": "التركيب الإلكتروني وحالات التأكسد",
+      "excerpt": "يذكر الكتاب أن الغلاف الفرعي d يتم ملؤه تدريجيًا في عناصر السلسلة الانتقالية الرئيسة الأولى، ويذكر الكروم والنحاس ضمن الاستثناءات في التوزيع الإلكتروني.",
+      "source": "نص مستخرج من محتوى كتاب الكيمياء للثالث الثانوي",
+      "bookUrl": "https://drive.google.com/file/d/1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj/preview",
+      "sourcePage": "https://www.alktab24.com/books/كتاب-الكيمياء-الصف-الثالث-الثانوي/",
+      "page": null
+    }
+  ],
+  "bookQuestions": [
+    {
+      "id": "q-phy-1",
+      "subject": "الفيزياء",
+      "lessonId": "phy-momentum",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "كمية التحرك",
+      "question": "وفق تعريف الكتاب، كمية التحرك الخطي للجسم تساوي:",
+      "options": [
+        "كتلة الجسم في سرعته",
+        "اتجاه سرعة الجسم المتحرك",
+        "كمية متجهة",
+        "كمية التحرك الكلية قبل التصادم وبعده"
+      ],
+      "answer": 0,
+      "explanation": "يوضح الكتاب أن كمية التحرك الخطي تساوي كتلة الجسم في سرعته.",
+      "sourceExcerpt": "كمية التحرك الخطي للجسم تساوي كتلة الجسم في سرعته.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    },
+    {
+      "id": "q-phy-2",
+      "subject": "الفيزياء",
+      "lessonId": "phy-momentum",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "كمية التحرك",
+      "question": "ما نوع كمية التحرك كما ورد في الكتاب؟",
+      "options": [
+        "كمية متجهة",
+        "اتجاه سرعة الجسم",
+        "كتلة الجسم",
+        "التصادم"
+      ],
+      "answer": 0,
+      "explanation": "يذكر النص أن كمية تحرك أي جسم تكون كمية متجهة.",
+      "sourceExcerpt": "كمية تحرك أي جسم تكون كمية متجهة.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    },
+    {
+      "id": "q-phy-3",
+      "subject": "الفيزياء",
+      "lessonId": "phy-momentum",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "كمية التحرك",
+      "question": "يكون اتجاه كمية التحرك باتجاه:",
+      "options": [
+        "سرعة الجسم المتحرك",
+        "كتلة الجسم",
+        "كمية التحرك الكلية",
+        "التصادم"
+      ],
+      "answer": 0,
+      "explanation": "ينص النص على أن اتجاه كمية التحرك يكون باتجاه سرعة الجسم المتحرك.",
+      "sourceExcerpt": "يكون اتجاهها باتجاه سرعة الجسم المتحرك.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    },
+    {
+      "id": "q-phy-4",
+      "subject": "الفيزياء",
+      "lessonId": "phy-conservation",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "مبدأ حفظ كمية التحرك الخطي",
+      "question": "وفق مبدأ حفظ كمية التحرك الخطي، فإن كمية التحرك الكلية للأجسام المتصادمة قبل التصادم:",
+      "options": [
+        "تساوي كميتها الكلية بعد التصادم",
+        "تكون أقل من بعدها دائمًا",
+        "تتغير دائمًا إلى صفر",
+        "لا ترتبط بالتصادم"
+      ],
+      "answer": 0,
+      "explanation": "هذا هو نص مبدأ حفظ كمية التحرك كما أورده الكتاب.",
+      "sourceExcerpt": "كمية التحرك الكلية للأجسام المتصادمة قبل التصادم تساوي كمية التحرك الكلية لها بعد التصادم.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    },
+    {
+      "id": "q-bio-1",
+      "subject": "الأحياء",
+      "lessonId": "bio-neuron",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "الإحساس في الكائنات وحيدة الخلية",
+      "question": "الإحساس في الكائنات وحيدة الخلية خاصية من خواص:",
+      "options": [
+        "بروتوبلازم الكائن الحي",
+        "الأهداب",
+        "الحبيبات القاعدية",
+        "الشق التشابكي"
+      ],
+      "answer": 0,
+      "explanation": "يذكر الكتاب أن الإحساس خاصية من خواص بروتوبلازم الكائن الحي.",
+      "sourceExcerpt": "الإحساس خاصية من خواص بروتوبلازم الكائن الحي.",
+      "book": "كتاب الأحياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "page": null
+    },
+    {
+      "id": "q-bio-2",
+      "subject": "الأحياء",
+      "lessonId": "bio-neuron",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "الإحساس في الكائنات وحيدة الخلية",
+      "question": "تستشعر الأميبا المؤثرات في الوسط عن طريق:",
+      "options": [
+        "بروتوبلازم خليتها",
+        "أهدابها",
+        "حبيبات قاعدية",
+        "الشق التشابكي"
+      ],
+      "answer": 0,
+      "explanation": "يوضح النص أن الأميبا تستشعر المؤثرات عن طريق بروتوبلازم خليتها.",
+      "sourceExcerpt": "الأميبا تحس بالمؤثرات في الوسط الذي تعيش فيه عن طريق بروتوبلازم خليتها.",
+      "book": "كتاب الأحياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "page": null
+    },
+    {
+      "id": "q-bio-3",
+      "subject": "الأحياء",
+      "lessonId": "bio-neuron",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "الإحساس في الكائنات وحيدة الخلية",
+      "question": "بحسب النص، تتجه الأميبا نحو:",
+      "options": [
+        "الغذاء",
+        "الضوء الشديد",
+        "المواد الكيميائية عالية التركيز",
+        "الابتعاد عن الغذاء"
+      ],
+      "answer": 0,
+      "explanation": "يذكر الكتاب أنها تتحرك نحو الغذاء وتنفر من الضوء الشديد وتبتعد عن المواد الكيميائية عالية التركيز.",
+      "sourceExcerpt": "تتحرك نحو الغذاء، وتنفر من الضوء الشديد وتبتعد عن المواد الكيميائية عالية التركيز.",
+      "book": "كتاب الأحياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "page": null
+    },
+    {
+      "id": "q-bio-4",
+      "subject": "الأحياء",
+      "lessonId": "bio-paramecium",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "استقبال المؤثرات في البراميسيوم",
+      "question": "تتصل أهداب البراميسيوم بحبيبات قاعدية مغمورة في:",
+      "options": [
+        "بروتوبلازم البراميسيوم",
+        "الدم",
+        "العظام",
+        "النسيج العضلي"
+      ],
+      "answer": 0,
+      "explanation": "ورد في نص الكتاب أن الحبيبات القاعدية مغمورة في بروتوبلازم البراميسيوم.",
+      "sourceExcerpt": "تتصل أهدابها بحبيبات قاعدية مغمورة في بروتوبلازم البراميسيوم.",
+      "book": "كتاب الأحياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "page": null
+    },
+    {
+      "id": "q-bio-5",
+      "subject": "الأحياء",
+      "lessonId": "bio-internal",
+      "unit": "الوحدة الأولى: الجهاز العصبي",
+      "lesson": "وظيفة الجهازين العصبي والهرموني",
+      "question": "أي نوع من التنظيم يكون عادة أسرع بحسب الكتاب؟",
+      "options": [
+        "التنظيم عن طريق الأعصاب",
+        "التنظيم عن طريق الهرمونات",
+        "كلاهما بالسرعة نفسها",
+        "لا يحدث تنظيم"
+      ],
+      "answer": 0,
+      "explanation": "ينص النص على أن التنظيم عن طريق الأعصاب يكون عادة أسرع من التنظيم عن طريق الهرمونات.",
+      "sourceExcerpt": "التنظيم عن طريق الأعصاب يكون عادة أسرع من التنظيم عن طريق الهرمونات.",
+      "book": "كتاب الأحياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
+      "page": null
+    },
+    {
+      "id": "q-chem-1",
+      "subject": "الكيمياء",
+      "lessonId": "chem-electron",
+      "unit": "الوحدة الأولى: العناصر الانتقالية",
+      "lesson": "التركيب الإلكتروني وحالات التأكسد",
+      "question": "ما العنصران اللذان يذكرهما نص الكتاب ضمن استثناءات التوزيع الإلكتروني؟",
+      "options": [
+        "الكروم والنحاس",
+        "الكروم فقط",
+        "النحاس فقط",
+        "الحديد فقط"
+      ],
+      "answer": 0,
+      "explanation": "النص المتاح من الكتاب يذكر الكروم والنحاس ضمن الاستثناءات في التوزيع الإلكتروني.",
+      "sourceExcerpt": "باستثناء الكروم والنحاس فهما شاذان.",
+      "book": "كتاب الكيمياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj/preview",
+      "page": null
+    }
+  ],
+  "laws": [
+    {
+      "id": "law-phy-momentum",
+      "subject": "الفيزياء",
+      "title": "تعريف كمية التحرك الخطي",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "كمية التحرك",
+      "statement": "كمية التحرك الخطي للجسم تساوي كتلة الجسم في سرعته.",
+      "sourceExcerpt": "كمية التحرك الخطي للجسم تساوي كتلة الجسم في سرعته.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    },
+    {
+      "id": "law-phy-conservation",
+      "subject": "الفيزياء",
+      "title": "مبدأ حفظ كمية التحرك الخطي",
+      "unit": "الوحدة الأولى: كمية التحرك والمقذوفات",
+      "lesson": "مبدأ حفظ كمية التحرك الخطي",
+      "statement": "كمية التحرك الكلية للأجسام المتصادمة قبل التصادم تساوي كمية التحرك الكلية لها بعد التصادم.",
+      "sourceExcerpt": "كمية التحرك الكلية للأجسام المتصادمة قبل التصادم تساوي كمية التحرك الكلية لها بعد التصادم.",
+      "book": "كتاب الفيزياء 2026",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
+      "page": null
+    }
+  ],
+  "lawTopics": [
+    {
+      "id": "math-complex",
+      "subject": "الرياضيات",
+      "topic": "الأعداد المركبة والقوى والجذور",
+      "unit": "الوحدة الأولى",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "math-counting",
+      "subject": "الرياضيات",
+      "topic": "مبدأ العد والتباديل والتوافيق",
+      "unit": "الوحدة الثانية",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "math-prob",
+      "subject": "الرياضيات",
+      "topic": "الاحتمالات وقانون الاحتمال الثنائي",
+      "unit": "الوحدة الثالثة",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "math-conics",
+      "subject": "الرياضيات",
+      "topic": "القطوع المخروطية",
+      "unit": "الوحدة الرابعة",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "math-diff",
+      "subject": "الرياضيات",
+      "topic": "التفاضل والمشتقات",
+      "unit": "الوحدة السادسة",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "math-integral",
+      "subject": "الرياضيات",
+      "topic": "التكامل المحدد وغير المحدد",
+      "unit": "الوحدة السابعة",
+      "bookUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview"
+    },
+    {
+      "id": "phy-mom",
+      "subject": "الفيزياء",
+      "topic": "كمية التحرك وحفظ كمية التحرك",
+      "unit": "الوحدة الأولى",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview"
+    },
+    {
+      "id": "phy-ac",
+      "subject": "الفيزياء",
+      "topic": "دوائر التيار المتردد والمفاعلة",
+      "unit": "الوحدة الثانية",
+      "bookUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview"
+    },
+    {
+      "id": "chem-heat",
+      "subject": "الكيمياء",
+      "topic": "الطاقة الحرارية وحساب حرارة التفاعل",
+      "unit": "الوحدة الثانية - حساب حرارة التفاعل",
+      "bookUrl": "https://drive.google.com/file/d/1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj/preview",
+      "page": 36
     }
   ]
 }

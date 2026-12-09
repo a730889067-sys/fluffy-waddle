@@ -3,16 +3,23 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(_){return fallback}};
 const store=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let catalog={books:[],exams:[],questionBanks:[]};
+let catalog={books:[],exams:[],questionBanks:[],bookQuestions:[],bookLessons:[],laws:[],lawTopics:[]};
 let history=read('mutaqin-download-history',[]),sessions=read('mutaqin-focus-sessions',[]),distractions=read('mutaqin-distractions',[]),reviews=read('mutaqin-reviews',[]),reflections=read('mutaqin-reflections',[]);
-let selectedPreset='25',timer=null,tickId=null,pendingReviewId=null,wakeLock=null;
+let selectedPreset='25',timer=null,tickId=null,pendingReviewId=null,wakeLock=null,currentQuestion=null;
 const presets={'25':{focus:25,rest:5,label:'25 / 5'},'45':{focus:45,rest:10,label:'45 / 10'},'50':{focus:50,rest:10,label:'50 / 10'},'flow':{focus:0,rest:5,label:'مرن'}};
-function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'&&['t.me','e-learning-moe.edu.ye'].includes(u.hostname)}catch(_){return false}}
+function safeUrl(v){try{return new URL(v).protocol==='https:'}catch(_){return false}}
+function openSource(url,title){
+ if(!safeUrl(url))return;
+ if(window.MutaqinAndroid&&MutaqinAndroid.openSource)MutaqinAndroid.openSource(url,title||'مصدر تعليمي');
+ else window.open(url,'_blank','noopener');
+}
 function resourceCard(x,type){
  const url=String(x.url||'');if(!safeUrl(url))return '';
- const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح المصدر للحصول على ملف PDF';
- const action=type==='book'?'فتح الكتاب وتنزيله':'فتح ملف الأسئلة أو النموذج';
- return '<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.title)+'</b><span class="resource-sub">'+esc(x.subject||'')+'</span></div><span class="tag">'+esc(badge)+'</span></div><p>'+esc(detail)+'</p><div class="resource-foot"><small>'+esc(x.source||'مصدر تعليمي منشور')+'</small><a class="resource-action" href="'+esc(url)+'" data-source="'+esc(x.title)+'">'+action+' ↗</a></div></article>';
+ const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح مصدر الملف',source=x.source||'مصدر تعليمي';
+ const download=x.downloadUrl&&safeUrl(x.downloadUrl)
+  ?'<button class="resource-action primary-action" data-download-url="'+esc(x.downloadUrl)+'" data-download-title="'+esc(x.title)+'.pdf" data-download-referer="'+esc(x.downloadPage||url)+'">تنزيل PDF</button>'
+  :'';
+ return '<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.title)+'</b><span class="resource-sub">'+esc(x.subject||'')+'</span></div><span class="tag">'+esc(badge)+'</span></div><p>'+esc(detail)+'</p><div class="resource-foot"><small>'+esc(source)+'</small><div class="resource-actions">'+download+'<button class="resource-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">فتح داخل مُتقِن</button></div></div>'+(x.downloadSource?'<small class="source-note">'+esc(x.downloadSource)+'</small>':'')+'</article>';
 }
 function renderBooks(q=''){
  const items=catalog.books.filter(x=>(x.title+' '+x.subject+' '+x.edition).toLowerCase().includes(q.toLowerCase()));
@@ -20,45 +27,92 @@ function renderBooks(q=''){
  $('#bookCount').textContent=items.length+' كتاب';$('#homeBookCount').textContent=catalog.books.length+' كتاب/مصدر';
 }
 function allQuestionFiles(){return [...(catalog.exams||[]),...(catalog.questionBanks||[])];}
-function populateExamSubjects(){
- const s=$('#examSubject');if(!s)return;const v=s.value;
- const names=[...new Set(allQuestionFiles().map(x=>x.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
- s.innerHTML='<option value="">كل المواد</option>'+names.map(x=>'<option>'+esc(x)+'</option>').join('');if(names.includes(v))s.value=v;
-}
+function populateExamSubjects(){const s=$('#examSubject');if(!s)return;const v=s.value;const names=[...new Set(allQuestionFiles().map(x=>x.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));s.innerHTML='<option value="">كل المواد</option>'+names.map(x=>'<option>'+esc(x)+'</option>').join('');if(names.includes(v))s.value=v}
 function renderExams(q=''){
- const sub=$('#examSubject')?.value||'';
- const items=allQuestionFiles().filter(x=>(!sub||x.subject===sub)&&(x.title+' '+x.subject+' '+(x.year||'')+' '+(x.source||'')).toLowerCase().includes(q.toLowerCase()));
+ const sub=$('#examSubject')?.value||'',items=allQuestionFiles().filter(x=>(!sub||x.subject===sub)&&(x.title+' '+x.subject+' '+(x.year||'')+' '+(x.source||'')).toLowerCase().includes(q.toLowerCase()));
  $('#examList').innerHTML=items.map(x=>resourceCard(x,'exam')).join('')||'<div class="empty">لا توجد ملفات مطابقة. جرّب مادة أخرى.</div>';
- $('#examCount').textContent=items.length+' ملف';$('#homeExamCount').textContent=items.length+' ملفًا متاحًا';
+ $('#examCount').textContent=items.length+' ملف';$('#homeExamCount').textContent=allQuestionFiles().length+' ملفًا';
 }
-function renderDownloads(){const el=$('#downloadList');if(!el)return;el.innerHTML=history.length?history.slice().reverse().map(x=>'<article class="resource-card"><b>'+esc(x.name)+'</b><p>فتحت المصدر في '+esc(x.time)+'</p></article>').join(''):'<div class="empty">لم تفتح أي مصدر بعد.</div>'}
+function formatBytes(n){if(!n||n<0)return 'الحجم غير معروف';if(n<1024)return n+' بايت';if(n<1048576)return (n/1024).toFixed(1)+' كيلوبايت';return (n/1048576).toFixed(1)+' ميجابايت'}
+function getNativeDownloads(){try{if(window.MutaqinAndroid&&MutaqinAndroid.getDownloadsSnapshot)return JSON.parse(MutaqinAndroid.getDownloadsSnapshot()||'[]')}catch(_){}return []}
+function renderDownloads(){
+ const el=$('#downloadList');if(!el)return;const items=getNativeDownloads().slice().reverse();
+ el.innerHTML=items.length?items.map(x=>{const failed=x.status===16,done=x.status===8,progress=x.progress||0;return '<article class="download-card"><div class="download-head"><b>'+esc(x.name)+'</b><span class="download-status '+(done?'done':failed?'failed':'active')+'">'+esc(x.statusText||'جارٍ التنزيل')+'</span></div><div class="download-meta">'+formatBytes(x.downloaded)+' من '+formatBytes(x.total)+'</div><div class="download-progress"><span style="width:'+(done?100:progress)+'%"></span></div><div class="download-meta">'+(done?'اكتمل الملف وحُفظ في Downloads/Mutaqin':failed?'تعذر إكمال الملف. أعد المحاولة من صفحة المصدر.':(x.total>0?progress+'%':'جارٍ الاتصال بالمصدر'))+'</div></article>'}).join(''):'<div class="empty">لا توجد تنزيلات بعد. افتح كتابًا واضغط «تنزيل PDF»، أو افتح المصدر واضغط ملف PDF داخله. ستظهر هنا حالة كل ملف.</div>';
+}
+function refreshDownloads(){renderDownloads()}
 function switchTab(id){$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$$('.view').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='downloads')renderDownloads()}
+window.showDownloadsTab=()=>switchTab('downloads');window.refreshDownloads=refreshDownloads;
 $$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
 $('#bookSearch')?.addEventListener('input',e=>renderBooks(e.target.value));
 $('#examSearch')?.addEventListener('input',e=>renderExams(e.target.value));
 $('#examSubject')?.addEventListener('change',()=>renderExams($('#examSearch').value));
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-source]');if(a){history.push({name:a.dataset.source,time:new Date().toLocaleString('ar-YE')});store('mutaqin-download-history',history)}});
-$('#clearDownloads')?.addEventListener('click',()=>{history=[];store('mutaqin-download-history',history);renderDownloads()});
+$('#refreshDownloads')?.addEventListener('click',refreshDownloads);
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-download-url]');
+ if(d){e.preventDefault();const url=d.dataset.downloadUrl,title=d.dataset.downloadTitle,referer=d.dataset.downloadReferer||'';if(window.MutaqinAndroid&&MutaqinAndroid.startDownload){MutaqinAndroid.startDownload(url,title,referer);switchTab('downloads');setTimeout(refreshDownloads,500)}else openSource(url,title);return}
+ const a=e.target.closest('[data-open-source]');
+ if(a){e.preventDefault();history.push({name:a.dataset.sourceTitle,time:new Date().toLocaleString('ar-YE')});store('mutaqin-download-history',history);openSource(a.dataset.openSource,a.dataset.sourceTitle);return}
+ const q=e.target.closest('[data-question-id]');if(q){showBookQuestion(q.dataset.questionId);return}
+ const law=e.target.closest('[data-law-id]');if(law){const item=(catalog.laws||[]).find(x=>x.id===law.dataset.lawId);if(item)showLawDetail(item);return}
+ const topic=e.target.closest('[data-law-topic]');if(topic){const item=(catalog.lawTopics||[]).find(x=>x.id===topic.dataset.lawTopic);if(item)openSource(item.bookUrl,'كتاب '+item.subject+' · '+item.topic);return}
+ const choice=e.target.closest('[data-answer-index]');if(choice){selectBookAnswer(choice);return}
+ const lesson=e.target.closest('[data-open-lesson]');if(lesson){const item=(catalog.bookLessons||[]).find(x=>x.id===lesson.dataset.openLesson);if(item)showLessonDetail(item);return}
+ const link=e.target.closest('a[href^="https://"]');if(link&&!link.dataset.source&&!link.dataset.openSource){e.preventDefault();openSource(link.href,link.textContent.trim()||'مصدر تعليمي');}
+});
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[ؤئ]/g,'ء').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
-function detectSubject(q){const n=norm(q),pairs=[['الأحياء',['احياء','خلية','وراثة','نبات','حيوان']],['الفيزياء',['فيزياء','حركة','كهرباء','مغناطيس','ضوء']],['الكيمياء',['كيمياء','ذرة','رابطة','تفاعل']],['الرياضيات',['رياضيات','جبر','هندسة','تفاضل','تكامل','اعداد مركبة','احتمالات']],['اللغة العربية',['عربي','نحو','بلاغة','ادب']],['اللغة الإنجليزية',['انجليزي','english','grammar']],['التربية الإسلامية',['اسلامية','حديث','ايمان']],['القرآن الكريم',['قران','تجويد']]];for(const [s,terms] of pairs)if(terms.some(t=>n.includes(norm(t))))return s;return ''}
+function detectSubject(q){const n=norm(q),pairs=[['الأحياء',['احياء','خلية','وراثة','نبات','حيوان','الجهاز العصبي']],['الفيزياء',['فيزياء','حركة','كهرباء','مغناطيس','ضوء','كمية التحرك']],['الكيمياء',['كيمياء','ذرة','رابطة','تفاعل','العناصر الانتقالية']],['الرياضيات',['رياضيات','جبر','هندسة','تفاضل','تكامل','اعداد مركبة','احتمالات']],['اللغة العربية',['عربي','نحو','بلاغة','ادب']],['اللغة الإنجليزية',['انجليزي','english','grammar']],['التربية الإسلامية',['اسلامية','حديث','ايمان']],['القرآن الكريم',['قران','تجويد']]];for(const [s,terms] of pairs)if(terms.some(t=>n.includes(norm(t))))return s;return ''}
+function renderBookQuestions(q=''){
+ const sub=$('#questionSubject')?.value||detectSubject(q),tokens=norm(q).split(' ').filter(t=>t.length>1&&!['درس','الوحدة','الثالث','الثانوي','مادة'].includes(t));
+ const items=(catalog.bookQuestions||[]).filter(x=>(!sub||x.subject===sub)&&(!tokens.length||tokens.some(t=>norm(x.lesson+' '+x.unit+' '+x.question).includes(t))));
+ $('#bookQuestionList').innerHTML=items.length?items.map(x=>'<button class="question-card" data-question-id="'+esc(x.id)+'"><span class="question-subject">'+esc(x.subject)+' · '+esc(x.unit)+'</span><b>'+esc(x.question)+'</b><small>'+esc(x.lesson)+' · من '+esc(x.book)+'</small><em>افتح السؤال والشرح والدرس ←</em></button>').join(''):'<div class="empty">لا توجد أسئلة موثقة من نص الكتاب المطابق لهذا الدرس حتى الآن. لن أُنشئ أسئلة من خارج الكتاب.</div>';
+}
+function renderLessons(q=''){
+ const sub=$('#questionSubject')?.value||detectSubject(q),tokens=norm(q).split(' ').filter(t=>t.length>1);
+ const items=(catalog.bookLessons||[]).filter(x=>(!sub||x.subject===sub)&&(!tokens.length||tokens.some(t=>norm(x.lesson+' '+x.unit+' '+x.excerpt).includes(t))));
+ $('#bookLessonList').innerHTML=items.length?items.map(x=>'<button class="lesson-card" data-open-lesson="'+esc(x.id)+'"><b>'+esc(x.lesson)+'</b><small>'+esc(x.subject)+' · '+esc(x.unit)+'</small></button>').join(''):'<div class="empty">لا يوجد درس مفهرس مطابق في النص المتاح.</div>';
+}
+let currentQuestion=null;
+function showBookQuestion(id){
+ const q=(catalog.bookQuestions||[]).find(x=>x.id===id);if(!q)return;currentQuestion=q;
+ $('#bookQuestionDetail').innerHTML='<article class="panel question-detail"><span class="tag">'+esc(q.subject)+' · '+esc(q.unit)+'</span><h2>'+esc(q.question)+'</h2><div class="answer-options">'+q.options.map((o,i)=>'<button class="answer-option" data-answer-index="'+i+'">'+String.fromCharCode(1571+i)+'. '+esc(o)+'</button>').join('')+'</div><div id="answerFeedback"></div><div class="source-reference"><b>موضعه في الكتاب</b><p>'+esc(q.book)+' · '+esc(q.unit)+' · '+esc(q.lesson)+'</p><p class="muted">'+(q.page?'صفحة '+esc(q.page):'رقم الصفحة لم يثبت في النص المفهرس؛ لم أضع رقمًا تخمينيًا.')+'</p><button class="resource-action" data-open-lesson="'+esc(q.lessonId)+'">فتح شرح الدرس في الكتاب</button></div></article>';
+ $('#bookQuestionDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function selectBookAnswer(btn){
+ if(!currentQuestion)return;const selected=Number(btn.dataset.answerIndex),correct=selected===currentQuestion.answer;
+ $$('#bookQuestionDetail .answer-option').forEach((el,i)=>{el.disabled=true;el.classList.toggle('correct',i===currentQuestion.answer);el.classList.toggle('wrong',i===selected&&!correct)});
+ $('#answerFeedback').innerHTML='<div class="answer-feedback '+(correct?'right':'wrong')+'"><b>'+(correct?'إجابة صحيحة':'الإجابة الصحيحة: '+esc(currentQuestion.options[currentQuestion.answer]))+'</b><p>'+esc(currentQuestion.explanation)+'</p><p class="book-excerpt">«'+esc(currentQuestion.sourceExcerpt)+'»</p><small>المصدر: '+esc(currentQuestion.book)+' · '+esc(currentQuestion.lesson)+'</small></div>';
+}
+function showLessonDetail(item){
+ $('#bookQuestionDetail').innerHTML='<article class="panel question-detail"><span class="tag">'+esc(item.subject)+' · '+esc(item.unit)+'</span><h2>'+esc(item.lesson)+'</h2><p>'+esc(item.excerpt)+'</p><div class="source-reference"><b>المرجع</b><p>'+esc(item.book)+' · '+esc(item.unit)+'</p><p class="muted">'+(item.page?'صفحة '+esc(item.page):'لم يثبت رقم الصفحة من النسخة النصية المتاحة.')+'</p><button class="resource-action" data-open-source="'+esc(item.bookUrl)+'" data-source-title="'+esc(item.lesson)+'">فتح الكتاب داخل مُتقِن</button></div></article>';
+ $('#bookQuestionDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showLawDetail(item){
+ $('#lawDetail').innerHTML='<article class="panel law-detail"><span class="tag">'+esc(item.subject)+' · '+esc(item.unit)+'</span><h2>'+esc(item.title)+'</h2><p class="law-statement">'+esc(item.statement)+'</p><div class="source-reference"><b>من الكتاب</b><p>'+esc(item.book)+' · '+esc(item.lesson)+'</p><p class="book-excerpt">«'+esc(item.sourceExcerpt)+'»</p><p class="muted">'+(item.page?'صفحة '+esc(item.page):'لم يثبت رقم الصفحة من النسخة النصية المتاحة.')+'</p><button class="resource-action" data-open-source="'+esc(item.bookUrl)+'" data-source-title="'+esc(item.lesson)+'">فتح موضع القانون في الكتاب</button></div></article>';
+ $('#lawDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderLaws(){
+ const sub=$('#lawSubject')?.value||'',laws=(catalog.laws||[]).filter(x=>!sub||x.subject===sub);
+ $('#lawList').innerHTML=laws.length?laws.map(x=>'<button class="law-card" data-law-id="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.subject)+' · '+esc(x.unit)+'</small><em>عرض نص القانون من الكتاب ←</em></button>').join(''):'<div class="empty">لا توجد صيغة قانون موثقة في النص المستخرج لهذه المادة بعد. افتح فهرس الموضوعات أدناه للوصول إلى موضعها في الكتاب؛ لن أضيف معادلة من خارج المنهج.</div>';
+ const topics=(catalog.lawTopics||[]).filter(x=>!sub||x.subject===sub);
+ $('#lawTopics').innerHTML=topics.map(x=>'<button class="lesson-card" data-law-topic="'+esc(x.id)+'"><b>'+esc(x.topic)+'</b><small>'+esc(x.subject)+' · '+esc(x.unit)+'</small></button>').join('');
+}
 function showQuestionResults(){
  const q=$('#lessonQuery').value.trim(),chosen=$('#questionSubject').value,subject=chosen||detectSubject(q),out=$('#questionResults');
- if(!q&&!subject){out.innerHTML='<div class="empty">اكتب اسم الدرس أو اختر المادة أولًا.</div>';return;}
+ if(!q&&!subject){out.innerHTML='<div class="empty">اكتب اسم الدرس أو اختر المادة أولًا.</div>';renderBookQuestions('');renderLessons('');return;}
  const tokens=norm(q).split(' ').filter(t=>t.length>1&&!['درس','الوحدة','الثالث','الثانوي','مادة'].includes(t));
  let pool=(catalog.questionBanks||[]).filter(x=>!subject||x.subject===subject||x.subject==='مواد أدبية وإسلامية');
  let ranked=pool.map(x=>{const hay=norm([x.title,x.subject,x.coverage,...(x.topics||[])].join(' '));return {...x,_hits:tokens.filter(t=>hay.includes(t)).length}}).filter(x=>!tokens.length||x._hits>0).sort((a,b)=>b._hits-a._hits);
- const exact=ranked.length>0&&tokens.length>0;
- let results=ranked;
- if(!results.length&&subject)results=pool;
- if(!results.length&&subject)results=(catalog.exams||[]).filter(x=>x.subject===subject);
- const msg=exact?'<div class="result-note good">وجدت ملفات منشورة تطابق كلمات من اسم الدرس أو موضوعه.</div>':'<div class="result-note">لم أجد ملفًا مفهرسًا باسم الدرس نفسه. هذه أقرب بنوك الأسئلة والنماذج المنشورة للمادة؛ افتح الملف وابحث داخله عن عنوان الدرس. لا توجد أسئلة مولّدة.</div>';
- out.innerHTML=results.length?msg+results.map(x=>resourceCard(x,'exam')).join(''):'<div class="empty">لا توجد ملفات مفهرسة لهذه المادة حتى الآن. افتح قسم النماذج لرؤية كل المصادر المتاحة.</div>';
+ let results=ranked;if(!results.length&&subject)results=pool;if(!results.length&&subject)results=(catalog.exams||[]).filter(x=>x.subject===subject);
+ const msg=ranked.length?'<div class="result-note good">ملفات منشورة مرتبطة باسم الدرس أو الموضوع.</div>':'<div class="result-note">هذه ملفات المادة الأقرب للدرس. الأسئلة التفاعلية الظاهرة أسفل البحث لا تُعرض إلا من نصوص الكتاب التي أمكن توثيقها.</div>';
+ out.innerHTML=results.length?msg+results.map(x=>resourceCard(x,'exam')).join(''):'<div class="empty">لا توجد ملفات مفهرسة لهذه المادة.</div>';
+ renderBookQuestions(q);renderLessons(q);
 }
 $('#findLessonQuestions')?.addEventListener('click',showQuestionResults);
 $('#lessonQuery')?.addEventListener('keydown',e=>{if(e.key==='Enter')showQuestionResults()});
-$('#questionSubject')?.addEventListener('change',()=>{if($('#lessonQuery').value.trim())showQuestionResults()});
-fetch('catalog.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(d=>{catalog=d;renderBooks();populateExamSubjects();renderExams();$('#net').textContent=navigator.onLine?'متصل':'دون اتصال'}).catch(()=>{$('#net').textContent='تعذر تحميل الفهرس';$('#bookList').innerHTML='<div class="empty">تعذر تحميل فهرس المحتوى.</div>'});
+$('#questionSubject')?.addEventListener('change',()=>showQuestionResults());
+$('#lawSubject')?.addEventListener('change',renderLaws);
+fetch('catalog.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(d=>{catalog=d;renderBooks();populateExamSubjects();renderExams();renderBookQuestions('');renderLessons('');renderLaws();$('#net').textContent=navigator.onLine?'متصل':'دون اتصال'}).catch(()=>{$('#net').textContent='تعذر تحميل الفهرس';$('#bookList').innerHTML='<div class="empty">تعذر تحميل فهرس المحتوى.</div>'});
 window.addEventListener('online',()=>$('#net').textContent='متصل');window.addEventListener('offline',()=>$('#net').textContent='دون اتصال');
 window.addEventListener('mutaqin-android-back',()=>{const active=$('.view.active');if(active&&active.id!=='home')switchTab('home')});
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
