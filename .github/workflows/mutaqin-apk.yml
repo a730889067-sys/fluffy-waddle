@@ -41,38 +41,26 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Rebuild and update curriculum source
-        shell: bash
+      - name: Prepare official curriculum app assets
         run: |
           set -euo pipefail
-          mkdir -p extracted
-          cat .mutaqin-package.parts/part*.b64 | tr -d '\n\r ' | base64 --decode > /tmp/mutaqin.tar.xz
-          tar -xJf /tmp/mutaqin.tar.xz -C extracted
+          test -s mutaqin-android/app/src/main/assets/www/index.html
+          test -s mutaqin-android/app/src/main/assets/www/app.js
+          test -s mutaqin-android/app/src/main/assets/www/catalog.json
+          python -m json.tool mutaqin-android/app/src/main/assets/www/catalog.json >/dev/null
 
-          cat mutaqin-android/updates/patch-v2.part*.b64 | tr -d '\n\r ' > /tmp/mutaqin-1.1.0.patch.xz.b64
-          echo "86c99ac950c604c251beee7ab4b1f542d478c0e4195a2b6c368ab1c52476ce7a  /tmp/mutaqin-1.1.0.patch.xz.b64" | sha256sum --check
-          base64 --decode /tmp/mutaqin-1.1.0.patch.xz.b64 > /tmp/mutaqin-1.1.0.patch.xz
-          xz --decompress --stdout /tmp/mutaqin-1.1.0.patch.xz > /tmp/mutaqin-1.1.0.patch
-          patch --batch --forward -p1 -d extracted < /tmp/mutaqin-1.1.0.patch
-
-          test -f extracted/mutaqin/yemen-content.js
-          python mutaqin-android/prepare_android.py
-
-      - name: Validate bundled curriculum content
-        shell: bash
+      - name: Validate official-source catalog
         run: |
+          set -euo pipefail
           python - <<'PY'
           import json
           from pathlib import Path
-          p = Path("mutaqin-android/app/src/main/assets/www/yemen-content.js")
-          s = p.read_text(encoding="utf-8")
-          for token in ["books:", "subjects:", "notes:", "questions:", "exams:", "governorates:"]:
-              if token not in s:
-                  raise SystemExit(f"Missing curriculum section: {token}")
-          prompt_count = s.count("prompt:")
-          if prompt_count < 40:
-              raise SystemExit(f"Question bank is unexpectedly small: {prompt_count}")
-          print(f"Curriculum bundle passed: {prompt_count} MCQ items.")
+          p = Path("mutaqin-android/app/src/main/assets/www/catalog.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          assert len(d["books"]) >= 8
+          assert len(d["exams"]) >= 18
+          assert all(x.get("url","").startswith("https://") for x in d["books"]+d["exams"])
+          print("Official-source catalog validated:", len(d["books"]), "book links;", len(d["exams"]), "exam links")
           PY
 
       - name: Build installable Android APK

@@ -1,0 +1,209 @@
+{
+  "grade": "الثالث الثانوي العلمي",
+  "editionPolicy": "طبعة 1447هـ/2026م أولاً؛ 2025 احتياطياً مع وسم واضح",
+  "books": [
+    {
+      "title": "كتاب الإيمان",
+      "subject": "التربية الإسلامية",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24962"
+    },
+    {
+      "title": "كتاب الإنجليزي (Course)",
+      "subject": "اللغة الإنجليزية",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24963"
+    },
+    {
+      "title": "كتاب الكيمياء",
+      "subject": "الكيمياء",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24964"
+    },
+    {
+      "title": "كتاب الحديث",
+      "subject": "التربية الإسلامية",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24965"
+    },
+    {
+      "title": "كتاب القرآن الكريم",
+      "subject": "القرآن الكريم",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24966"
+    },
+    {
+      "title": "كتاب الفيزياء",
+      "subject": "الفيزياء",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24967"
+    },
+    {
+      "title": "كتاب الأحياء",
+      "subject": "الأحياء",
+      "edition": "2026",
+      "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
+      "url": "https://t.me/YemenEducationC/24968"
+    },
+    {
+      "title": "مكتبة الرياضيات والكتب التي لم تظهر في قائمة المنشورات الفردية",
+      "subject": "الرياضيات / كتب أخرى",
+      "edition": "مكتبة رسمية",
+      "source": "إدارة التعليم الإلكتروني - وزارة التربية والتعليم",
+      "url": "https://e-learning-moe.edu.ye/book.php"
+    },
+    {
+      "title": "كتب الصف الثالث - مجموعة طبعة 2025",
+      "subject": "جميع المواد",
+      "edition": "2025 احتياطي",
+      "source": "قناة الكتب الدراسية اليمنية التابعة للوزارة",
+      "url": "https://t.me/Books_Yemen_new/1163?single"
+    }
+  ],
+  "exams": [
+    {
+      "title": "نموذج وزاري قرآن 1",
+      "subject": "القرآن الكريم",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15378"
+    },
+    {
+      "title": "نموذج وزاري قرآن 2",
+      "subject": "القرآن الكريم",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15379"
+    },
+    {
+      "title": "نموذج وزاري إسلامية 1",
+      "subject": "التربية الإسلامية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15380"
+    },
+    {
+      "title": "نموذج وزاري إسلامية 2",
+      "subject": "التربية الإسلامية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15381"
+    },
+    {
+      "title": "نموذج وزاري عربي 1",
+      "subject": "اللغة العربية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15383"
+    },
+    {
+      "title": "نموذج وزاري عربي 2",
+      "subject": "اللغة العربية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15382"
+    },
+    {
+      "title": "نموذج وزاري إنجليزي 1",
+      "subject": "اللغة الإنجليزية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15384"
+    },
+    {
+      "title": "نموذج وزاري إنجليزي 2",
+      "subject": "اللغة الإنجليزية",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15385"
+    },
+    {
+      "title": "نموذج وزاري فيزياء 1",
+      "subject": "الفيزياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15386"
+    },
+    {
+      "title": "نموذج وزاري فيزياء 2",
+      "subject": "الفيزياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15387"
+    },
+    {
+      "title": "نموذج وزاري جبر وهندسة 1",
+      "subject": "الرياضيات",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15388"
+    },
+    {
+      "title": "نموذج وزاري جبر وهندسة 2",
+      "subject": "الرياضيات",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15389"
+    },
+    {
+      "title": "نموذج وزاري تفاضل وتكامل 1",
+      "subject": "الرياضيات",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15390"
+    },
+    {
+      "title": "نموذج وزاري تفاضل وتكامل 2",
+      "subject": "الرياضيات",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15391"
+    },
+    {
+      "title": "نموذج وزاري كيمياء 1",
+      "subject": "الكيمياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15392"
+    },
+    {
+      "title": "نموذج وزاري كيمياء 2",
+      "subject": "الكيمياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15393"
+    },
+    {
+      "title": "نموذج وزاري أحياء 1",
+      "subject": "الأحياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15394"
+    },
+    {
+      "title": "نموذج وزاري أحياء 2",
+      "subject": "الأحياء",
+      "year": "نماذج منشورة بالقناة",
+      "url": "https://t.me/YemenEducationC/15395"
+    },
+    {
+      "title": "ملف نماذج وزارية وحلولها - 374 صفحة",
+      "subject": "جميع المواد العلمية",
+      "year": "ملف تجميعي",
+      "url": "https://t.me/YemenEducationC/16289"
+    },
+    {
+      "title": "ملف نماذج أتمتة وزارية وحلولها - 347 صفحة",
+      "subject": "جميع المواد العلمية",
+      "year": "ملف تجميعي",
+      "url": "https://t.me/YemenEducationC/16297"
+    },
+    {
+      "title": "نموذج أتمتة الفيزياء 2026",
+      "subject": "الفيزياء",
+      "year": "2026",
+      "url": "https://t.me/yemeneducation2/26099"
+    },
+    {
+      "title": "بنك أسئلة الفيزياء مع الإجابات",
+      "subject": "الفيزياء",
+      "year": "منشور على القناة التعليمية",
+      "url": "https://t.me/yemeneducation2/26100"
+    },
+    {
+      "title": "تعليمات الاختبارات المؤتمتة 1447هـ / 2025-2026م",
+      "subject": "تعليمات الاختبار",
+      "year": "2025-2026",
+      "url": "https://t.me/YemenEducationC/26900"
+    }
+  ]
+}
