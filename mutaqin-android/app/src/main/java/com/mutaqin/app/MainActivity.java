@@ -48,6 +48,10 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==REQUEST_STORAGE){if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)enqueueDownload(pendingUrl,pendingName,null);else Toast.makeText(this,"لم تمنح إذن حفظ الملف.",Toast.LENGTH_LONG).show();pendingUrl=null;pendingName=null;}}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==REQUEST_OPEN_BACKUP&&fileChooserCallback!=null){Uri[] u=result==RESULT_OK&&data!=null?new Uri[]{data.getData()}:null;fileChooserCallback.onReceiveValue(u);fileChooserCallback=null;}else if(request==REQUEST_SAVE_BACKUP&&result==RESULT_OK&&data!=null&&pendingExportBytes!=null){try(OutputStream o=getContentResolver().openOutputStream(data.getData())){o.write(pendingExportBytes);o.flush();}catch(Exception e){Toast.makeText(this,"تعذر حفظ النسخة.",Toast.LENGTH_LONG).show();}pendingExportBytes=null;}}
-    @Override public void onBackPressed(){if(webView!=null)webView.evaluateJavascript("window.dispatchEvent(new Event('mutaqin-android-back'))",null);else super.onBackPressed();}
+    @Override public void onBackPressed(){
+        if(webView!=null&&webView.canGoBack()){webView.goBack();}
+        else if(webView!=null){webView.evaluateJavascript("window.dispatchEvent(new Event('mutaqin-android-back'))",null);}
+        else super.onBackPressed();
+    }
     @Override protected void onDestroy(){if(fileChooserCallback!=null)fileChooserCallback.onReceiveValue(null);if(webView!=null){webView.removeJavascriptInterface("MutaqinAndroid");webView.destroy();}super.onDestroy();}
 }
