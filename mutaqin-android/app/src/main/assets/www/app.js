@@ -72,7 +72,7 @@ function renderLessons(q=''){
  const items=(catalog.bookLessons||[]).filter(x=>(!sub||x.subject===sub)&&(!tokens.length||tokens.some(t=>norm(x.lesson+' '+x.unit+' '+x.excerpt).includes(t))));
  $('#bookLessonList').innerHTML=items.length?items.map(x=>'<button class="lesson-card" data-open-lesson="'+esc(x.id)+'"><b>'+esc(x.lesson)+'</b><small>'+esc(x.subject)+' · '+esc(x.unit)+'</small></button>').join(''):'<div class="empty">لا يوجد درس مفهرس مطابق في النص المتاح.</div>';
 }
-let currentQuestion=null;
+
 function showBookQuestion(id){
  const q=(catalog.bookQuestions||[]).find(x=>x.id===id);if(!q)return;currentQuestion=q;
  $('#bookQuestionDetail').innerHTML='<article class="panel question-detail"><span class="tag">'+esc(q.subject)+' · '+esc(q.unit)+'</span><h2>'+esc(q.question)+'</h2><div class="answer-options">'+q.options.map((o,i)=>'<button class="answer-option" data-answer-index="'+i+'">'+String.fromCharCode(1571+i)+'. '+esc(o)+'</button>').join('')+'</div><div id="answerFeedback"></div><div class="source-reference"><b>موضعه في الكتاب</b><p>'+esc(q.book)+' · '+esc(q.unit)+' · '+esc(q.lesson)+'</p><p class="muted">'+(q.page?'صفحة '+esc(q.page):'رقم الصفحة لم يثبت في النص المفهرس؛ لم أضع رقمًا تخمينيًا.')+'</p><button class="resource-action" data-open-lesson="'+esc(q.lessonId)+'">فتح شرح الدرس في الكتاب</button></div></article>';
@@ -147,4 +147,5 @@ $('#reviewList').addEventListener('click',e=>{const b=e.target.closest('[data-re
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ensureTimer().running)redrawTimer()});
 const savedGoal=read('mutaqin-daily-goal',120);$('#dailyGoal').value=savedGoal;
 renderStats();renderDistractions();renderReviews();setPreset('25');redrawTimer();
+setInterval(()=>{if(document.visibilityState==='visible'&&$('#downloads')?.classList.contains('active'))renderDownloads()},1500);
 })();
