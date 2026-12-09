@@ -69,9 +69,10 @@ jobs:
           for token in ["books:", "subjects:", "notes:", "questions:", "exams:", "governorates:"]:
               if token not in s:
                   raise SystemExit(f"Missing curriculum section: {token}")
-          if s.count("question:") < 30:
-              raise SystemExit("Question bank is unexpectedly small")
-          print("Curriculum bundle contains the expected sections.")
+          prompt_count = s.count("prompt:")
+          if prompt_count < 40:
+              raise SystemExit(f"Question bank is unexpectedly small: {prompt_count}")
+          print(f"Curriculum bundle passed: {prompt_count} MCQ items.")
           PY
 
       - name: Build installable Android APK
