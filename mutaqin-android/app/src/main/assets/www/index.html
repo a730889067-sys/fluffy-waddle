@@ -2,20 +2,104 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220"><title>مُتقِن | المنهج اليمني</title>
+<meta name="theme-color" content="#0b1220"><meta name="color-scheme" content="dark">
+<title>مُتقِن | المنهج اليمني والتركيز</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top"><div class="logo">مُتقِن <small>المنهج اليمني · الثالث الثانوي العلمي</small></div><span id="net" class="pill">جارٍ التحميل</span></header>
-<nav class="tabs"><button class="tab active" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج الوزارية</button><button class="tab" data-tab="lessons">شرح الدروس</button><button class="tab" data-tab="interactive">الاختبارات التفاعلية</button><button class="tab" data-tab="downloads">التنزيلات</button></nav>
+<nav class="tabs" aria-label="أقسام التطبيق">
+<button class="tab active" data-tab="focus">التركيز</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج الوزارية</button><button class="tab" data-tab="lessons">شرح الدروس</button><button class="tab" data-tab="interactive">الاختبارات التفاعلية</button><button class="tab" data-tab="downloads">التنزيلات</button>
+</nav>
 <main>
-<section class="intro"><h1>ذاكر من مصادرك الرسمية</h1><p>كتب الوزارة ونماذج الأتمتة المنشورة من القناة التعليمية. لا نضيف أسئلة مؤلفة ولا ننسب محتوى غير موثق للوزارة.</p></section>
-<section id="books" class="view active"><div class="heading"><div><h2>الكتب المدرسية</h2><p>طبعة 2026 أولًا، وطبعة 2025 احتياطيًا عند عدم توفر الأحدث.</p></div><input id="bookSearch" placeholder="ابحث عن كتاب أو مادة"></div><div id="bookList" class="list"></div><aside class="note">تنزيل الكتاب: افتح منشور المصدر الرسمي، ثم اضغط ملف PDF داخله. عند بدء تنزيل الملف سيتولى أندرويد حفظه في مجلد Downloads وإظهار إشعار التقدم. بعض المنشورات تفتح في Telegram بحسب طريقة إتاحتها.</aside><a class="portal" href="https://e-learning-moe.edu.ye/book.php">فتح مكتبة الكتب الرسمية التابعة لإدارة التعليم الإلكتروني ↗</a></section>
+<section class="intro"><h1>ذاكر بتركيز، وراجع بذكاء</h1><p>أدوات عملية لتنظيم وقتك وتقليل المشتتات وتثبيت ما تتعلمه. بيانات التركيز محفوظة على جهازك.</p></section>
+
+<section id="focus" class="view active">
+  <div class="focus-grid">
+    <article class="panel session-panel">
+      <div class="section-title"><div><span class="eyebrow">جلسة المذاكرة</span><h2>ماذا ستنجز الآن؟</h2></div><span class="tag">جلسة واحدة · مهمة واحدة</span></div>
+      <label for="taskInput">المادة أو الدرس أو المهمة</label>
+      <input id="taskInput" class="field" maxlength="100" placeholder="مثال: حل مسائل الحركة في الفيزياء">
+      <div class="mode-title">اختر إيقاع الجلسة</div>
+      <div class="presets">
+        <button class="preset active" data-preset="25">25 / 5 <small>تركيز / راحة</small></button>
+        <button class="preset" data-preset="45">45 / 10 <small>جلسة أطول</small></button>
+        <button class="preset" data-preset="50">50 / 10 <small>للمهام العميقة</small></button>
+        <button class="preset" data-preset="flow">مرن <small>أنت تحدد النهاية</small></button>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-ring"><div><strong id="timerDisplay">25:00</strong><span id="phaseLabel">وقت التركيز</span></div></div>
+        <p id="timerMessage" class="timer-message">ابدأ بمهمة صغيرة وواضحة، واترك الهاتف بعيدًا عن يدك.</p>
+        <div class="timer-controls">
+          <button id="startTimer" class="primary">ابدأ التركيز</button>
+          <button id="pauseTimer" class="secondary" disabled>إيقاف مؤقت</button>
+          <button id="endTimer" class="secondary" disabled>إنهاء الجلسة</button>
+        </div>
+        <button id="startBreak" class="break-button" hidden>ابدأ الاستراحة</button>
+      </div>
+      <div class="preflight">
+        <h3>تهيئة سريعة قبل البدء</h3>
+        <label class="check"><input type="checkbox"> أغلقت التطبيقات والإشعارات غير الضرورية</label>
+        <label class="check"><input type="checkbox"> جهزت الكتاب والأدوات والماء</label>
+        <label class="check"><input type="checkbox"> حددت ناتجًا يمكن إنجازه في هذه الجلسة</label>
+      </div>
+    </article>
+
+    <div class="side-stack">
+      <article class="panel stats-panel">
+        <span class="eyebrow">إنجاز اليوم</span>
+        <div class="stats"><div><strong id="todayMinutes">0</strong><small>دقيقة تركيز</small></div><div><strong id="todaySessions">0</strong><small>جلسة مكتملة</small></div><div><strong id="totalSessions">0</strong><small>كل الجلسات</small></div></div>
+        <div class="goal-row"><span>هدفك اليومي</span><div><input id="dailyGoal" type="number" min="15" max="600" step="15" value="120"><span>دقيقة</span></div></div>
+        <div class="progress"><span id="goalProgress"></span></div><p id="goalCaption" class="muted">ابدأ أول جلسة لتسجيل تقدمك.</p>
+      </article>
+      <article class="panel">
+        <div class="section-title"><div><span class="eyebrow">تفريغ المشتتات</span><h3>أوقف الفكرة دون أن تنساها</h3></div></div>
+        <p class="muted">اكتب أي شيء يشغلك هنا ثم ارجع للمهمة، بدل الانتقال بين التطبيقات.</p>
+        <div class="inline-form"><input id="distractionInput" class="field" maxlength="120" placeholder="سأفعل هذا بعد الجلسة..."><button id="addDistraction" class="secondary">إضافة</button></div>
+        <ul id="distractionList" class="distraction-list"></ul>
+      </article>
+      <article class="panel break-tips">
+        <span class="eyebrow">استراحة مفيدة</span>
+        <h3>ابتعد عن الشاشة قليلًا</h3>
+        <p>قف وتحرك، تمدد، اشرب ماء، وانظر إلى مكان بعيد. لا تجعل الاستراحة جولة جديدة في الهاتف.</p>
+      </article>
+    </div>
+  </div>
+
+  <article id="reflectionPanel" class="panel reflection" hidden>
+    <span class="eyebrow">استرجاع نشط بعد الجلسة</span><h2>ماذا بقي في ذاكرتك؟</h2>
+    <p class="muted">قبل أن تعيد فتح الكتاب، اكتب ما تتذكره من الدرس من رأسك. ثم راجع المصدر وصحح ما نقص. هذه ليست أسئلة امتحان جديدة؛ إنها ملاحظة شخصية لما تذكرته.</p>
+    <label for="recallInput">اكتب أهم ما تتذكره دون النظر إلى الكتاب</label><textarea id="recallInput" class="field" rows="4" placeholder="أتذكر أن..."></textarea>
+    <label for="reviewInput">ما النقطة التي تحتاج إلى مراجعة لاحقًا؟</label><textarea id="reviewInput" class="field" rows="2" placeholder="أحتاج إلى مراجعة..."></textarea>
+    <div class="timer-controls"><button id="saveReflection" class="primary">حفظ المراجعة</button><button id="skipReflection" class="secondary">ليس الآن</button></div>
+  </article>
+
+  <article class="panel review-panel">
+    <div class="section-title"><div><span class="eyebrow">التكرار المتباعد</span><h2>مراجعات مستحقة</h2></div><span class="tag">على جهازك</span></div>
+    <p class="muted">أضف موضوعًا بعد مذاكرته، وارجع إليه على فترات بدل حشر كل المراجعة في يوم واحد.</p>
+    <div class="inline-form"><input id="reviewTopic" class="field" maxlength="100" placeholder="موضوع تريد مراجعته"><button id="addReview" class="secondary">إضافة موضوع</button></div>
+    <div id="reviewList" class="list compact-list"></div>
+  </article>
+
+  <article class="panel evidence">
+    <span class="eyebrow">لماذا توجد هذه الأدوات؟</span><h2>مبادئ مدعومة بأبحاث التعلّم</h2>
+    <div class="evidence-grid">
+      <div><b>الاسترجاع من الذاكرة</b><p>حاول تذكر الفكرة قبل إعادة قراءة الصفحة؛ ثم تحقق من المصدر وصحح أخطاءك.</p></div>
+      <div><b>توزيع المراجعة</b><p>قسّم مراجعتك إلى أيام متعددة بدل جلسة واحدة طويلة قبل الاختبار.</p></div>
+      <div><b>فواصل منظمة ومرنة</b><p>اختر مدة مناسبة لك. لا توجد مدة واحدة تصلح لكل طالب أو كل مهمة.</p></div>
+      <div><b>بيئة قليلة المشتتات</b><p>أبعد الهاتف والتنبيهات عن المهمة، وجهّز ما تحتاجه قبل بدء المؤقت.</p></div>
+    </div>
+    <p class="source-links">مراجع: <a href="https://www.nature.com/articles/s44159-022-00089-1" target="_blank" rel="noreferrer">مراجعة Nature Reviews Psychology عن الاسترجاع والتوزيع</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/36859717/" target="_blank" rel="noreferrer">دراسة فواصل الدراسة المنظمة</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/40723645/" target="_blank" rel="noreferrer">دراسة مقارنة طرق الاستراحة (2025)</a></p>
+    <p class="muted disclaimer">هذه الأدوات تساعد على تنظيم الدراسة ولا تضمن درجات أو تركيزًا ثابتًا. جرّب الإيقاع الذي يناسبك، وخذ راحة عند التعب.</p>
+  </article>
+</section>
+
+<section id="books" class="view"><div class="heading"><div><h2>الكتب المدرسية</h2><p>طبعة 2026 أولًا، وطبعة 2025 احتياطيًا عند عدم توفر الأحدث.</p></div><input id="bookSearch" placeholder="ابحث عن كتاب أو مادة"></div><div id="bookList" class="list"></div><aside class="note">تنزيل الكتاب: افتح منشور المصدر الرسمي، ثم اضغط ملف PDF داخله. عند بدء تنزيل ملف مباشر سيتولى أندرويد حفظه في مجلد Downloads وإظهار إشعار التقدم. بعض المنشورات تفتح في Telegram بحسب طريقة إتاحتها.</aside><a class="portal" href="https://e-learning-moe.edu.ye/book.php">فتح مكتبة الكتب الرسمية التابعة لإدارة التعليم الإلكتروني ↗</a></section>
 <section id="exams" class="view"><div class="heading"><div><h2>نماذج الأتمتة الوزارية</h2><p>روابط منشورة من الإدارة العامة للإعلام التربوي والقناة التعليمية.</p></div><input id="examSearch" placeholder="ابحث حسب المادة"></div><div id="examList" class="list"></div><aside class="note">النماذج القديمة تحمل سنة نشرها أو وصفها كما ورد في المصدر. لا تعتبر النماذج القديمة بديلًا تلقائيًا عن مواصفات اختبار 1447هـ/2026م.</aside></section>
-<section id="lessons" class="view"><h2>شرح الدروس خطوة بخطوة</h2><div class="panel"><b>لن أضع شرحًا من عندي وأقدمه على أنه من الكتاب.</b><p>هذه المرحلة تحتاج ملفات الكتب نفسها حتى نربط كل شرح بدرس وصفحة من الطبعة الصحيحة. افتح قسم الكتب ونزّل الكتاب المطلوب؛ بعد توفير نصه وصفحاته يمكن إعداد الشرح التفصيلي مع أمثلة الكتاب دون اختراع محتوى أو تغيير المنهج.</p><a class="portal" href="https://e-learning-moe.edu.ye/book.php">مكتبة الكتب الرسمية ↗</a></div></section>
-<section id="interactive" class="view"><h2>الاختبارات التفاعلية</h2><div class="panel"><b>لن تظهر أسئلة تجريبية مؤلفة.</b><p>سيُفعّل الاختبار التفاعلي مادةً مادة بعد استخراج الأسئلة من ملفات النماذج الوزارية الأصلية ومراجعة نص السؤال والاختيارات والإجابة ومصدر الصفحة. حتى الآن، المتاح الموثق في هذا الإصدار هو فتح ملفات النماذج الأصلية في قسم «النماذج الوزارية».</p><p class="muted">هذا يمنع إدخال أسئلة غير يمنية أو أسئلة لا تطابق صيغة الأتمتة المنشورة.</p></div></section>
-<section id="downloads" class="view"><div class="heading"><div><h2>مدير التنزيلات</h2><p>سجل الملفات التي طلبت فتح تنزيلها من داخل التطبيق.</p></div><button id="clearDownloads" class="secondary">مسح السجل</button></div><div id="downloadList" class="list"></div><aside class="note">حالة التنزيل الفعلية وإكماله يعرضهما نظام أندرويد في إشعارات التنزيلات. هذا السجل المحلي يسجل طلبات التنزيل التي بدأت من روابط الملفات.</aside></section>
+<section id="lessons" class="view"><h2>شرح الدروس خطوة بخطوة</h2><div class="panel"><b>توثيق الشرح أولًا</b><p>يجب ربط كل شرح بدرس وصفحة من الكتاب الصحيح. لا يعرض هذا القسم شرحًا مؤلفًا على أنه نص الوزارة. استخدم مكتبة الكتب الرسمية حتى تتوفر نسخة الكتاب المطلوبة.</p><a class="portal" href="https://e-learning-moe.edu.ye/book.php">مكتبة الكتب الرسمية ↗</a></div></section>
+<section id="interactive" class="view"><h2>الاختبارات التفاعلية</h2><div class="panel"><b>لا أسئلة تجريبية مؤلفة</b><p>لن يتحول أي سؤال إلى اختبار تفاعلي إلا بعد استخراجه من نموذج رسمي ومراجعة النص والاختيارات والإجابة ومصدر الصفحة. المتاح هنا هو فتح النماذج الأصلية.</p><p class="muted">هذا يمنع إدخال أسئلة لا تطابق صيغة الأتمتة اليمنية المنشورة.</p></div></section>
+<section id="downloads" class="view"><div class="heading"><div><h2>مدير التنزيلات</h2><p>سجل الملفات التي طلبت فتح تنزيلها من داخل التطبيق.</p></div><button id="clearDownloads" class="secondary">مسح السجل</button></div><div id="downloadList" class="list"></div><aside class="note">حالة التنزيل الفعلية وإكماله يعرضهما نظام أندرويد في إشعارات التنزيلات.</aside></section>
 </main>
-<footer>مُتقِن · المحتوى مرتبط بمصادره الأصلية · لا أسئلة مولّدة</footer>
+<footer>مُتقِن · المحتوى مرتبط بمصادره الأصلية · لا أسئلة مولّدة · بيانات التركيز محفوظة محليًا</footer>
 <script src="app.js"></script>
 </body></html>
