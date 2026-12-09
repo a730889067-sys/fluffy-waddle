@@ -10,13 +10,13 @@ android {
         applicationId 'com.mutaqin.app'
         minSdk 23
         targetSdk 34
-        versionCode 7
+        versionCode 8
         versionName '1.6.0'
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix '.library'
+            applicationIdSuffix '.downloads'
             versionNameSuffix '-debug'
         }
         release {
