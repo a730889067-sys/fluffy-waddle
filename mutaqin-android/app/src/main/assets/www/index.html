@@ -1,20 +1,37 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f3eb"><meta name="color-scheme" content="light">
-<title>مُتقِن | المنهج اليمني والتركيز</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="top"><div class="logo">مُتقِن <small>المنهج اليمني · الثالث الثانوي العلمي</small></div><span id="net" class="pill">جارٍ التحميل</span></header>
-<nav class="tabs" aria-label="أقسام التطبيق">
-<button class="tab active" data-tab="focus">التركيز</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج الوزارية</button><button class="tab" data-tab="lessons">شرح الدروس</button><button class="tab" data-tab="interactive">الاختبارات التفاعلية</button><button class="tab" data-tab="downloads">التنزيلات</button>
-</nav>
+<title>مُتقِن | المنهج اليمني</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="top"><div class="brand"><div class="brand-mark">م</div><div><b>مُتقِن</b><small>مكتبة المنهج اليمني والاختبارات</small></div></div><span id="net" class="pill">جارٍ التحميل</span></header>
+<nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج والأسئلة</button><button class="tab" data-tab="lessonSearch">ابحث باسم الدرس</button><button class="tab" data-tab="focus">التركيز والحفظ</button><button class="tab" data-tab="downloads">سجل المصادر</button></nav>
 <main>
-<section class="intro"><h1>ذاكر بتركيز، وراجع بذكاء</h1><p>أدوات عملية لتنظيم وقتك وتقليل المشتتات وتثبيت ما تتعلمه. بيانات التركيز محفوظة على جهازك.</p></section>
-
-<section id="focus" class="view active">
+<section class="view active" id="home">
+<div class="welcome"><div><span class="eyebrow">الثالث الثانوي العلمي</span><h1>كل دراستك في مكان واحد</h1><p>كتب المنهج، نماذج الوزارة، بنوك الأسئلة المنشورة، وأدوات المذاكرة.</p></div><div class="welcome-art"><span>مُتقِن</span><small>تعلم · راجع · اختبر</small></div></div>
+<div class="home-grid">
+<button class="home-card" data-go="books"><span class="home-icon">📚</span><b>الكتب المدرسية</b><strong id="homeBookCount">—</strong><small>افتح الكتاب أو نزّله للحفظ دون إنترنت</small><em>دخول إلى المكتبة ←</em></button>
+<button class="home-card" data-go="exams"><span class="home-icon">📝</span><b>النماذج الوزارية</b><strong id="homeExamCount">—</strong><small>نماذج أتمتة وبنوك أسئلة منشورة</small><em>عرض النماذج ←</em></button>
+<button class="home-card" data-go="lessonSearch"><span class="home-icon">🔎</span><b>أسئلة حسب الدرس</b><strong>ابحث الآن</strong><small>اكتب اسم الدرس وحدد المادة للعثور على ملفات الأسئلة</small><em>ابحث عن درس ←</em></button>
+<button class="home-card" data-go="focus"><span class="home-icon">🎯</span><b>التركيز والحفظ</b><strong>خطتك اليومية</strong><small>جلسات تركيز واسترجاع نشط ومراجعة</small><em>ابدأ المذاكرة ←</em></button>
+</div>
+<div class="panel home-note"><b>المصادر التعليمية</b><p>الكتب والنماذج مرتبطة بمكتبة إدارة التعليم الإلكتروني ومنشورات القناة التعليمية التابعة للوزارة. لا نضيف أسئلة مؤلفة. يمكنك تنزيل ملفات PDF من مصادرها لحفظها على الهاتف واستخدامها دون إنترنت.</p></div>
+</section>
+<section id="books" class="view"><div class="page-head"><div><span class="eyebrow">مكتبة الكتب</span><h1>الكتب المدرسية</h1><p>طبعة 2026 أولًا، مع تمييز طبعة 2025 الاحتياطية عند الحاجة.</p></div></div>
+<div class="toolbar"><input id="bookSearch" placeholder="ابحث عن اسم الكتاب أو المادة"><span id="bookCount" class="count"></span></div><div id="bookList" class="resource-list"></div>
+<div class="panel note-panel"><b>تنزيل الكتاب إلى الهاتف</b><p>اضغط «فتح الكتاب وتنزيله». سيفتح منشور المصدر؛ اضغط ملف PDF الظاهر فيه لبدء التنزيل. يحفظ أندرويد الملف في مجلد Downloads ليبقى متاحًا دون إنترنت.</p><a class="text-link" href="https://e-learning-moe.edu.ye/book.php">مكتبة الكتب الرسمية التابعة للوزارة ↗</a></div>
+<p class="muted tiny">ملفات PDF ليست مدمجة داخل APK حاليًا حتى لا يصبح التطبيق ضخمًا؛ يمكنك تنزيل كل كتاب عند الحاجة. كتب 2026 المنفردة وروابط المكتبة تظهر بحسب المصادر المتاحة.</p>
+</section>
+<section id="exams" class="view"><div class="page-head"><div><span class="eyebrow">بنك المصادر</span><h1>النماذج الوزارية والأسئلة</h1><p>نماذج أتمتة وبنوك أسئلة منشورة، مع مصدر كل ملف.</p></div></div>
+<div class="toolbar"><input id="examSearch" placeholder="ابحث عن مادة أو نموذج"><select id="examSubject"><option value="">كل المواد</option></select><span id="examCount" class="count"></span></div>
+<div id="examList" class="resource-list"></div>
+<div class="panel note-panel"><b>صيغة الأتمتة اليمنية</b><p>الملفات تفتح من مصدرها الأصلي. لا يتم تحويل PDF إلى سؤال تفاعلي إلا بعد التحقق من نص السؤال والاختيارات والإجابة؛ لذلك لن تظهر أسئلة مخترعة أو مناهج أجنبية.</p></div>
+</section>
+<section id="lessonSearch" class="view"><div class="page-head"><div><span class="eyebrow">بحث موجّه حسب الدرس</span><h1>اكتب اسم الدرس</h1><p>ابحث عن ملفات الأسئلة الرسمية التي تتناول المادة أو الموضوع الذي تدرسه.</p></div></div>
+<div class="panel search-panel"><label for="questionSubject">المادة الدراسية</label><select id="questionSubject"><option value="">اكتشاف المادة من اسم الدرس</option><option>الأحياء</option><option>الفيزياء</option><option>الكيمياء</option><option>الرياضيات</option><option>اللغة العربية</option><option>اللغة الإنجليزية</option><option>التربية الإسلامية</option><option>القرآن الكريم</option></select>
+<label for="lessonQuery">اسم الدرس أو الوحدة</label><input id="lessonQuery" class="search-input" placeholder="مثال: الأعداد المركبة، الوحدة الأولى في الفيزياء، رسومات الكيمياء">
+<button id="findLessonQuestions" class="primary search-submit">اعرض أسئلة هذا الدرس</button><div id="questionResults" class="question-results"><div class="empty">اكتب اسم الدرس أو اختر المادة أولًا.</div></div></div>
+<div class="panel note-panel"><b>كيف يعمل البحث؟</b><p>يعرض ملفات PDF وبنوك الأسئلة المنشورة التي تطابق اسم الدرس أو المادة. إذا لم يوجد ملف مخصص للدرس، يعرض أقرب بنك أسئلة للمادة ويوضح أنه يغطي المادة أو وحدات كاملة. لا يخترع أسئلة ولا يدّعي استخراج محتوى PDF.</p></div>
+</section>
+<section id="focus" class="view">
   <div class="focus-grid">
     <article class="panel session-panel">
       <div class="section-title"><div><span class="eyebrow">جلسة المذاكرة</span><h2>ماذا ستنجز الآن؟</h2></div><span class="tag">جلسة واحدة · مهمة واحدة</span></div>
@@ -101,12 +118,6 @@
   </article>
 </section>
 
-<section id="books" class="view"><div class="heading"><div><h2>الكتب المدرسية</h2><p>طبعة 2026 أولًا، وطبعة 2025 احتياطيًا عند عدم توفر الأحدث.</p></div><input id="bookSearch" placeholder="ابحث عن كتاب أو مادة"></div><div id="bookList" class="list"></div><aside class="note">تنزيل الكتاب: افتح منشور المصدر الرسمي، ثم اضغط ملف PDF داخله. عند بدء تنزيل ملف مباشر سيتولى أندرويد حفظه في مجلد Downloads وإظهار إشعار التقدم. بعض المنشورات تفتح في Telegram بحسب طريقة إتاحتها.</aside><a class="portal" href="https://e-learning-moe.edu.ye/book.php">فتح مكتبة الكتب الرسمية التابعة لإدارة التعليم الإلكتروني ↗</a></section>
-<section id="exams" class="view"><div class="heading"><div><h2>نماذج الأتمتة الوزارية</h2><p>روابط منشورة من الإدارة العامة للإعلام التربوي والقناة التعليمية.</p></div><input id="examSearch" placeholder="ابحث حسب المادة"></div><div id="examList" class="list"></div><aside class="note">النماذج القديمة تحمل سنة نشرها أو وصفها كما ورد في المصدر. لا تعتبر النماذج القديمة بديلًا تلقائيًا عن مواصفات اختبار 1447هـ/2026م.</aside></section>
-<section id="lessons" class="view"><h2>شرح الدروس خطوة بخطوة</h2><div class="panel"><b>توثيق الشرح أولًا</b><p>يجب ربط كل شرح بدرس وصفحة من الكتاب الصحيح. لا يعرض هذا القسم شرحًا مؤلفًا على أنه نص الوزارة. استخدم مكتبة الكتب الرسمية حتى تتوفر نسخة الكتاب المطلوبة.</p><a class="portal" href="https://e-learning-moe.edu.ye/book.php">مكتبة الكتب الرسمية ↗</a></div></section>
-<section id="interactive" class="view"><h2>الاختبارات التفاعلية</h2><div class="panel"><b>لا أسئلة تجريبية مؤلفة</b><p>لن يتحول أي سؤال إلى اختبار تفاعلي إلا بعد استخراجه من نموذج رسمي ومراجعة النص والاختيارات والإجابة ومصدر الصفحة. المتاح هنا هو فتح النماذج الأصلية.</p><p class="muted">هذا يمنع إدخال أسئلة لا تطابق صيغة الأتمتة اليمنية المنشورة.</p></div></section>
-<section id="downloads" class="view"><div class="heading"><div><h2>مدير التنزيلات</h2><p>سجل الملفات التي طلبت فتح تنزيلها من داخل التطبيق.</p></div><button id="clearDownloads" class="secondary">مسح السجل</button></div><div id="downloadList" class="list"></div><aside class="note">حالة التنزيل الفعلية وإكماله يعرضهما نظام أندرويد في إشعارات التنزيلات.</aside></section>
-</main>
-<footer>مُتقِن · المحتوى مرتبط بمصادره الأصلية · لا أسئلة مولّدة · بيانات التركيز محفوظة محليًا</footer>
-<script src="app.js"></script>
-</body></html>
+
+<section id="downloads" class="view"><div class="page-head"><div><span class="eyebrow">سجل المصادر</span><h1>سجل الملفات</h1><p>المصادر التي فتحتها من داخل التطبيق.</p></div><button id="clearDownloads" class="secondary">مسح السجل</button></div><div id="downloadList" class="resource-list"></div><p class="muted tiny">حالة التنزيل واكتمال الملفات تظهر في إشعارات أندرويد ومدير التنزيلات في الجهاز.</p></section>
+</main><footer>مُتقِن · مصادر تعليمية يمنية · لا أسئلة مؤلفة</footer><script src="app.js"></script></body></html>

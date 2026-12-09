@@ -39,6 +39,10 @@ jobs:
           test -s mutaqin-android/app/src/main/assets/www/catalog.json
           python -m json.tool mutaqin-android/app/src/main/assets/www/catalog.json >/dev/null
           grep -q 'data-tab="focus"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'data-tab="books"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'id="lessonSearch"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'questionBanks' mutaqin-android/app/src/main/assets/www/catalog.json
+          node --check mutaqin-android/app/src/main/assets/www/app.js
           grep -q 'استرجاع نشط' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'class="color-key"' mutaqin-android/app/src/main/assets/www/index.html
           node --check mutaqin-android/app/src/main/assets/www/app.js
@@ -49,9 +53,11 @@ jobs:
           p = Path("mutaqin-android/app/src/main/assets/www/catalog.json")
           d = json.loads(p.read_text(encoding="utf-8"))
           assert len(d.get("books", [])) >= 8
-          assert len(d.get("exams", [])) >= 18
+          assert len(d.get("exams", [])) >= 20
+          assert len(d.get("questionBanks", [])) >= 15
+          assert len(d.get("books", [])) >= 8
           assert all(str(x.get("url", "")).startswith("https://") for x in d["books"] + d["exams"])
-          print("Catalog validated:", len(d["books"]), "book sources;", len(d["exams"]), "exam sources")
+          print("Catalog validated:", len(d["books"]), "books;", len(d["exams"]), "exam sources;", len(d["questionBanks"]), "question banks")
           PY
       - name: Build installable Android APK
         run: gradle --no-daemon -p mutaqin-android assembleDebug
@@ -59,16 +65,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.4.0.apk
-          test -s dist/Mutaqin-1.4.0.apk
-          unzip -t dist/Mutaqin-1.4.0.apk >/dev/null
-          unzip -l dist/Mutaqin-1.4.0.apk | grep -q 'assets/www/catalog.json'
-          unzip -l dist/Mutaqin-1.4.0.apk | grep -q 'assets/www/app.js'
-          sha256sum dist/Mutaqin-1.4.0.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.5.0.apk
+          test -s dist/Mutaqin-1.5.0.apk
+          unzip -t dist/Mutaqin-1.5.0.apk >/dev/null
+          unzip -l dist/Mutaqin-1.5.0.apk | grep -q 'assets/www/catalog.json'
+          unzip -l dist/Mutaqin-1.5.0.apk | grep -q 'assets/www/app.js'
+          sha256sum dist/Mutaqin-1.5.0.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mutaqin-APK-1.4.0
-          path: dist/Mutaqin-1.4.0.apk
+          name: Mutaqin-APK-1.5.0
+          path: dist/Mutaqin-1.5.0.apk
           if-no-files-found: error
           retention-days: 30
