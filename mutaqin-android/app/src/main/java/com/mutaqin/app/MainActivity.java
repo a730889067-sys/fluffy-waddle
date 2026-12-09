@@ -20,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.view.Window;
+import android.view.View;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
@@ -27,8 +28,8 @@ public class MainActivity extends Activity {
     private WebView webView; private ValueCallback<Uri[]> fileChooserCallback; private byte[] pendingExportBytes;
     private String pendingUrl, pendingName;
     @Override public void onCreate(Bundle state){
-        super.onCreate(state); Window w=getWindow();w.setStatusBarColor(0xFF101827);w.setNavigationBarColor(0xFF101827);
-        webView=new WebView(this);webView.setBackgroundColor(0xFF0B1220);WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(true);s.setLoadsImagesAutomatically(true);s.setDefaultTextEncodingName("UTF-8");s.setSupportZoom(false);s.setTextZoom(100);
+        super.onCreate(state); Window w=getWindow();w.setStatusBarColor(0xFFF5F3EB);w.setNavigationBarColor(0xFFF5F3EB);w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        webView=new WebView(this);webView.setBackgroundColor(0xFFF5F3EB);WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(true);s.setLoadsImagesAutomatically(true);s.setDefaultTextEncodingName("UTF-8");s.setSupportZoom(false);s.setTextZoom(100);
         webView.addJavascriptInterface(new AndroidBridge(),"MutaqinAndroid");
         webView.setWebViewClient(new WebViewClient());
         webView.setDownloadListener((url,ua,disposition,mime,length)->beginDownload(url,disposition,mime,ua));
