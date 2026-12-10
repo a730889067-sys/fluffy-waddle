@@ -1,2 +1,2 @@
-Mutaqin Android build 2.0.2
-Fixes JavaScript collection selection so tabs and multiple-choice answers respond to taps.
+Mutaqin Android build 2.0.2 small hotfix
+Fixes non-responsive buttons and imports the existing offline PDF library from the installed 2.0.1 app so the patch APK stays small.

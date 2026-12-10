@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
         createPdfReaderPanel();
         root.addView(pdfPanel,new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
+        LegacyLibraryStore.startMigration(this);
         appWebView.loadUrl("file:///android_asset/www/index.html");
     }
 
@@ -277,7 +278,7 @@ public class MainActivity extends Activity {
         }
         closePdfDocument();
         File target=new File(getCacheDir(),"mutaqin-bundled-"+Integer.toHexString(assetPath.hashCode())+".pdf");
-        try(InputStream input=getAssets().open(assetPath);FileOutputStream output=new FileOutputStream(target,false)){
+        try(InputStream input=LegacyLibraryStore.open(this,assetPath);FileOutputStream output=new FileOutputStream(target,false)){
             byte[] buffer=new byte[16384];int count;
             while((count=input.read(buffer))!=-1)output.write(buffer,0,count);
             output.flush();
@@ -291,7 +292,7 @@ public class MainActivity extends Activity {
             showPdfPage(0);
         }catch(Exception e){
             closePdfDocument();pdfPanel.setVisibility(View.GONE);
-            Toast.makeText(this,"تعذر فتح ملف PDF المدمج.",Toast.LENGTH_LONG).show();
+            Toast.makeText(this,LegacyLibraryStore.isReady(this)?"تعذر فتح ملف PDF المدمج.":"لم يكتمل نقل الكتب من النسخة السابقة بعد. أبقِ النسخة القديمة مثبتة حتى يظهر إشعار اكتمال النقل.",Toast.LENGTH_LONG).show();
         }
     }
 

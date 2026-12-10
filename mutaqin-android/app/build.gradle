@@ -10,13 +10,21 @@ android {
         applicationId 'com.mutaqin.app'
         minSdk 23
         targetSdk 34
-        versionCode 15
+        versionCode 16
         versionName '2.0.2'
+    }
+
+    sourceSets {
+        main {
+            assets {
+                exclude 'www/library/**'
+            }
+        }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix '.offline'
+            applicationIdSuffix '.hotfix'
             versionNameSuffix '-debug'
         }
         release {

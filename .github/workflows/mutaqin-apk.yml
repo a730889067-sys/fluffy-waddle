@@ -84,6 +84,10 @@ jobs:
           grep -q 'id="memoryPlanList"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'function renderPracticeQuestion' mutaqin-android/app/src/main/assets/www/app.js
           grep -q 'function renderMemoryPlans' mutaqin-android/app/src/main/assets/www/app.js
+          grep -q 'LegacyLibraryStore.startMigration' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
+          grep -q 'createPackageContext' mutaqin-android/app/src/main/java/com/mutaqin/app/LegacyLibraryStore.java
+          grep -q 'com.mutaqin.app.offline' mutaqin-android/app/src/main/AndroidManifest.xml
+          grep -q "applicationIdSuffix '.hotfix'" mutaqin-android/app/build.gradle
           grep -q 'openBundledPdf' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
           grep -q 'data-open-bundled' mutaqin-android/app/src/main/assets/www/app.js
           grep -q 'getDownloadsSnapshot' mutaqin-android/app/src/main/assets/www/app.js
@@ -129,20 +133,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.2.apk
-          test -s dist/Mutaqin-2.0.2.apk
-          unzip -t dist/Mutaqin-2.0.2.apk >/dev/null
-          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/catalog.json'
-          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/app.js'
-          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/books/biology_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/exams/islamic_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/question-banks/chemistry.pdf'
-          sha256sum dist/Mutaqin-2.0.2.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.2-small.apk
+          test -s dist/Mutaqin-2.0.2-small.apk
+          unzip -t dist/Mutaqin-2.0.2-small.apk >/dev/null
+          unzip -l dist/Mutaqin-2.0.2-small.apk | grep -q 'assets/www/catalog.json'
+          unzip -l dist/Mutaqin-2.0.2-small.apk | grep -q 'assets/www/app.js'
+          if unzip -l dist/Mutaqin-2.0.2-small.apk | grep -Eq 'assets/www/library/.+\\.pdf'; then
+            echo "PDF files must be migrated from the already-installed 2.0.1 app, not redownloaded."
+            exit 1
+          fi
+          APK_BYTES=$(stat -c%s dist/Mutaqin-2.0.2-small.apk)
+          test "$APK_BYTES" -lt 20000000
+          sha256sum dist/Mutaqin-2.0.2-small.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mutaqin-APK-2.0.2
-          path: dist/Mutaqin-2.0.2.apk
+          path: dist/Mutaqin-2.0.2-small.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK as a direct GitHub download
@@ -150,12 +157,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="mutaqin-v2.0.2"
-          gh release create "$TAG" dist/Mutaqin-2.0.2.apk \
+          TAG="mutaqin-v2.0.2-small"
+          gh release create "$TAG" dist/Mutaqin-2.0.2-small.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title "مُتقِن 2.0.1" \
-            --notes "نسخة مُتقِن 2.0.1. ملف APK مبني ومفحوص داخل GitHub Actions." \
+            --title "مُتقِن 2.0.2 · تحديث صغير يحافظ على المكتبة القديمة" \
+            --notes "نسخة مُتقِن 2.0.2 · تحديث صغير يحافظ على المكتبة القديمة. ملف APK مبني ومفحوص داخل GitHub Actions." \
             --prerelease \
             --target "$GITHUB_SHA"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | select(.name == "Mutaqin-2.0.2.apk") | .url' | grep -q .
+            --jq '.assets[] | select(.name == "Mutaqin-2.0.2-small.apk") | .url' | grep -q .
