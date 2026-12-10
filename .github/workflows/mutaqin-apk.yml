@@ -60,8 +60,8 @@ jobs:
           for (const token of required) {
             if (!js.includes(token)) throw new Error("Click-handler regression: missing " + token);
           }
-          const switchLine = js.split('\\n').find(line => line.startsWith('function switchTab(id)'));
-          const practiceLine = js.split('\\n').find(line => line.includes('practiceQuiz .answer-option'));
+          const switchLine = js.split(String.fromCharCode(10)).find(line => line.startsWith('function switchTab(id)'));
+          const practiceLine = js.split(String.fromCharCode(10)).find(line => line.includes('practiceQuiz .answer-option'));
           if (!switchLine || !switchLine.includes("$$('.tab')") || !switchLine.includes("$$('.view')")) throw new Error('Navigation selector regression');
           if (!practiceLine || !practiceLine.trimStart().startsWith("$$('")) throw new Error('Quiz selector regression');
           console.log("Tap handler regression checks passed.");
