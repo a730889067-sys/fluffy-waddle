@@ -488,6 +488,12 @@ public class MainActivity extends Activity {
             boolean exact=Build.VERSION.SDK_INT<31 || ((AlarmManager)getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
             return "{\\"notifications\\":"+enabled+",\\"exactAlarm\\":"+exact+"}";
         }
+        @JavascriptInterface public void openSupportWhatsApp(){
+            runOnUiThread(()->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/967730889067")));}
+                catch(Exception e){Toast.makeText(MainActivity.this,"تعذر فتح واتساب. تأكد من تثبيته أو افتح الرابط يدويًا.",Toast.LENGTH_LONG).show();}
+            });
+        }
         @JavascriptInterface public void playSoftChime(){
             runOnUiThread(()->{
                 try{

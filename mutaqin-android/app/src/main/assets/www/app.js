@@ -75,6 +75,8 @@ practiceSubjectSelect?.addEventListener('change',()=>{
 });
 
 document.addEventListener('click',e=>{
+ const support=e.target.closest('[data-support-wa]');
+ if(support){e.preventDefault();if(window.MutaqinAndroid?.openSupportWhatsApp)MutaqinAndroid.openSupportWhatsApp();else window.open(support.href,'_blank','noopener');return}
  const embedded=e.target.closest('[data-open-bundled]');
  if(embedded){
   e.preventDefault();
