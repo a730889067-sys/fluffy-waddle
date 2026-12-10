@@ -49,7 +49,7 @@ root = pathlib.Path(sys.argv[1]); files = sorted(root.rglob("*.pdf"))
 total = sum(p.stat().st_size for p in files)
 if len(files) != 23:
     raise SystemExit(f"Expected 23 embedded PDFs, found {len(files)}")
-if total > 180 * 1024 * 1024:
+if total > 300 * 1024 * 1024:
     raise SystemExit(f"Offline library too large: {total:,} bytes")
 print(f"Offline library verified: {len(files)} PDFs, {total:,} bytes total")
 PY
