@@ -17,7 +17,7 @@ android {
     sourceSets {
         main {
             assets {
-                exclude 'www/library/**'
+                exclude '**/*.pdf'
             }
         }
     }

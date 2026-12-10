@@ -60,12 +60,10 @@ jobs:
           for (const token of required) {
             if (!js.includes(token)) throw new Error("Click-handler regression: missing " + token);
           }
-          const bad = [
-            /(?<!\\$)\\$\\('\.tab'\\)\\.forEach/,
-            /(?<!\\$)\\$\\('\.view'\\)\\.forEach/,
-            /(?<!\\$)\\$\\('#practiceQuiz \.answer-option'\\)\\.forEach/
-          ];
-          if (bad.some(re => re.test(js))) throw new Error("A single querySelector is being used as a collection.");
+          const switchLine = js.split('\\n').find(line => line.startsWith('function switchTab(id)'));
+          const practiceLine = js.split('\\n').find(line => line.includes('practiceQuiz .answer-option'));
+          if (!switchLine || !switchLine.includes("$$('.tab')") || !switchLine.includes("$$('.view')")) throw new Error('Navigation selector regression');
+          if (!practiceLine || !practiceLine.trimStart().startsWith("$$('")) throw new Error('Quiz selector regression');
           console.log("Tap handler regression checks passed.");
           NODE
           grep -q 'استرجاع نشط' mutaqin-android/app/src/main/assets/www/index.html
@@ -138,11 +136,13 @@ jobs:
           unzip -t dist/Mutaqin-2.0.2-small.apk >/dev/null
           unzip -l dist/Mutaqin-2.0.2-small.apk | grep -q 'assets/www/catalog.json'
           unzip -l dist/Mutaqin-2.0.2-small.apk | grep -q 'assets/www/app.js'
-          if unzip -l dist/Mutaqin-2.0.2-small.apk | grep -Eq 'assets/www/library/.+\\.pdf'; then
-            echo "PDF files must be migrated from the already-installed 2.0.1 app, not redownloaded."
+          if unzip -l dist/Mutaqin-2.0.2-small.apk | grep -Eq 'assets/www/library/.*\.pdf$'; then
+            echo "PDF assets are still embedded; refusing to ship a large patch."
+            unzip -l dist/Mutaqin-2.0.2-small.apk | grep 'assets/www/library/'
             exit 1
           fi
           APK_BYTES=$(stat -c%s dist/Mutaqin-2.0.2-small.apk)
+          echo "Small update APK size: $APK_BYTES bytes"
           test "$APK_BYTES" -lt 20000000
           sha256sum dist/Mutaqin-2.0.2-small.apk
       - name: Upload APK
