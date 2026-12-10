@@ -53,7 +53,7 @@ function renderDownloads(){
  el.innerHTML=items.length?items.map(x=>{const failed=x.status===16,done=x.status===8,progress=x.progress||0;return '<article class="download-card"><div class="download-head"><b>'+esc(x.name)+'</b><span class="download-status '+(done?'done':failed?'failed':'active')+'">'+esc(x.statusText||'جارٍ التنزيل')+'</span></div><div class="download-meta">'+formatBytes(x.downloaded)+' من '+formatBytes(x.total)+'</div><div class="download-progress"><span style="width:'+(done?100:progress)+'%"></span></div><div class="download-meta">'+(done?'اكتمل الملف وحُفظ في Downloads/Mutaqin':failed?'تعذر إكمال الملف. أعد المحاولة من صفحة المصدر.':(x.total>0?progress+'%':'جارٍ الاتصال بالمصدر'))+'</div></article>'}).join(''):'<div class="empty">لا توجد تنزيلات بعد. افتح كتابًا واضغط «تنزيل PDF»، أو افتح المصدر واضغط ملف PDF داخله. ستظهر هنا حالة كل ملف.</div>';
 }
 function refreshDownloads(){renderDownloads()}
-function switchTab(id){$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$('.view').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='downloads')renderDownloads();if(id==='settings')renderReminderSettings()}
+function switchTab(id){$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$$('.view').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='downloads')renderDownloads();if(id==='settings')renderReminderSettings()}
 window.showDownloadsTab=()=>switchTab('downloads');window.refreshDownloads=refreshDownloads;
 $$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
@@ -180,7 +180,7 @@ function answerPractice(btn){
  const correct=p.mode==='mcq'?Number(selected)===q.answer:selected===String(item.answer);
  if(correct)p.score++;
  p.answered=true;
- $('#practiceQuiz .answer-option').forEach(b=>{
+ $$('#practiceQuiz .answer-option').forEach(b=>{
   b.disabled=true;
   if(p.mode==='mcq'){
    b.classList.toggle('correct',Number(b.dataset.practiceChoice)===q.answer);

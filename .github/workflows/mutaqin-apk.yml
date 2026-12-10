@@ -49,6 +49,25 @@ jobs:
           grep -q 'id="lessonSearch"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'questionBanks' mutaqin-android/app/src/main/assets/www/catalog.json
           node --check mutaqin-android/app/src/main/assets/www/app.js
+          node - <<'NODE'
+          const fs = require('fs');
+          const js = fs.readFileSync('mutaqin-android/app/src/main/assets/www/app.js', 'utf8');
+          const required = [
+            "function switchTab(id){$$('.tab').forEach",
+            "));$$('.view').forEach",
+            "$$('#practiceQuiz .answer-option').forEach"
+          ];
+          for (const token of required) {
+            if (!js.includes(token)) throw new Error("Click-handler regression: missing " + token);
+          }
+          const bad = [
+            /(?<!\\$)\\$\\('\.tab'\\)\\.forEach/,
+            /(?<!\\$)\\$\\('\.view'\\)\\.forEach/,
+            /(?<!\\$)\\$\\('#practiceQuiz \.answer-option'\\)\\.forEach/
+          ];
+          if (bad.some(re => re.test(js))) throw new Error("A single querySelector is being used as a collection.");
+          console.log("Tap handler regression checks passed.");
+          NODE
           grep -q 'استرجاع نشط' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="laws"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="tasks"' mutaqin-android/app/src/main/assets/www/index.html
@@ -110,20 +129,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.1.apk
-          test -s dist/Mutaqin-2.0.1.apk
-          unzip -t dist/Mutaqin-2.0.1.apk >/dev/null
-          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/catalog.json'
-          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/app.js'
-          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/books/biology_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/exams/islamic_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/question-banks/chemistry.pdf'
-          sha256sum dist/Mutaqin-2.0.1.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.2.apk
+          test -s dist/Mutaqin-2.0.2.apk
+          unzip -t dist/Mutaqin-2.0.2.apk >/dev/null
+          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/catalog.json'
+          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/app.js'
+          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/books/biology_2026.pdf'
+          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/exams/islamic_2026.pdf'
+          unzip -l dist/Mutaqin-2.0.2.apk | grep -q 'assets/www/library/question-banks/chemistry.pdf'
+          sha256sum dist/Mutaqin-2.0.2.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mutaqin-APK-2.0.1
-          path: dist/Mutaqin-2.0.1.apk
+          name: Mutaqin-APK-2.0.2
+          path: dist/Mutaqin-2.0.2.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK as a direct GitHub download
@@ -131,12 +150,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="mutaqin-v2.0.1"
-          gh release create "$TAG" dist/Mutaqin-2.0.1.apk \
+          TAG="mutaqin-v2.0.2"
+          gh release create "$TAG" dist/Mutaqin-2.0.2.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "مُتقِن 2.0.1" \
             --notes "نسخة مُتقِن 2.0.1. ملف APK مبني ومفحوص داخل GitHub Actions." \
             --prerelease \
             --target "$GITHUB_SHA"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | select(.name == "Mutaqin-2.0.1.apk") | .url' | grep -q .
+            --jq '.assets[] | select(.name == "Mutaqin-2.0.2.apk") | .url' | grep -q .

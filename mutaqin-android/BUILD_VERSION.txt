@@ -1,2 +1,2 @@
-Mutaqin Android build 2.0.1
-Adds verified automation model question counts to embedded 2026 PDFs; keeps existing settings, reminder, and support features.
+Mutaqin Android build 2.0.2
+Fixes JavaScript collection selection so tabs and multiple-choice answers respond to taps.
