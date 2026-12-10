@@ -25,11 +25,14 @@ function openSource(url,title){
 }
 function resourceCard(x,type){
  const url=String(x.url||'');if(!safeUrl(url))return '';
- const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح مصدر الملف',source=x.source||'مصدر تعليمي';
- const download=x.downloadUrl&&safeUrl(x.downloadUrl)
-  ?'<button class="resource-action primary-action" data-download-url="'+esc(x.downloadUrl)+'" data-download-title="'+esc(x.title)+'.pdf" data-download-referer="'+esc(x.downloadPage||url)+'">تنزيل PDF</button>'
-  :'<button class="resource-action primary-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">تنزيل PDF من المصدر</button>';
- return '<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.title)+'</b><span class="resource-sub">'+esc(x.subject||'')+'</span></div><span class="tag">'+esc(badge)+'</span></div><p>'+esc(detail)+'</p><div class="resource-foot"><small>'+esc(source)+'</small><div class="resource-actions">'+download+'<button class="resource-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">فتح داخل مُتقِن</button></div></div>'+(x.downloadSource?'<small class="source-note">'+esc(x.downloadSource)+'</small>':'')+'</article>';
+ const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح مصدر الملف',source=x.assetSource||x.source||'مصدر تعليمي';
+ const embedded=typeof x.assetPath==='string'&&x.assetPath.startsWith('www/library/')&&!x.assetPath.includes('..');
+ const download=embedded
+  ?'<button class="resource-action primary-action" data-open-bundled="'+esc(x.assetPath)+'" data-bundled-title="'+esc(x.title)+'">'+(type==='book'?'قراءة الكتاب دون إنترنت':'فتح النموذج داخل التطبيق')+'</button>'
+  :x.downloadUrl&&safeUrl(x.downloadUrl)
+   ?'<button class="resource-action primary-action" data-download-url="'+esc(x.downloadUrl)+'" data-download-title="'+esc(x.title)+'.pdf" data-download-referer="'+esc(x.downloadPage||url)+'">تنزيل PDF</button>'
+   :'<button class="resource-action primary-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">تنزيل PDF من المصدر</button>';
+ return '<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.title)+'</b><span class="resource-sub">'+esc(x.subject||'')+'</span></div><span class="tag">'+esc(badge)+'</span></div><p>'+esc(detail)+'</p><div class="resource-foot"><small>'+esc(source)+'</small><div class="resource-actions">'+download+'<button class="resource-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">المصدر</button></div></div>'+(x.downloadSource?'<small class="source-note">'+esc(x.downloadSource)+'</small>':'')+'</article>';
 }
 function renderBooks(q=''){
  const items=catalog.books.filter(x=>(x.title+' '+x.subject+' '+x.edition).toLowerCase().includes(q.toLowerCase()));
@@ -59,6 +62,15 @@ $('#examSearch')?.addEventListener('input',e=>renderExams(e.target.value));
 $('#examSubject')?.addEventListener('change',()=>renderExams($('#examSearch').value));
 $('#refreshDownloads')?.addEventListener('click',refreshDownloads);
 document.addEventListener('click',e=>{
+ const embedded=e.target.closest('[data-open-bundled]');
+ if(embedded){
+  e.preventDefault();
+  const path=embedded.dataset.openBundled,title=embedded.dataset.bundledTitle||'ملف PDF';
+  if(window.MutaqinAndroid&&MutaqinAndroid.openBundledPdf)MutaqinAndroid.openBundledPdf(path,title);
+  else openSource('https://yemen-manhaj.com/',title);
+  history.push({name:title,time:new Date().toLocaleString('ar-YE')});store('mutaqin-download-history',history);
+  return;
+ }
  const d=e.target.closest('[data-download-url]');
  if(d){e.preventDefault();const url=d.dataset.downloadUrl,title=d.dataset.downloadTitle,referer=d.dataset.downloadReferer||'';if(window.MutaqinAndroid&&MutaqinAndroid.startDownload){MutaqinAndroid.startDownload(url,title,referer);switchTab('downloads');setTimeout(refreshDownloads,500)}else openSource(url,title);return}
  const a=e.target.closest('[data-open-source]');

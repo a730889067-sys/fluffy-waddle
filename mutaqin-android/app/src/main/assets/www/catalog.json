@@ -7,14 +7,18 @@
       "subject": "التربية الإسلامية",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24962"
+      "url": "https://t.me/YemenEducationC/24962",
+      "assetPath": "www/library/books/iman_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب الإنجليزي (Course)",
       "subject": "اللغة الإنجليزية",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24963"
+      "url": "https://t.me/YemenEducationC/24963",
+      "assetPath": "www/library/books/english_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب الكيمياء",
@@ -25,21 +29,27 @@
       "downloadUrl": "https://drive.google.com/uc?export=download&id=1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj",
       "previewUrl": "https://drive.google.com/file/d/1Udc0zZkNm8U9bN-u_nydmQ6w64oFR6Wj/preview",
       "downloadPage": "https://www.alktab24.com/books/كتاب-الكيمياء-الصف-الثالث-الثانوي/",
-      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي",
+      "assetPath": "www/library/books/chemistry_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب الحديث",
       "subject": "التربية الإسلامية",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24965"
+      "url": "https://t.me/YemenEducationC/24965",
+      "assetPath": "www/library/books/hadith_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب القرآن الكريم",
       "subject": "القرآن الكريم",
       "edition": "2026",
       "source": "الإدارة العامة للإعلام التربوي والقناة التعليمية - اليمن",
-      "url": "https://t.me/YemenEducationC/24966"
+      "url": "https://t.me/YemenEducationC/24966",
+      "assetPath": "www/library/books/quran_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب الفيزياء",
@@ -50,7 +60,9 @@
       "downloadUrl": "https://drive.google.com/uc?export=download&id=1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE",
       "previewUrl": "https://drive.google.com/file/d/1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE/preview",
       "downloadPage": "https://www.alktab24.com/books/كتاب-الفيزياء-الصف-الثالث-الثانوي/",
-      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي",
+      "assetPath": "www/library/books/physics_2026.pdf",
+      "assetSource": "ملف PDF من رابط المصدر المدرج سابقًا في فهرس التطبيق"
     },
     {
       "title": "كتاب الأحياء",
@@ -61,7 +73,9 @@
       "downloadUrl": "https://drive.google.com/uc?export=download&id=17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK",
       "previewUrl": "https://drive.google.com/file/d/17HXLKXCvzlEarqzJ0RRtitkRqhjv5EsK/preview",
       "downloadPage": "https://www.alktab24.com/books/كتاب-الاحياء-الصف-الثالث-الثانوي-اليمن/",
-      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي",
+      "assetPath": "www/library/books/biology_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب الرياضيات",
@@ -73,7 +87,9 @@
       "downloadUrl": "https://drive.google.com/uc?export=download&id=1BlvbcuanoGbTM677-O5VkMwQLGjedLHR",
       "previewUrl": "https://drive.google.com/file/d/1BlvbcuanoGbTM677-O5VkMwQLGjedLHR/preview",
       "downloadPage": "https://www.alktab24.online/",
-      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي"
+      "downloadSource": "رابط PDF مستضاف عبر Google Drive من صفحة كتابك المدرسي",
+      "assetPath": "www/library/books/math_2026.pdf",
+      "assetSource": "ملف PDF متاح على منصة المنهج اليمني المستقلة"
     },
     {
       "title": "كتاب اللغة العربية",
@@ -252,6 +268,78 @@
       "year": "منشور القناة",
       "source": "التعليمية اليمنية",
       "url": "https://t.me/yemeneducation2/43351"
+    },
+    {
+      "title": "نموذج الفيزياء الوزاري 2026 - PDF",
+      "subject": "الفيزياء",
+      "year": "2026",
+      "assetPath": "www/library/exams/physics_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/physics/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج الكيمياء الوزاري 2026 - PDF",
+      "subject": "الكيمياء",
+      "year": "2026",
+      "assetPath": "www/library/exams/chemistry_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/chemistry/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج الأحياء الوزاري 2026 - PDF",
+      "subject": "الأحياء",
+      "year": "2026",
+      "assetPath": "www/library/exams/biology_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/biology/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج الرياضيات - تفاضل وتكامل 2026",
+      "subject": "الرياضيات",
+      "year": "2026",
+      "assetPath": "www/library/exams/math_calculus_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/math/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج الرياضيات - جبر وهندسة 2026",
+      "subject": "الرياضيات",
+      "year": "2026",
+      "assetPath": "www/library/exams/math_algebra_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/math/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج اللغة الإنجليزية الوزاري 2026 - PDF",
+      "subject": "اللغة الإنجليزية",
+      "year": "2026",
+      "assetPath": "www/library/exams/english_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/english/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج التربية الإسلامية الوزاري 2026 - PDF",
+      "subject": "التربية الإسلامية",
+      "year": "2026",
+      "assetPath": "www/library/exams/islamic_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/islamic/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج اللغة العربية الوزاري 2026 - PDF",
+      "subject": "اللغة العربية",
+      "year": "2026",
+      "assetPath": "www/library/exams/arabic_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/arabic/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+    },
+    {
+      "title": "نموذج القرآن الكريم الوزاري 2026 - PDF",
+      "subject": "القرآن الكريم",
+      "year": "2026",
+      "assetPath": "www/library/exams/quran_2026.pdf",
+      "url": "https://yemen-manhaj.com/exams/quran/",
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
     }
   ],
   "questionBanks": [
@@ -546,6 +634,73 @@
       "url": "https://t.me/YemenEducationC/15378",
       "format": "PDF",
       "hasAnswers": false
+    },
+    {
+      "title": "بنك أسئلة الفيزياء - PDF مدمج",
+      "subject": "الفيزياء",
+      "assetPath": "www/library/question-banks/physics.pdf",
+      "url": "https://yemen-manhaj.com/exams/physics/",
+      "topics": [
+        "الفيزياء"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة"
+    },
+    {
+      "title": "بنك أسئلة الكيمياء - PDF مدمج",
+      "subject": "الكيمياء",
+      "assetPath": "www/library/question-banks/chemistry.pdf",
+      "url": "https://yemen-manhaj.com/exams/chemistry/",
+      "topics": [
+        "الكيمياء"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة",
+      "hasAnswers": true
+    },
+    {
+      "title": "بنك أسئلة الرياضيات - PDF مدمج",
+      "subject": "الرياضيات",
+      "assetPath": "www/library/question-banks/math.pdf",
+      "url": "https://yemen-manhaj.com/exams/math/",
+      "topics": [
+        "الرياضيات"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة"
+    },
+    {
+      "title": "بنك أسئلة اللغة الإنجليزية - PDF مدمج",
+      "subject": "اللغة الإنجليزية",
+      "assetPath": "www/library/question-banks/english.pdf",
+      "url": "https://yemen-manhaj.com/exams/english/",
+      "topics": [
+        "اللغة الإنجليزية"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة"
+    },
+    {
+      "title": "بنك أسئلة التربية الإسلامية - PDF مدمج",
+      "subject": "التربية الإسلامية",
+      "assetPath": "www/library/question-banks/islamic.pdf",
+      "url": "https://yemen-manhaj.com/exams/islamic/",
+      "topics": [
+        "التربية الإسلامية"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة"
+    },
+    {
+      "title": "بنك أسئلة اللغة العربية - PDF مدمج",
+      "subject": "اللغة العربية",
+      "assetPath": "www/library/question-banks/arabic.pdf",
+      "url": "https://yemen-manhaj.com/exams/arabic/",
+      "topics": [
+        "اللغة العربية"
+      ],
+      "format": "PDF",
+      "source": "منصة المنهج اليمني المستقلة"
     }
   ],
   "bookLessons": [

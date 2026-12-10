@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.pdf.PdfRenderer;
+import android.os.ParcelFileDescriptor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,6 +30,8 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -35,6 +40,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -50,6 +56,15 @@ public class MainActivity extends Activity {
     private byte[] pendingExportBytes;
     private String pendingUrl, pendingName, pendingReferer, pendingMime;
     private SharedPreferences downloadPrefs;
+    private LinearLayout pdfPanel;
+    private ImageView pdfPageImage;
+    private ScrollView pdfScroll;
+    private TextView pdfTitle, pdfPageStatus;
+    private Button pdfPrevious, pdfNext;
+    private PdfRenderer pdfRenderer;
+    private ParcelFileDescriptor pdfDescriptor;
+    private Bitmap pdfBitmap;
+    private int pdfPageIndex=0;
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -66,6 +81,8 @@ public class MainActivity extends Activity {
         root.addView(appWebView,new FrameLayout.LayoutParams(-1,-1));
         createSourcePanel();
         root.addView(sourcePanel,new FrameLayout.LayoutParams(-1,-1));
+        createPdfReaderPanel();
+        root.addView(pdfPanel,new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
         appWebView.loadUrl("file:///android_asset/www/index.html");
     }
@@ -204,6 +221,103 @@ public class MainActivity extends Activity {
         if(sourcePanel!=null) sourcePanel.setVisibility(View.GONE);
     }
 
+    private void createPdfReaderPanel(){
+        pdfPanel=new LinearLayout(this);
+        pdfPanel.setOrientation(LinearLayout.VERTICAL);
+        pdfPanel.setBackgroundColor(0xFFF5F3EB);
+        LinearLayout bar=new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(4),dp(4),dp(4),dp(4));
+        bar.setBackgroundColor(0xFFFFFFFF);
+        Button close=new Button(this);
+        close.setText("رجوع");close.setTextSize(11);
+        close.setOnClickListener(v->hidePdfReader());
+        bar.addView(close,new LinearLayout.LayoutParams(dp(58),dp(44)));
+        pdfPrevious=new Button(this);
+        pdfPrevious.setText("السابق");pdfPrevious.setTextSize(10);
+        pdfPrevious.setOnClickListener(v->showPdfPage(pdfPageIndex-1));
+        bar.addView(pdfPrevious,new LinearLayout.LayoutParams(dp(58),dp(44)));
+        pdfTitle=new TextView(this);
+        pdfTitle.setText("ملف PDF");pdfTitle.setTextColor(0xFF26364B);
+        pdfTitle.setTextSize(12);pdfTitle.setGravity(Gravity.CENTER);pdfTitle.setMaxLines(2);
+        bar.addView(pdfTitle,new LinearLayout.LayoutParams(0,dp(48),1f));
+        pdfPageStatus=new TextView(this);
+        pdfPageStatus.setText("0/0");pdfPageStatus.setTextColor(0xFF26364B);
+        pdfPageStatus.setTextSize(10);pdfPageStatus.setGravity(Gravity.CENTER);
+        bar.addView(pdfPageStatus,new LinearLayout.LayoutParams(dp(48),dp(44)));
+        pdfNext=new Button(this);
+        pdfNext.setText("التالي");pdfNext.setTextSize(10);
+        pdfNext.setOnClickListener(v->showPdfPage(pdfPageIndex+1));
+        bar.addView(pdfNext,new LinearLayout.LayoutParams(dp(58),dp(44)));
+        pdfPanel.addView(bar,new LinearLayout.LayoutParams(-1,dp(56)));
+        pdfScroll=new ScrollView(this);
+        pdfPageImage=new ImageView(this);
+        pdfPageImage.setBackgroundColor(0xFFFFFFFF);
+        pdfPageImage.setAdjustViewBounds(true);
+        pdfPageImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        pdfScroll.addView(pdfPageImage,new ScrollView.LayoutParams(-1,-2));
+        pdfPanel.addView(pdfScroll,new LinearLayout.LayoutParams(-1,0,1f));
+        pdfPanel.setVisibility(View.GONE);
+    }
+
+    private void showBundledPdf(String assetPath,String title){
+        if(assetPath==null||!assetPath.startsWith("www/library/")||assetPath.contains("..")){
+            Toast.makeText(this,"مسار ملف PDF غير صالح.",Toast.LENGTH_LONG).show();return;
+        }
+        closePdfDocument();
+        File target=new File(getCacheDir(),"mutaqin-bundled-"+Integer.toHexString(assetPath.hashCode())+".pdf");
+        try(InputStream input=getAssets().open(assetPath);FileOutputStream output=new FileOutputStream(target,false)){
+            byte[] buffer=new byte[16384];int count;
+            while((count=input.read(buffer))!=-1)output.write(buffer,0,count);
+            output.flush();
+            pdfDescriptor=ParcelFileDescriptor.open(target,ParcelFileDescriptor.MODE_READ_ONLY);
+            pdfRenderer=new PdfRenderer(pdfDescriptor);
+            if(pdfRenderer.getPageCount()<1)throw new IllegalStateException("PDF has no pages");
+            pdfPageIndex=0;
+            pdfTitle.setText(title==null||title.trim().isEmpty()?"ملف PDF":title);
+            sourcePanel.setVisibility(View.GONE);
+            pdfPanel.setVisibility(View.VISIBLE);
+            showPdfPage(0);
+        }catch(Exception e){
+            closePdfDocument();pdfPanel.setVisibility(View.GONE);
+            Toast.makeText(this,"تعذر فتح ملف PDF المدمج.",Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showPdfPage(int index){
+        if(pdfRenderer==null)return;
+        int count=pdfRenderer.getPageCount();
+        if(index<0||index>=count)return;
+        PdfRenderer.Page page=null;
+        try{
+            page=pdfRenderer.openPage(index);
+            int width=Math.max(dp(300),getResources().getDisplayMetrics().widthPixels-dp(16));
+            int height=Math.max(dp(300),(int)((double)width*page.getHeight()/page.getWidth()));
+            Bitmap next=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+            next.eraseColor(0xFFFFFFFF);
+            page.render(next,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            if(pdfBitmap!=null&&!pdfBitmap.isRecycled())pdfBitmap.recycle();
+            pdfBitmap=next;pdfPageImage.setImageBitmap(pdfBitmap);pdfPageIndex=index;
+            pdfPageStatus.setText((index+1)+"/"+count);
+            pdfPrevious.setEnabled(index>0);pdfNext.setEnabled(index<count-1);
+            pdfScroll.post(()->pdfScroll.scrollTo(0,0));
+        }catch(Exception e){Toast.makeText(this,"تعذر عرض صفحة PDF.",Toast.LENGTH_SHORT).show();}
+        finally{if(page!=null)page.close();}
+    }
+
+    private void hidePdfReader(){
+        if(pdfPanel!=null)pdfPanel.setVisibility(View.GONE);
+        closePdfDocument();
+    }
+
+    private void closePdfDocument(){
+        if(pdfRenderer!=null){try{pdfRenderer.close();}catch(Exception ignored){}pdfRenderer=null;}
+        if(pdfDescriptor!=null){try{pdfDescriptor.close();}catch(Exception ignored){}pdfDescriptor=null;}
+        if(pdfPageImage!=null)pdfPageImage.setImageDrawable(null);
+        if(pdfBitmap!=null&&!pdfBitmap.isRecycled()){pdfBitmap.recycle();pdfBitmap=null;}
+    }
+
     private int dp(int value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
 
     private void beginDownload(String url,String disposition,String mime,String ua,String referer){
@@ -317,6 +431,7 @@ public class MainActivity extends Activity {
                 return output.toString("UTF-8");
             }catch(Exception e){return "";}
         }
+        @JavascriptInterface public void openBundledPdf(String assetPath,String title){runOnUiThread(()->showBundledPdf(assetPath,title));}
         @JavascriptInterface public void openSource(String url,String title){runOnUiThread(()->showSource(url,title));}
         @JavascriptInterface public void startDownload(String url,String title,String referer){
             runOnUiThread(()->queueDownload(url,title,null,referer,"application/pdf"));
@@ -360,6 +475,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed(){
+        if(pdfPanel!=null&&pdfPanel.getVisibility()==View.VISIBLE){hidePdfReader();return;}
         if(sourcePanel!=null&&sourcePanel.getVisibility()==View.VISIBLE){
             if(sourceWebView!=null&&sourceWebView.canGoBack()) sourceWebView.goBack();
             else hideSource();
@@ -370,6 +486,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy(){
+        hidePdfReader();
         if(fileChooserCallback!=null) fileChooserCallback.onReceiveValue(null);
         if(sourceWebView!=null) sourceWebView.destroy();
         if(appWebView!=null){appWebView.removeJavascriptInterface("MutaqinAndroid");appWebView.destroy();}
