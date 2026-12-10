@@ -3,7 +3,8 @@ set -euo pipefail
 ROOT="mutaqin-android/app/src/main/assets/www/library"
 mkdir -p "$ROOT/books" "$ROOT/exams" "$ROOT/question-banks"
 fetch_pdf() {
-  local rel="$1" url="$2" min_bytes="$3" dest="$ROOT/$rel"
+  local rel="$1" url="$2" min_bytes="$3"
+  local dest="$ROOT/$rel"
   mkdir -p "$(dirname "$dest")"
   echo "Fetching $rel"
   curl --fail --location --silent --show-error --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 30 --max-time 360 -A "Mozilla/5.0 (compatible; MutaqinOfflineLibrary/1.0)" "$url" -o "$dest"
