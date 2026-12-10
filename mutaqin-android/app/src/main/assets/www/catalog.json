@@ -302,7 +302,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/physics_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/physics/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج الكيمياء الوزاري 2026 - PDF",
@@ -310,7 +313,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/chemistry_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/chemistry/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج الأحياء الوزاري 2026 - PDF",
@@ -318,7 +324,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/biology_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/biology/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج الرياضيات - تفاضل وتكامل 2026",
@@ -326,7 +335,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/math_calculus_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/math/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 40,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج الرياضيات - جبر وهندسة 2026",
@@ -334,7 +346,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/math_algebra_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/math/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 40,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج اللغة الإنجليزية الوزاري 2026 - PDF",
@@ -342,7 +357,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/english_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/english/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج التربية الإسلامية الوزاري 2026 - PDF",
@@ -350,7 +368,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/islamic_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/islamic/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج اللغة العربية الوزاري 2026 - PDF",
@@ -358,7 +379,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/arabic_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/arabic/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     },
     {
       "title": "نموذج القرآن الكريم الوزاري 2026 - PDF",
@@ -366,7 +390,10 @@
       "year": "2026",
       "assetPath": "www/library/exams/quran_2026.pdf",
       "url": "https://yemen-manhaj.com/exams/quran/",
-      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري"
+      "source": "منصة المنهج اليمني المستقلة · ملف منشور بعنوان نموذج وزاري",
+      "questionCount": 50,
+      "assessmentFormat": "أتمتة",
+      "contentKind": "نموذج منشور للاختبار"
     }
   ],
   "questionBanks": [

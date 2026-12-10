@@ -25,7 +25,7 @@ function openSource(url,title){
 }
 function resourceCard(x,type){
  const url=String(x.url||'');if(!safeUrl(url))return '';
- const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح مصدر الملف',source=x.assetSource||x.source||'مصدر تعليمي';
+ const badge=x.edition||x.year||'ملف منشور',detail=x.questionCount?('نموذج '+(x.assessmentFormat||'اختبار')+' · '+x.questionCount+' سؤالًا'):(x.note||x.coverage||x.year||'افتح مصدر الملف'),source=x.assetSource||x.source||'مصدر تعليمي';
  const embedded=typeof x.assetPath==='string'&&x.assetPath.startsWith('www/library/')&&!x.assetPath.includes('..');
  const download=embedded
   ?'<button class="resource-action primary-action" data-open-bundled="'+esc(x.assetPath)+'" data-bundled-title="'+esc(x.title)+'">'+(type==='book'?'قراءة الكتاب دون إنترنت':'فتح النموذج داخل التطبيق')+'</button>'

@@ -78,6 +78,12 @@ jobs:
           d = json.loads(p.read_text(encoding="utf-8"))
           assert sum(1 for x in d["books"] if (x.get("subject") == "اللغة العربية" and x.get("assetPath"))) >= 3
           assert len(d.get("books", [])) >= 11
+          assert len(d.get("books", [])) >= 11
+          embedded_models = [x for x in d["exams"] if x.get("assetPath") and x.get("assessmentFormat") == "أتمتة"]
+          assert len(embedded_models) == 9
+          assert sum(1 for x in embedded_models if x.get("questionCount") == 50) == 7
+          assert sum(1 for x in embedded_models if x.get("questionCount") == 40) == 2
+          print("Verified embedded automation test forms:", {str(n):sum(1 for x in embedded_models if x.get("questionCount")==n) for n in (50,40)})
           assert sum(1 for x in d["books"] if x.get("assetPath")) >= 8
           assert sum(1 for x in d["exams"] if x.get("assetPath")) >= 9
           assert sum(1 for x in d["questionBanks"] if x.get("assetPath")) >= 6
@@ -104,19 +110,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.0.apk
-          test -s dist/Mutaqin-2.0.0.apk
-          unzip -t dist/Mutaqin-2.0.0.apk >/dev/null
-          unzip -l dist/Mutaqin-2.0.0.apk | grep -q 'assets/www/catalog.json'
-          unzip -l dist/Mutaqin-2.0.0.apk | grep -q 'assets/www/app.js'
-          unzip -l dist/Mutaqin-2.0.0.apk | grep -q 'assets/www/library/books/biology_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.0.apk | grep -q 'assets/www/library/exams/islamic_2026.pdf'
-          unzip -l dist/Mutaqin-2.0.0.apk | grep -q 'assets/www/library/question-banks/chemistry.pdf'
-          sha256sum dist/Mutaqin-2.0.0.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.1.apk
+          test -s dist/Mutaqin-2.0.1.apk
+          unzip -t dist/Mutaqin-2.0.1.apk >/dev/null
+          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/catalog.json'
+          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/app.js'
+          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/books/biology_2026.pdf'
+          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/exams/islamic_2026.pdf'
+          unzip -l dist/Mutaqin-2.0.1.apk | grep -q 'assets/www/library/question-banks/chemistry.pdf'
+          sha256sum dist/Mutaqin-2.0.1.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mutaqin-APK-2.0.0
-          path: dist/Mutaqin-2.0.0.apk
+          path: dist/Mutaqin-2.0.1.apk
           if-no-files-found: error
           retention-days: 30
