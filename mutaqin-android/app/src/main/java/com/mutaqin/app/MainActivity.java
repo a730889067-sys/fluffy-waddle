@@ -33,7 +33,9 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -307,6 +309,14 @@ public class MainActivity extends Activity {
     }
 
     private class AndroidBridge{
+        @JavascriptInterface public String getCatalogJson(){
+            try(InputStream input=getAssets().open("www/catalog.json");
+                ByteArrayOutputStream output=new ByteArrayOutputStream()){
+                byte[] buffer=new byte[8192];int count;
+                while((count=input.read(buffer))!=-1)output.write(buffer,0,count);
+                return output.toString("UTF-8");
+            }catch(Exception e){return "";}
+        }
         @JavascriptInterface public void openSource(String url,String title){runOnUiThread(()->showSource(url,title));}
         @JavascriptInterface public void startDownload(String url,String title,String referer){
             runOnUiThread(()->queueDownload(url,title,null,referer,"application/pdf"));

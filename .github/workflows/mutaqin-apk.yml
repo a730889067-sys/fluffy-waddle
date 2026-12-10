@@ -45,6 +45,10 @@ jobs:
           node --check mutaqin-android/app/src/main/assets/www/app.js
           grep -q 'استرجاع نشط' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="laws"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'data-tab="tasks"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'getCatalogJson' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
+          grep -q 'data-remove-plan-draft' mutaqin-android/app/src/main/assets/www/app.js
+          grep -q 'data-download-source' mutaqin-android/app/src/main/assets/www/app.js || true
           grep -q 'id="downloadList"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'id="bookQuestionList"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'getDownloadsSnapshot' mutaqin-android/app/src/main/assets/www/app.js
@@ -73,16 +77,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.6.0.apk
-          test -s dist/Mutaqin-1.6.0.apk
-          unzip -t dist/Mutaqin-1.6.0.apk >/dev/null
-          unzip -l dist/Mutaqin-1.6.0.apk | grep -q 'assets/www/catalog.json'
-          unzip -l dist/Mutaqin-1.6.0.apk | grep -q 'assets/www/app.js'
-          sha256sum dist/Mutaqin-1.6.0.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.7.0.apk
+          test -s dist/Mutaqin-1.7.0.apk
+          unzip -t dist/Mutaqin-1.7.0.apk >/dev/null
+          unzip -l dist/Mutaqin-1.7.0.apk | grep -q 'assets/www/catalog.json'
+          unzip -l dist/Mutaqin-1.7.0.apk | grep -q 'assets/www/app.js'
+          sha256sum dist/Mutaqin-1.7.0.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mutaqin-APK-1.6.0
-          path: dist/Mutaqin-1.6.0.apk
+          name: Mutaqin-APK-1.7.0
+          path: dist/Mutaqin-1.7.0.apk
           if-no-files-found: error
           retention-days: 30

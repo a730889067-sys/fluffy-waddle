@@ -34,3 +34,11 @@
 .download-progress{height:8px;background:#e4eceb;border-radius:20px;overflow:hidden;margin:10px 0 6px}
 .download-progress span{display:block;height:100%;background:#28734f;border-radius:20px;transition:width .3s}
 .download-meta{font-size:10px;color:var(--muted);margin-top:4px}
+
+.task-plan-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.task-plan-row:last-child{border-bottom:0}
+.task-plan-row b,.task-plan-row small{display:block}
+.task-plan-row b{font-size:13px;line-height:1.7}
+.task-plan-row small{font-size:10px;color:var(--muted);margin-top:3px}
+.task-plan-row .secondary{font-size:11px;padding:8px 10px}
+.plan-done{text-decoration:line-through;color:var(--muted)}

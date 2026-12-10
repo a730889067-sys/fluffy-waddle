@@ -6,6 +6,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let catalog={books:[],exams:[],questionBanks:[],bookQuestions:[],bookLessons:[],laws:[],lawTopics:[]};
 let history=read('mutaqin-download-history',[]),sessions=read('mutaqin-focus-sessions',[]),distractions=read('mutaqin-distractions',[]),reviews=read('mutaqin-reviews',[]),reflections=read('mutaqin-reflections',[]);
 let selectedPreset='25',timer=null,tickId=null,pendingReviewId=null,wakeLock=null,currentQuestion=null;
+let planDraft=read('mutaqin-plan-draft',[]),studyPlan=read('mutaqin-study-plan',null);
+if(!Array.isArray(planDraft))planDraft=[];
 const presets={'25':{focus:25,rest:5,label:'25 / 5'},'45':{focus:45,rest:10,label:'45 / 10'},'50':{focus:50,rest:10,label:'50 / 10'},'flow':{focus:0,rest:5,label:'مرن'}};
 function safeUrl(v){try{return new URL(v).protocol==='https:'}catch(_){return false}}
 function openSource(url,title){
@@ -18,7 +20,7 @@ function resourceCard(x,type){
  const badge=x.edition||x.year||'ملف منشور',detail=x.note||x.coverage||x.year||'افتح مصدر الملف',source=x.source||'مصدر تعليمي';
  const download=x.downloadUrl&&safeUrl(x.downloadUrl)
   ?'<button class="resource-action primary-action" data-download-url="'+esc(x.downloadUrl)+'" data-download-title="'+esc(x.title)+'.pdf" data-download-referer="'+esc(x.downloadPage||url)+'">تنزيل PDF</button>'
-  :'';
+  :'<button class="resource-action primary-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">تنزيل PDF من المصدر</button>';
  return '<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.title)+'</b><span class="resource-sub">'+esc(x.subject||'')+'</span></div><span class="tag">'+esc(badge)+'</span></div><p>'+esc(detail)+'</p><div class="resource-foot"><small>'+esc(source)+'</small><div class="resource-actions">'+download+'<button class="resource-action" data-open-source="'+esc(url)+'" data-source-title="'+esc(x.title)+'">فتح داخل مُتقِن</button></div></div>'+(x.downloadSource?'<small class="source-note">'+esc(x.downloadSource)+'</small>':'')+'</article>';
 }
 function renderBooks(q=''){
@@ -110,11 +112,67 @@ function showQuestionResults(){
 }
 $('#findLessonQuestions')?.addEventListener('click',showQuestionResults);
 $('#lessonQuery')?.addEventListener('keydown',e=>{if(e.key==='Enter')showQuestionResults()});
+$('#lessonQuery')?.addEventListener('input',showQuestionResults);
 $('#questionSubject')?.addEventListener('change',()=>showQuestionResults());
 $('#lawSubject')?.addEventListener('change',renderLaws);
-fetch('catalog.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(d=>{catalog=d;renderBooks();populateExamSubjects();renderExams();renderBookQuestions('');renderLessons('');renderLaws();$('#net').textContent=navigator.onLine?'متصل':'دون اتصال'}).catch(()=>{$('#net').textContent='تعذر تحميل الفهرس';$('#bookList').innerHTML='<div class="empty">تعذر تحميل فهرس المحتوى.</div>'});
+function applyCatalogData(d){
+ if(!d||!Array.isArray(d.books)||!Array.isArray(d.exams))throw new Error('فهرس غير صالح');
+ catalog=d;renderBooks();populateExamSubjects();renderExams();renderBookQuestions('');renderLessons('');renderLaws();
+ $('#net').textContent=navigator.onLine?'متصل':'دون اتصال';
+}
+function loadCatalog(){
+ try{
+  if(window.MutaqinAndroid&&typeof MutaqinAndroid.getCatalogJson==='function'){
+   const raw=MutaqinAndroid.getCatalogJson();
+   if(raw){applyCatalogData(JSON.parse(raw));return}
+  }
+ }catch(e){console.warn('Native catalog unavailable',e)}
+ fetch('catalog.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(applyCatalogData).catch(()=>{$('#net').textContent='تعذر تحميل الفهرس';$('#bookList').innerHTML='<div class="empty">تعذر تحميل فهرس المحتوى. أعد فتح التطبيق أو تحقق من ملفات المحتوى المضمنة.</div>';$('#examList').innerHTML='<div class="empty">تعذر تحميل فهرس النماذج.</div>'});
+}
+loadCatalog();
 window.addEventListener('online',()=>$('#net').textContent='متصل');window.addEventListener('offline',()=>$('#net').textContent='دون اتصال');
 window.addEventListener('mutaqin-android-back',()=>{const active=$('.view.active');if(active&&active.id!=='home')switchTab('home')});
+function renderPlanDraft(){
+ const el=$('#planDraftList');if(!el)return;
+ el.innerHTML=planDraft.length?planDraft.map((x,i)=>'<article class="resource-card"><div class="resource-head"><div><b>'+esc(x.lesson)+'</b><span class="resource-sub">'+esc(x.subject)+'</span></div><button class="secondary" data-remove-plan-draft="'+i+'">حذف</button></div></article>').join(''):'<div class="empty">لم تضف دروسًا بعد.</div>';
+}
+function renderStudyPlan(){
+ const el=$('#studyPlanOutput');if(!el)return;
+ if(!studyPlan||!Array.isArray(studyPlan.lessons)||!studyPlan.lessons.length){el.innerHTML='<div class="empty">أضف الدروس ثم أنشئ خطتك.</div>';return}
+ const total=studyPlan.lessons.length,done=studyPlan.lessons.filter(x=>x.done).length;
+ let out='<div class="panel"><b>إنجاز الخطة: '+done+' من '+total+' دروس</b><div class="progress"><span style="width:'+Math.round(done/total*100)+'%"></span></div></div>';
+ const first=new Date(studyPlan.startDate+'T12:00:00');
+ for(let day=1;day<=studyPlan.days;day++){
+  const rows=studyPlan.lessons.filter(x=>x.day===day);if(!rows.length)continue;
+  const date=new Date(first);date.setDate(date.getDate()+day-1);
+  const dateText=date.toLocaleDateString('ar-YE',{weekday:'long',day:'numeric',month:'long'});
+  out+='<article class="panel"><div class="section-title"><b>اليوم '+day+'</b><span class="tag">'+esc(dateText)+'</span></div><div class="resource-list">';
+  out+=rows.map(x=>'<div class="task-plan-row"><div><b'+(x.done?' class="plan-done"':'')+'>'+esc(x.lesson)+'</b><small>'+esc(x.subject)+'</small></div><button class="secondary" data-plan-toggle="'+esc(x.id)+'">'+(x.done?'تم الإنجاز':'تحديد كمكتمل')+'</button></div>').join('');
+  out+='</div></article>';
+ }
+ el.innerHTML=out;
+}
+function addPlanLesson(){
+ const subject=$('#planSubject').value,lesson=$('#planLesson').value.trim(),status=$('#planStatus');
+ if(!lesson){status.textContent='اكتب اسم الدرس أولًا.';$('#planLesson').focus();return}
+ if(planDraft.some(x=>x.subject===subject&&norm(x.lesson)===norm(lesson))){status.textContent='هذا الدرس موجود في القائمة بالفعل.';return}
+ planDraft.push({subject,lesson});store('mutaqin-plan-draft',planDraft);$('#planLesson').value='';status.textContent='أُضيف الدرس إلى قائمتك.';renderPlanDraft();
+}
+function createStudyPlan(){
+ const status=$('#planStatus'),days=Math.max(1,Math.min(90,Number($('#planDays').value)||7));
+ if(!planDraft.length){status.textContent='أضف درسًا واحدًا على الأقل قبل إنشاء الخطة.';return}
+ studyPlan={startDate:todayKey(),days,lessons:planDraft.map((x,i)=>({id:String(Date.now())+'-'+i,subject:x.subject,lesson:x.lesson,day:Math.min(days,Math.floor(i*days/planDraft.length)+1),done:false}))};
+ store('mutaqin-study-plan',studyPlan);planDraft=[];store('mutaqin-plan-draft',planDraft);$('#planDays').value=days;status.textContent='تم إنشاء جدولك وحفظه على هذا الجهاز.';renderPlanDraft();renderStudyPlan();
+}
+$('#addPlanLesson')?.addEventListener('click',addPlanLesson);
+$('#planLesson')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPlanLesson()}});
+$('#generateStudyPlan')?.addEventListener('click',createStudyPlan);
+document.addEventListener('click',e=>{
+ const remove=e.target.closest('[data-remove-plan-draft]');
+ if(remove){planDraft.splice(Number(remove.dataset.removePlanDraft),1);store('mutaqin-plan-draft',planDraft);renderPlanDraft();return}
+ const toggle=e.target.closest('[data-plan-toggle]');
+ if(toggle&&studyPlan){const item=studyPlan.lessons.find(x=>x.id===toggle.dataset.planToggle);if(item){item.done=!item.done;store('mutaqin-study-plan',studyPlan);renderStudyPlan()}}
+});
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function datePlus(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)}
 function fmt(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
@@ -146,6 +204,6 @@ $('#reviewTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addRevie
 $('#reviewList').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const r=reviews.find(x=>x.id===b.dataset.review);if(!r||r.due>todayKey())return;r.step++;const intervals=[1,3,7,14,30];if(r.step>=intervals.length){reviews=reviews.filter(x=>x.id!==r.id)}else r.due=datePlus(intervals[r.step]);store('mutaqin-reviews',reviews);renderReviews()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ensureTimer().running)redrawTimer()});
 const savedGoal=read('mutaqin-daily-goal',120);$('#dailyGoal').value=savedGoal;
-renderStats();renderDistractions();renderReviews();setPreset('25');redrawTimer();
+renderStats();renderDistractions();renderReviews();renderPlanDraft();renderStudyPlan();setPreset('25');redrawTimer();
 setInterval(()=>{if(document.visibilityState==='visible'&&$('#downloads')?.classList.contains('active'))renderDownloads()},1500);
 })();

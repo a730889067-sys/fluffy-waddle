@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#f5f3eb"><meta name="color-scheme" content="light">
 <title>مُتقِن | المنهج اليمني</title><link rel="stylesheet" href="styles.css"></head><body>
 <header class="top"><div class="brand"><div class="brand-mark">م</div><div><b>مُتقِن</b><small>مكتبة المنهج اليمني والاختبارات</small></div></div><span id="net" class="pill">جارٍ التحميل</span></header>
-<nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج والأسئلة</button><button class="tab" data-tab="lessonSearch">أسئلة الكتاب</button><button class="tab" data-tab="laws">القوانين</button><button class="tab" data-tab="focus">التركيز والحفظ</button><button class="tab" data-tab="downloads">سجل المصادر</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج والأسئلة</button><button class="tab" data-tab="lessonSearch">أسئلة الكتاب</button><button class="tab" data-tab="laws">القوانين</button><button class="tab" data-tab="tasks">خطة المهام</button><button class="tab" data-tab="focus">التركيز والحفظ</button><button class="tab" data-tab="downloads">سجل المصادر</button></nav>
 <main>
 <section class="view active" id="home">
 <div class="welcome"><div><span class="eyebrow">الثالث الثانوي العلمي</span><h1>كل دراستك في مكان واحد</h1><p>كتب المنهج، نماذج الوزارة، بنوك الأسئلة المنشورة، وأدوات المذاكرة.</p></div><div class="welcome-art"><span>مُتقِن</span><small>تعلم · راجع · اختبر</small></div></div>
@@ -12,7 +12,7 @@
 <button class="home-card" data-go="exams"><span class="home-icon">📝</span><b>النماذج الوزارية</b><strong id="homeExamCount">—</strong><small>نماذج أتمتة وبنوك أسئلة منشورة</small><em>عرض النماذج ←</em></button>
 <button class="home-card" data-go="lessonSearch"><span class="home-icon">🔎</span><b>أسئلة حسب الدرس</b><strong>ابحث الآن</strong><small>اكتب اسم الدرس للوصول إلى أسئلة الكتاب وموضعه</small><em>ابحث عن درس ←</em></button>
 <button class="home-card" data-go="laws"><span class="home-icon">∑</span><b>قوانين الكتاب</b><strong>قوانين موثقة</strong><small>القوانين ومواضعها في كتب المنهج</small><em>عرض القوانين ←</em></button>
-<button class="home-card" data-go="focus"><span class="home-icon">🎯</span><b>التركيز والحفظ</b><strong>خطتك اليومية</strong><small>جلسات تركيز واسترجاع نشط ومراجعة</small><em>ابدأ المذاكرة ←</em></button>
+<button class="home-card" data-go="tasks"><span class="home-icon">📅</span><b>خطة إكمال الدروس</b><strong>رتّب دروسك</strong><small>حدد الدروس والمدة لتحصل على جدول إكمال</small><em>إنشاء خطة ←</em></button><button class="home-card" data-go="focus"><span class="home-icon">🎯</span><b>التركيز والحفظ</b><strong>خطتك اليومية</strong><small>جلسات تركيز واسترجاع نشط ومراجعة</small><em>ابدأ المذاكرة ←</em></button>
 </div>
 <div class="panel home-note"><b>المصادر التعليمية</b><p>الكتب والنماذج مرتبطة بمكتبة إدارة التعليم الإلكتروني ومنشورات القناة التعليمية التابعة للوزارة. لا نضيف أسئلة مؤلفة. يمكنك تنزيل ملفات PDF من مصادرها لحفظها على الهاتف واستخدامها دون إنترنت.</p></div>
 </section>
@@ -31,6 +31,24 @@
 <label for="lessonQuery">اسم الدرس أو الوحدة</label><input id="lessonQuery" class="search-input" placeholder="مثال: الأعداد المركبة، الوحدة الأولى في الفيزياء، رسومات الكيمياء">
 <button id="findLessonQuestions" class="primary search-submit">اعرض أسئلة هذا الدرس</button><div id="questionResults" class="question-results"><div class="empty">اكتب اسم الدرس أو اختر المادة أولًا.</div></div><h2 class="subhead">أسئلة مستخرجة من نص الكتاب</h2><div id="bookQuestionList" class="resource-list"></div><div id="bookQuestionDetail"></div><h2 class="subhead">دروس مفهرسة من الكتاب</h2><div id="bookLessonList" class="resource-list"></div></div>
 <div class="panel note-panel"><b>كيف يعمل البحث؟</b><p>يعرض ملفات PDF وبنوك الأسئلة المنشورة التي تطابق اسم الدرس أو المادة. إذا لم يوجد ملف مخصص للدرس، يعرض أقرب بنك أسئلة للمادة ويوضح أنه يغطي المادة أو وحدات كاملة. لا يخترع أسئلة ولا يدّعي استخراج محتوى PDF.</p></div>
+</section>
+<section id="tasks" class="view">
+<div class="page-head"><div><span class="eyebrow">خطة الطالب</span><h1>خطة إكمال الدروس</h1><p>أضف الدروس التي تريد إنهاءها وحدد عدد الأيام، وسيُوزعها التطبيق على جدول واضح.</p></div></div>
+<div class="panel search-panel">
+<label for="planSubject">المادة</label>
+<select id="planSubject"><option>الرياضيات</option><option>الفيزياء</option><option>الكيمياء</option><option>الأحياء</option><option>اللغة العربية</option><option>اللغة الإنجليزية</option><option>التربية الإسلامية</option><option>القرآن الكريم</option></select>
+<label for="planLesson">اسم الدرس أو الوحدة</label>
+<input id="planLesson" class="search-input" maxlength="120" placeholder="اكتب اسم الدرس الذي تريد إكماله">
+<button id="addPlanLesson" class="secondary search-submit">إضافة الدرس إلى الخطة</button>
+<h2 class="subhead">الدروس التي اخترتها</h2>
+<div id="planDraftList" class="resource-list"><div class="empty">لم تضف دروسًا بعد.</div></div>
+<label for="planDays">خلال كم يوم تريد إنهاء الدروس؟</label>
+<input id="planDays" class="field" type="number" min="1" max="90" value="7">
+<button id="generateStudyPlan" class="primary search-submit">إنشاء جدول إكمال الدروس</button>
+<div id="planStatus" class="muted tiny" aria-live="polite"></div>
+</div>
+<h2 class="subhead">جدولك الحالي</h2>
+<div id="studyPlanOutput" class="resource-list"><div class="empty">أضف الدروس ثم أنشئ خطتك.</div></div>
 </section>
 <section id="focus" class="view">
   <div class="focus-grid">
