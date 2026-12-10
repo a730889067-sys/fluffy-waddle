@@ -486,7 +486,7 @@ public class MainActivity extends Activity {
             NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
             boolean enabled=Build.VERSION.SDK_INT<24 || nm.areNotificationsEnabled();
             boolean exact=Build.VERSION.SDK_INT<31 || ((AlarmManager)getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
-            return "{\\"notifications\\":"+enabled+",\\"exactAlarm\\":"+exact+"}";
+            return "{\"notifications\":"+enabled+",\"exactAlarm\":"+exact+"}";
         }
         @JavascriptInterface public void openSupportWhatsApp(){
             runOnUiThread(()->{
