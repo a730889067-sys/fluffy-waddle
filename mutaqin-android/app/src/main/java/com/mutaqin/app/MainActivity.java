@@ -2,6 +2,12 @@ package com.mutaqin.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.os.Handler;
+import android.provider.Settings;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -55,6 +61,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileChooserCallback;
     private byte[] pendingExportBytes;
     private String pendingUrl, pendingName, pendingReferer, pendingMime;
+    private String pendingReminderTime, pendingReminderTask;
+    private static final int REQUEST_NOTIFICATIONS=4104;
     private SharedPreferences downloadPrefs;
     private LinearLayout pdfPanel;
     private ImageView pdfPageImage;
@@ -422,6 +430,16 @@ public class MainActivity extends Activity {
         return result.toString();
     }
 
+    private void applyStudyReminder(String time,String task){
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            pendingReminderTime=time;pendingReminderTask=task;
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},REQUEST_NOTIFICATIONS);
+            return;
+        }
+        StudyReminderScheduler.schedule(this,time,task);
+        Toast.makeText(this,"تم ضبط تذكير المذاكرة اليومي.",Toast.LENGTH_LONG).show();
+    }
+
     private class AndroidBridge{
         @JavascriptInterface public String getCatalogJson(){
             try(InputStream input=getAssets().open("www/catalog.json");
@@ -450,12 +468,47 @@ public class MainActivity extends Activity {
                 }catch(Exception e){Toast.makeText(MainActivity.this,"تعذر تجهيز الملف.",Toast.LENGTH_LONG).show();}
             });
         }
+        @JavascriptInterface public void scheduleStudyReminder(String time,String task){
+            runOnUiThread(()->applyStudyReminder(time,task));
+        }
+        @JavascriptInterface public void cancelStudyReminder(){
+            runOnUiThread(()->{StudyReminderScheduler.cancel(MainActivity.this);Toast.makeText(MainActivity.this,"تم إلغاء تذكير المذاكرة.",Toast.LENGTH_SHORT).show();});
+        }
+        @JavascriptInterface public void openExactAlarmSettings(){
+            runOnUiThread(()->{
+                if(Build.VERSION.SDK_INT>=31){
+                    try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}
+                    catch(Exception e){Toast.makeText(MainActivity.this,"افتح إعدادات التطبيقات ثم التنبيهات الدقيقة.",Toast.LENGTH_LONG).show();}
+                }else Toast.makeText(MainActivity.this,"جهازك لا يحتاج إلى هذا الإذن.",Toast.LENGTH_SHORT).show();
+            });
+        }
+        @JavascriptInterface public String getNotificationState(){
+            NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+            boolean enabled=Build.VERSION.SDK_INT<24 || nm.areNotificationsEnabled();
+            boolean exact=Build.VERSION.SDK_INT<31 || ((AlarmManager)getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
+            return "{\\"notifications\\":"+enabled+",\\"exactAlarm\\":"+exact+"}";
+        }
+        @JavascriptInterface public void playSoftChime(){
+            runOnUiThread(()->{
+                try{
+                    ToneGenerator tone=new ToneGenerator(AudioManager.STREAM_NOTIFICATION,22);
+                    tone.startTone(ToneGenerator.TONE_PROP_ACK,260);
+                    new Handler(getMainLooper()).postDelayed(tone::release,360);
+                }catch(Exception ignored){}
+            });
+        }
         @JavascriptInterface public void closeApp(){runOnUiThread(MainActivity.this::finish);}
     }
 
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
         super.onRequestPermissionsResult(request,permissions,results);
-        if(request==REQUEST_STORAGE){
+        if(request==REQUEST_NOTIFICATIONS){
+            if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED && pendingReminderTime!=null){
+                StudyReminderScheduler.schedule(this,pendingReminderTime,pendingReminderTask);
+                Toast.makeText(this,"تم ضبط تذكير المذاكرة اليومي.",Toast.LENGTH_LONG).show();
+            }else Toast.makeText(this,"اسمح بالإشعارات من إعدادات الهاتف لتفعيل التذكير.",Toast.LENGTH_LONG).show();
+            pendingReminderTime=null;pendingReminderTask=null;
+        }else if(request==REQUEST_STORAGE){
             if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED) enqueueDownload(pendingUrl,pendingName,null,pendingReferer,pendingMime);
             else Toast.makeText(this,"لم تمنح إذن حفظ الملف.",Toast.LENGTH_LONG).show();
             pendingUrl=null;pendingName=null;pendingReferer=null;pendingMime=null;

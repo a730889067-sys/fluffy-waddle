@@ -7,7 +7,7 @@ let catalog={books:[],exams:[],questionBanks:[],bookQuestions:[],bookLessons:[],
 let history=read('mutaqin-download-history',[]),sessions=read('mutaqin-focus-sessions',[]),distractions=read('mutaqin-distractions',[]),reviews=read('mutaqin-reviews',[]),reflections=read('mutaqin-reflections',[]);
 let selectedPreset='25',timer=null,tickId=null,pendingReviewId=null,wakeLock=null,currentQuestion=null;
 let planDraft=read('mutaqin-plan-draft',[]),studyPlan=read('mutaqin-study-plan',null);
-let activePractice=null,memoryPlanProgress=read('mutaqin-memory-plan-progress',{});
+let activePractice=null,memoryPlanProgress=read('mutaqin-memory-plan-progress',{}),practiceSubject='';
 const memoryPlans=[
  {id:'retrieval',title:'خطة الاسترجاع النشط',evidence:'دليل قوي',description:'تسترجع المعلومات من الذاكرة قبل فتح الكتاب للتحقق منها.',steps:['اقرأ درسًا واحدًا بتركيز لمدة 15–20 دقيقة.','أغلق الكتاب واكتب من ذاكرتك أهم الأفكار والقوانين.','افتح الكتاب وصحح النواقص.','أجب عن أسئلة الدرس دون النظر إلى الحل.','أعد الاسترجاع بعد يوم ثم 3 أيام ثم 7 أيام.']},
  {id:'spacing',title:'خطة المراجعة المتباعدة',evidence:'دليل قوي',description:'توزع مراجعة الدرس على أيام بدل ضغطها في جلسة واحدة.',steps:['في يوم التعلم: استرجاع سريع بعد إنهاء الدرس.','بعد يوم واحد: أجب من الذاكرة عن أسئلة الدرس.','بعد 3 أيام: حل الأسئلة دون قراءة الملخص أولًا.','بعد 7 أيام: اختبر نفسك في الدرس كاملًا.','بعد 14 يومًا ثم 30 يومًا: راجع النقاط التي أخطأت فيها فقط.']},
@@ -53,7 +53,7 @@ function renderDownloads(){
  el.innerHTML=items.length?items.map(x=>{const failed=x.status===16,done=x.status===8,progress=x.progress||0;return '<article class="download-card"><div class="download-head"><b>'+esc(x.name)+'</b><span class="download-status '+(done?'done':failed?'failed':'active')+'">'+esc(x.statusText||'جارٍ التنزيل')+'</span></div><div class="download-meta">'+formatBytes(x.downloaded)+' من '+formatBytes(x.total)+'</div><div class="download-progress"><span style="width:'+(done?100:progress)+'%"></span></div><div class="download-meta">'+(done?'اكتمل الملف وحُفظ في Downloads/Mutaqin':failed?'تعذر إكمال الملف. أعد المحاولة من صفحة المصدر.':(x.total>0?progress+'%':'جارٍ الاتصال بالمصدر'))+'</div></article>'}).join(''):'<div class="empty">لا توجد تنزيلات بعد. افتح كتابًا واضغط «تنزيل PDF»، أو افتح المصدر واضغط ملف PDF داخله. ستظهر هنا حالة كل ملف.</div>';
 }
 function refreshDownloads(){renderDownloads()}
-function switchTab(id){$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$$('.view').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='downloads')renderDownloads()}
+function switchTab(id){$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$('.view').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='downloads')renderDownloads();if(id==='settings')renderReminderSettings()}
 window.showDownloadsTab=()=>switchTab('downloads');window.refreshDownloads=refreshDownloads;
 $$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
@@ -61,6 +61,19 @@ $('#bookSearch')?.addEventListener('input',e=>renderBooks(e.target.value));
 $('#examSearch')?.addEventListener('input',e=>renderExams(e.target.value));
 $('#examSubject')?.addEventListener('change',()=>renderExams($('#examSearch').value));
 $('#refreshDownloads')?.addEventListener('click',refreshDownloads);
+const practiceSubjectSelect=$('#practiceSubject');
+function updatePracticeSubjectCount(){
+ const selected=practiceSubjectSelect?.value||'';
+ const count=(catalog.bookQuestions||[]).filter(q=>!selected||q.subject===selected).length;
+ const out=$('#practiceSubjectCount');if(out)out.textContent=count+' سؤال موثق متاح حاليًا';
+}
+practiceSubjectSelect?.addEventListener('change',()=>{
+ practiceSubject=practiceSubjectSelect.value||'';
+ activePractice=null;
+ $('#practiceQuiz').innerHTML='<div class="empty">اختر نوع التدريب لعرض الأسئلة المتاحة لهذه المادة.</div>';
+ updatePracticeSubjectCount();
+});
+
 document.addEventListener('click',e=>{
  const embedded=e.target.closest('[data-open-bundled]');
  if(embedded){
@@ -133,8 +146,8 @@ const falseBookStatements={
  'q-chem-1':'باستثناء الحديد فهو شاذ في التوزيع الإلكتروني.'
 };
 function startPractice(mode){
- const questions=catalog.bookQuestions||[];
- if(!questions.length){$('#practiceQuiz').innerHTML='<div class="empty">لا توجد أسئلة كتاب مفهرسة متاحة حاليًا.</div>';return}
+ const questions=(catalog.bookQuestions||[]).filter(q=>!practiceSubject||q.subject===practiceSubject);
+ if(!questions.length){$('#practiceQuiz').innerHTML='<div class="empty">لا توجد حتى الآن أسئلة تفاعلية موثقة من الكتاب لهذه المادة. يمكنك فتح بنك الأسئلة المنشور من صفحة النماذج.</div>';return}
  const items=mode==='tf'?questions.flatMap(q=>[
   {q,kind:'tf',statement:q.sourceExcerpt,answer:true},
   {q,kind:'tf',statement:falseBookStatements[q.id],answer:false}
@@ -186,6 +199,36 @@ document.addEventListener('click',e=>{
  const next=e.target.closest('[data-practice-next]');if(next&&activePractice){activePractice.index++;activePractice.answered=false;renderPracticeQuestion();return}
  const open=e.target.closest('[data-practice-open-lesson]');
  if(open){const lesson=(catalog.bookLessons||[]).find(x=>x.id===open.dataset.practiceOpenLesson);if(lesson){switchTab('lessonSearch');showLessonDetail(lesson)}return}
+});
+const reminderDefaults={time:'19:00',task:'مذاكرة درس اليوم',enabled:false};
+let studyReminder=read('mutaqin-study-reminder',reminderDefaults);
+function renderReminderSettings(){
+ const time=$('#reminderTime'),task=$('#reminderTask'),status=$('#reminderStatus');
+ if(!time||!task||!status)return;
+ if(document.activeElement!==time)time.value=studyReminder.time||'19:00';
+ if(document.activeElement!==task)task.value=studyReminder.task||'';
+ let native={notifications:true,exactAlarm:true};
+ try{if(window.MutaqinAndroid?.getNotificationState)native=JSON.parse(MutaqinAndroid.getNotificationState())}catch(_){}
+ status.textContent=(studyReminder.enabled?'التذكير محفوظ يوميًا عند '+studyReminder.time+'. ':'لا يوجد تذكير محفوظ. ')+
+   (native.notifications?'الإشعارات مسموحة. ':'إشعارات الهاتف غير مفعّلة؛ اسمح بها من إعدادات أندرويد. ')+
+   (native.exactAlarm?'':'قد يصل التذكير بتأخير إذا لم تسمح بالتنبيهات الدقيقة.');
+}
+$('#saveReminder')?.addEventListener('click',()=>{
+ const time=$('#reminderTime')?.value||'',task=$('#reminderTask')?.value.trim()||'مذاكرة درس اليوم';
+ if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)){ $('#reminderStatus').textContent='اختر وقتًا صحيحًا أولًا.';return;}
+ studyReminder={time,task,enabled:true};store('mutaqin-study-reminder',studyReminder);
+ if(window.MutaqinAndroid?.scheduleStudyReminder)MutaqinAndroid.scheduleStudyReminder(time,task);
+ else $('#reminderStatus').textContent='ميزة الإشعار اليومي تعمل داخل تطبيق أندرويد.';
+ renderReminderSettings();
+});
+$('#cancelReminder')?.addEventListener('click',()=>{
+ studyReminder={...studyReminder,enabled:false};store('mutaqin-study-reminder',studyReminder);
+ if(window.MutaqinAndroid?.cancelStudyReminder)MutaqinAndroid.cancelStudyReminder();
+ renderReminderSettings();
+});
+$('#exactAlarmSettings')?.addEventListener('click',()=>{
+ if(window.MutaqinAndroid?.openExactAlarmSettings)MutaqinAndroid.openExactAlarmSettings();
+ else $('#reminderStatus').textContent='افتح إعدادات التطبيقات في أندرويد واسمح بالتنبيهات الدقيقة.';
 });
 function renderMemoryPlans(){
  const host=$('#memoryPlanList');if(!host)return;
@@ -288,14 +331,14 @@ function ensureTimer(){if(!timer)timer={phase:'focus',running:false,mode:'25',du
 function displayTimer(){const t=ensureTimer();let n=t.phase==='focus'&&t.mode==='flow'?(t.elapsed+(t.running?Math.floor((Date.now()-t.startedAt)/1000):0)):t.remaining;$('#timerDisplay').textContent=t.phase==='focus'&&t.mode==='flow'?fmt(n):fmt(t.remaining);$('#phaseLabel').textContent=t.phase==='focus'?'وقت التركيز':t.phase==='break'?'وقت الاستراحة':t.phase==='restFinished'?'انتهت الاستراحة':'اكتملت الجلسة';$('#startTimer').textContent=t.phase==='focus'&&t.running?'الجلسة تعمل':t.phase==='focus'&&t.elapsed>0?'متابعة التركيز':'ابدأ التركيز';$('#startTimer').disabled=t.running||t.phase==='break';$('#pauseTimer').disabled=!t.running;$('#endTimer').disabled=!t.running||t.phase!=='focus';$('#startBreak').hidden=t.phase!=='complete'&&t.phase!=='restFinished';$('#startBreak').textContent=t.phase==='restFinished'?'ابدأ جلسة جديدة':'ابدأ الاستراحة';}
 function updateRing(){const t=ensureTimer();let pct=0;if(t.phase==='focus'&&t.mode==='flow')pct=(t.elapsed%3600)/36;else if(t.duration)pct=(1-(t.remaining/t.duration))*100;const deg=Math.max(0,Math.min(100,pct))*3.6;$('.timer-ring').style.setProperty('--timer-color',t.phase==='break'?'var(--rest)':'var(--focus)');$('.timer-ring').style.background='radial-gradient(circle at center,#fffefa 61%,transparent 63%),conic-gradient(var(--timer-color) '+deg+'deg,#dfe7e8 '+deg+'deg)'}
 function redrawTimer(){displayTimer();updateRing()}
-function startTick(){if(tickId)clearInterval(tickId);tickId=setInterval(()=>{const t=ensureTimer();if(!t.running)return;if(t.phase==='focus'&&t.mode==='flow'){redrawTimer();return}t.remaining=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));if(t.remaining<=0){if(t.phase==='focus')finishFocus(true);else{t.running=false;t.phase='restFinished';$('#timerMessage').textContent='انتهت الاستراحة. ارجع إلى مهمة واحدة فقط.';redrawTimer();if(navigator.vibrate)navigator.vibrate([120,60,120])}}else redrawTimer()},250)}
+function startTick(){if(tickId)clearInterval(tickId);tickId=setInterval(()=>{const t=ensureTimer();if(!t.running)return;if(t.phase==='focus'&&t.mode==='flow'){redrawTimer();return}t.remaining=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));if(t.remaining<=0){if(t.phase==='focus')finishFocus(true);else{t.running=false;t.phase='restFinished';$('#timerMessage').textContent='انتهت الاستراحة. ارجع إلى مهمة واحدة فقط.';redrawTimer();/* no vibration: keep the end of a break quiet */}}else redrawTimer()},250)}
 function setPreset(p){if(timer&&timer.running)return;selectedPreset=p;$$('.preset').forEach(x=>x.classList.toggle('active',x.dataset.preset===p));const cfg=presets[p];timer={phase:'focus',running:false,mode:p,duration:cfg.focus*60,remaining:cfg.focus*60,elapsed:0,startedAt:0,deadline:0};$('#timerMessage').textContent=p==='flow'?'ابدأ عندما تكون مستعدًا، وأنهِ الجلسة عندما تحتاج إلى التوقف.':'ركز على مهمة واحدة حتى ينتهي الوقت، ثم خذ استراحة بعيدًا عن الشاشة.';redrawTimer()}
 $$('.preset').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
 async function acquireWakeLock(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(_){wakeLock=null}}
 function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(_){}}
 function startFocus(){const t=ensureTimer();if(t.running)return;if(t.phase!=='focus')setPreset(selectedPreset);if(!$('#taskInput').value.trim()){ $('#taskInput').focus();$('#timerMessage').textContent='اكتب المهمة أولًا، واجعلها محددة وقابلة للإنجاز.';return}if(t.elapsed===0&&t.mode!=='flow')t.remaining=t.duration;t.startedAt=Date.now();t.deadline=Date.now()+t.remaining*1000;t.running=true;$('#timerMessage').textContent='أحسنت. لا تنتقل إلى مهمة ثانية قبل إنهاء هذه الجلسة.';acquireWakeLock();startTick();redrawTimer()}
 function pauseTimer(){const t=ensureTimer();if(!t.running)return;if(t.phase==='focus'&&t.mode==='flow')t.elapsed+=Math.floor((Date.now()-t.startedAt)/1000);else t.remaining=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));t.running=false;releaseWakeLock();redrawTimer();$('#timerMessage').textContent='أوقفت المؤقت مؤقتًا. تابع عندما تصبح جاهزًا.'}
-function finishFocus(auto){const t=ensureTimer();if(t.phase!=='focus')return;if(t.running){if(t.mode==='flow')t.elapsed+=Math.floor((Date.now()-t.startedAt)/1000);else t.remaining=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));}t.running=false;releaseWakeLock();if(t.mode!=='flow'&&auto)t.remaining=0;let seconds=t.mode==='flow'?t.elapsed:t.duration-t.remaining;seconds=Math.max(0,seconds);if(seconds>=60){const row={task:$('#taskInput').value.trim(),seconds:seconds,date:todayKey(),at:Date.now()};sessions.push(row);store('mutaqin-focus-sessions',sessions);const topic=row.task;if(topic){const item={id:String(Date.now()),topic:topic,step:0,due:datePlus(1),created:todayKey(),notes:''};reviews.push(item);pendingReviewId=item.id;store('mutaqin-reviews',reviews)}}t.phase='complete';$('#reflectionPanel').hidden=false;$('#recallInput').value='';$('#reviewInput').value='';$('#timerMessage').textContent=seconds>=60?'اكتملت الجلسة. حاول الآن استرجاع ما تعلمته قبل فتح الكتاب.':'انتهت الجلسة. يمكنك بدء جلسة جديدة عندما تكون مستعدًا.';$('#reflectionPanel').scrollIntoView({behavior:'smooth',block:'start'});redrawTimer();renderStats();renderReviews();if(navigator.vibrate)navigator.vibrate([120,80,180])}
+function finishFocus(auto){const t=ensureTimer();if(t.phase!=='focus')return;if(t.running){if(t.mode==='flow')t.elapsed+=Math.floor((Date.now()-t.startedAt)/1000);else t.remaining=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));}t.running=false;releaseWakeLock();if(t.mode!=='flow'&&auto)t.remaining=0;let seconds=t.mode==='flow'?t.elapsed:t.duration-t.remaining;seconds=Math.max(0,seconds);if(seconds>=60){const row={task:$('#taskInput').value.trim(),seconds:seconds,date:todayKey(),at:Date.now()};sessions.push(row);store('mutaqin-focus-sessions',sessions);const topic=row.task;if(topic){const item={id:String(Date.now()),topic:topic,step:0,due:datePlus(1),created:todayKey(),notes:''};reviews.push(item);pendingReviewId=item.id;store('mutaqin-reviews',reviews)}}t.phase='complete';$('#reflectionPanel').hidden=false;$('#recallInput').value='';$('#reviewInput').value='';$('#timerMessage').textContent=seconds>=60?'اكتملت الجلسة. حاول الآن استرجاع ما تعلمته قبل فتح الكتاب.':'انتهت الجلسة. يمكنك بدء جلسة جديدة عندما تكون مستعدًا.';$('#reflectionPanel').scrollIntoView({behavior:'smooth',block:'start'});redrawTimer();renderStats();renderReviews();if(auto&&window.MutaqinAndroid?.playSoftChime)MutaqinAndroid.playSoftChime();}
 function startBreak(){const t=ensureTimer();if(t.running)return;if(t.phase==='restFinished'||t.phase==='complete'){if(t.phase==='restFinished'){setPreset(selectedPreset);$('#timerMessage').textContent='جلسة جديدة جاهزة. حدد مهمتك التالية.';return}t.phase='break';t.mode='break';t.duration=(presets[selectedPreset].rest||5)*60;t.remaining=t.duration;t.elapsed=0;t.deadline=Date.now()+t.remaining*1000;t.running=true;startTick();redrawTimer();$('#timerMessage').textContent='استراحة قصيرة: تحرك واشرب ماء، وحاول عدم فتح مواقع التواصل.';return}if(t.phase==='break')return}
 $('#startTimer').addEventListener('click',startFocus);$('#pauseTimer').addEventListener('click',pauseTimer);$('#endTimer').addEventListener('click',()=>finishFocus(false));$('#startBreak').addEventListener('click',startBreak);
 $('#saveReflection').addEventListener('click',()=>{const data={task:$('#taskInput').value.trim(),recall:$('#recallInput').value.trim(),next:$('#reviewInput').value.trim(),at:Date.now()};reflections.push(data);store('mutaqin-reflections',reflections);const r=reviews.find(x=>x.id===pendingReviewId);if(r){r.notes=data.next||data.recall;store('mutaqin-reviews',reviews)}$('#reflectionPanel').hidden=true;$('#timerMessage').textContent='حُفظت ملاحظتك. موعد مراجعة الموضوع يظهر في القائمة أدناه.';renderReviews()});
@@ -312,6 +355,6 @@ $('#reviewTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addRevie
 $('#reviewList').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const r=reviews.find(x=>x.id===b.dataset.review);if(!r||r.due>todayKey())return;r.step++;const intervals=[1,3,7,14,30];if(r.step>=intervals.length){reviews=reviews.filter(x=>x.id!==r.id)}else r.due=datePlus(intervals[r.step]);store('mutaqin-reviews',reviews);renderReviews()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ensureTimer().running)redrawTimer()});
 const savedGoal=read('mutaqin-daily-goal',120);$('#dailyGoal').value=savedGoal;
-renderStats();renderDistractions();renderReviews();renderPlanDraft();renderStudyPlan();renderMemoryPlans();setPreset('25');redrawTimer();
+renderStats();renderDistractions();renderReviews();renderPlanDraft();renderStudyPlan();renderMemoryPlans();updatePracticeSubjectCount();setPreset('25');redrawTimer();
 setInterval(()=>{if(document.visibilityState==='visible'&&$('#downloads')?.classList.contains('active'))renderDownloads()},1500);
 })();

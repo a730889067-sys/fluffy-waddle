@@ -100,6 +100,33 @@
       "note": "افتح المكتبة وحدد الصف الثالث الثانوي العلمي"
     },
     {
+      "title": "كتاب الأدب والنصوص والنقد — ثالث ثانوي",
+      "subject": "اللغة العربية",
+      "edition": "صنعاء 2026",
+      "source": "بوابة المنهج اليمني (منصة تعليمية مستقلة)",
+      "url": "https://yemen-manhaj.com/pdf/adab_12.pdf",
+      "assetPath": "www/library/books/arabic_literature_2026.pdf",
+      "assetSource": "PDF مدمج؛ مصدره منصة تعليمية مستقلة"
+    },
+    {
+      "title": "كتاب النحو والصرف — ثالث ثانوي",
+      "subject": "اللغة العربية",
+      "edition": "صنعاء 2026",
+      "source": "بوابة المنهج اليمني (منصة تعليمية مستقلة)",
+      "url": "https://yemen-manhaj.com/pdf/nahw_12.pdf",
+      "assetPath": "www/library/books/arabic_grammar_2026.pdf",
+      "assetSource": "PDF مدمج؛ مصدره منصة تعليمية مستقلة"
+    },
+    {
+      "title": "كتاب القراءة — ثالث ثانوي",
+      "subject": "اللغة العربية",
+      "edition": "صنعاء 2026",
+      "source": "بوابة المنهج اليمني (منصة تعليمية مستقلة)",
+      "url": "https://yemen-manhaj.com/pdf/read_12.pdf",
+      "assetPath": "www/library/books/arabic_reading_2026.pdf",
+      "assetSource": "PDF مدمج؛ مصدره منصة تعليمية مستقلة"
+    },
+    {
       "title": "كتب الصف الثالث الثانوي - مجموعة 2025",
       "subject": "جميع المواد",
       "edition": "2025 احتياطي",
@@ -701,6 +728,35 @@
       ],
       "format": "PDF",
       "source": "منصة المنهج اليمني المستقلة"
+    },
+    {
+      "title": "بنك الأحياء الوزاري — أكثر من 1700 سؤال مع الإجابات",
+      "subject": "الأحياء",
+      "topics": [
+        "جميع الوحدات"
+      ],
+      "coverage": "بنك وزاري منشور ومقسم بحسب الوحدات مع إجابات نموذجية",
+      "year": "2020–2023",
+      "source": "قناة الإدارة العامة للإعلام التربوي والقناة التعليمية",
+      "url": "https://t.me/YemenEducationC/24325",
+      "format": "PDF خارجي",
+      "hasAnswers": true
+    },
+    {
+      "title": "بنك 230 سؤالًا وزاريًا في التربية الإسلامية مع الإجابة",
+      "subject": "التربية الإسلامية",
+      "topics": [
+        "الإيمان",
+        "الحديث",
+        "الفقه",
+        "السيرة"
+      ],
+      "coverage": "أسئلة وزارية منشورة مع الإجابة",
+      "year": "2024–2025",
+      "source": "قناة التعليمية اليمنية — روابط الوزارة",
+      "url": "https://t.me/yemeneducation2/40886",
+      "format": "PDF خارجي",
+      "hasAnswers": true
     }
   ],
   "bookLessons": [

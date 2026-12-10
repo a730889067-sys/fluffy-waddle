@@ -26,6 +26,10 @@ fetch_pdf books/iman_2026.pdf "https://drive.usercontent.google.com/download?con
 fetch_pdf books/english_2026.pdf "https://yemen-manhaj.com/pdf/pupils_book_12.pdf" 30000
 fetch_pdf books/quran_2026.pdf "https://yemen-manhaj.com/pdf/quran_12.pdf" 30000
 fetch_pdf books/physics_2026.pdf "https://drive.google.com/uc?export=download&id=1WIgUbjqhY-QYku3KK5PdNyTS0wtMBFrE" 30000
+# كتب اللغة العربية للصف الثالث الثانوي — صنعاء 2026 (منصة تعليمية مستقلة).
+fetch_pdf books/arabic_literature_2026.pdf "https://yemen-manhaj.com/pdf/adab_12.pdf" 1000
+fetch_pdf books/arabic_grammar_2026.pdf "https://yemen-manhaj.com/pdf/nahw_12.pdf" 1000
+fetch_pdf books/arabic_reading_2026.pdf "https://yemen-manhaj.com/pdf/read_12.pdf" 1000
 # نماذج اختبارات 2026 المنشورة لكل مادة.
 fetch_pdf exams/physics_2026.pdf "https://yemen-manhaj.com/pdfs/physics/models/2_2026.pdf" 10000
 fetch_pdf exams/chemistry_2026.pdf "https://yemen-manhaj.com/pdfs/chemistry/models/2026.pdf" 10000
@@ -47,8 +51,8 @@ python3 - "$ROOT" <<'PY'
 import pathlib, sys
 root = pathlib.Path(sys.argv[1]); files = sorted(root.rglob("*.pdf"))
 total = sum(p.stat().st_size for p in files)
-if len(files) != 23:
-    raise SystemExit(f"Expected 23 embedded PDFs, found {len(files)}")
+if len(files) != 26:
+    raise SystemExit(f"Expected 26 embedded PDFs, found {len(files)}")
 if total > 300 * 1024 * 1024:
     raise SystemExit(f"Offline library too large: {total:,} bytes")
 print(f"Offline library verified: {len(files)} PDFs, {total:,} bytes total")

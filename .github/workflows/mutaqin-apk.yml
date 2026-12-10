@@ -39,6 +39,10 @@ jobs:
           test -s mutaqin-android/app/src/main/assets/www/index.html
           test -s mutaqin-android/app/src/main/assets/www/app.js
           test -s mutaqin-android/app/src/main/assets/www/catalog.json
+          grep -q 'android.permission.POST_NOTIFICATIONS' mutaqin-android/app/src/main/AndroidManifest.xml
+          grep -q 'StudyReminderReceiver' mutaqin-android/app/src/main/AndroidManifest.xml
+          grep -q 'scheduleStudyReminder' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
+          grep -q 'MutaqinAndroid.playSoftChime' mutaqin-android/app/src/main/assets/www/app.js
           python -m json.tool mutaqin-android/app/src/main/assets/www/catalog.json >/dev/null
           grep -q 'data-tab="focus"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="books"' mutaqin-android/app/src/main/assets/www/index.html
@@ -48,6 +52,9 @@ jobs:
           grep -q 'استرجاع نشط' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="laws"' mutaqin-android/app/src/main/assets/www/index.html
           grep -q 'data-tab="tasks"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'data-tab="settings"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'id="saveReminder"' mutaqin-android/app/src/main/assets/www/index.html
+          grep -q 'scheduleStudyReminder' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
           grep -q 'getCatalogJson' mutaqin-android/app/src/main/java/com/mutaqin/app/MainActivity.java
           grep -q 'data-remove-plan-draft' mutaqin-android/app/src/main/assets/www/app.js
           grep -q 'data-download-source' mutaqin-android/app/src/main/assets/www/app.js || true
@@ -69,7 +76,8 @@ jobs:
           from pathlib import Path
           p = Path("mutaqin-android/app/src/main/assets/www/catalog.json")
           d = json.loads(p.read_text(encoding="utf-8"))
-          assert len(d.get("books", [])) >= 8
+          assert sum(1 for x in d["books"] if (x.get("subject") == "اللغة العربية" and x.get("assetPath"))) >= 3
+          assert len(d.get("books", [])) >= 11
           assert sum(1 for x in d["books"] if x.get("assetPath")) >= 8
           assert sum(1 for x in d["exams"] if x.get("assetPath")) >= 9
           assert sum(1 for x in d["questionBanks"] if x.get("assetPath")) >= 6
@@ -78,8 +86,8 @@ jobs:
           assert len(d.get("laws", [])) >= 2
           assert len(d.get("lawTopics", [])) >= 5
           assert len(d.get("exams", [])) >= 20
-          assert len(d.get("questionBanks", [])) >= 20
-          assert len(d.get("books", [])) >= 8
+          assert len(d.get("questionBanks", [])) >= 28
+          assert len(d.get("books", [])) >= 11
           assert all(str(x.get("url", "")).startswith("https://") for x in d["books"] + d["exams"])
           root = Path("mutaqin-android/app/src/main/assets")
           for row in d["books"] + d["exams"] + d["questionBanks"]:
@@ -96,8 +104,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-1.9.0.apk
-          test -s dist/Mutaqin-1.9.0.apk
+          cp mutaqin-android/app/build/outputs/apk/debug/app-debug.apk dist/Mutaqin-2.0.0.apk
+          test -s dist/Mutaqin-2.0.0.apk
           unzip -t dist/Mutaqin-1.9.0.apk >/dev/null
           unzip -l dist/Mutaqin-1.9.0.apk | grep -q 'assets/www/catalog.json'
           unzip -l dist/Mutaqin-1.9.0.apk | grep -q 'assets/www/app.js'
@@ -108,7 +116,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mutaqin-APK-1.9.0
+          name: Mutaqin-APK-2.0.0
           path: dist/Mutaqin-1.9.0.apk
           if-no-files-found: error
           retention-days: 30

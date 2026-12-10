@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#f5f3eb"><meta name="color-scheme" content="light">
 <title>مُتقِن | المنهج اليمني</title><link rel="stylesheet" href="styles.css"></head><body>
 <header class="top"><div class="brand"><div class="brand-mark">م</div><div><b>مُتقِن</b><small>مكتبة المنهج اليمني والاختبارات</small></div></div><span id="net" class="pill">جارٍ التحميل</span></header>
-<nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج والأسئلة</button><button class="tab" data-tab="lessonSearch">أسئلة الكتاب</button><button class="tab" data-tab="laws">القوانين</button><button class="tab" data-tab="tasks">خطة المهام</button><button class="tab" data-tab="focus">التركيز والحفظ</button><button class="tab" data-tab="downloads">سجل المصادر</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="books">الكتب</button><button class="tab" data-tab="exams">النماذج والأسئلة</button><button class="tab" data-tab="lessonSearch">أسئلة الكتاب</button><button class="tab" data-tab="laws">القوانين</button><button class="tab" data-tab="tasks">خطة المهام</button><button class="tab" data-tab="focus">التركيز والحفظ</button><button class="tab" data-tab="downloads">سجل المصادر</button><button class="tab" data-tab="settings">الإعدادات</button></nav>
 <main>
 <section class="view active" id="home">
 <div class="welcome"><div><span class="eyebrow">الثالث الثانوي العلمي</span><h1>كل دراستك في مكان واحد</h1><p>كتب المنهج، نماذج الوزارة، بنوك الأسئلة المنشورة، وأدوات المذاكرة.</p></div><div class="welcome-art"><span>مُتقِن</span><small>تعلم · راجع · اختبر</small></div></div>
@@ -26,6 +26,7 @@
 <div id="examList" class="resource-list"></div>
 <div class="panel practice-panel">
  <div class="page-head"><div><span class="eyebrow">تدريب من محتوى الكتب المفهرس</span><h2>اختبر فهمك</h2><p>اختر نوع التدريب. تظهر الإجابة والتفسير ومرجع الكتاب بعد كل إجابة.</p></div></div>
+ <div class="toolbar"><label for="practiceSubject">المادة</label><select id="practiceSubject"><option value="">كل المواد المتاحة</option><option>الفيزياء</option><option>الأحياء</option><option>الكيمياء</option><option>الرياضيات</option><option>اللغة العربية</option><option>اللغة الإنجليزية</option><option>التربية الإسلامية</option><option>القرآن الكريم</option></select><span id="practiceSubjectCount" class="count"></span></div>
  <div class="toolbar practice-modes">
   <button class="primary" data-practice-mode="mcq">اختيار من متعدد</button>
   <button class="secondary" data-practice-mode="tf">صح أم خطأ</button>
@@ -145,5 +146,28 @@
 <section id="downloads" class="view">
 <div class="page-head"><div><span class="eyebrow">حفظ الملفات على الهاتف</span><h1>التنزيلات</h1><p>ملفات الكتب والنماذج التي بدأت تنزيلها من داخل مُتقِن.</p></div><button id="refreshDownloads" class="secondary">تحديث</button></div>
 <div id="downloadList" class="resource-list"></div>
+</section>
+<section id="settings" class="view">
+<div class="page-head"><div><span class="eyebrow">إعدادات مُتقِن</span><h1>الإعدادات</h1><p>إدارة تذكير المذاكرة ودعم استمرار التطبيق.</p></div></div>
+<div class="panel search-panel">
+<h2 class="subhead">تذكير المذاكرة اليومي</h2>
+<label for="reminderTask">المهمة</label>
+<input id="reminderTask" class="field" maxlength="120" placeholder="مثال: مراجعة درس قوانين الحركة">
+<label for="reminderTime">وقت الإشعار</label>
+<input id="reminderTime" class="field" type="time" value="19:00">
+<div class="toolbar" style="margin-top:12px">
+<button id="saveReminder" class="primary">حفظ التذكير</button>
+<button id="cancelReminder" class="secondary">إلغاء التذكير</button>
+</div>
+<p id="reminderStatus" class="muted" aria-live="polite">لا يوجد تذكير محفوظ.</p>
+<button id="exactAlarmSettings" class="secondary">إعداد دقة مواعيد الإشعارات</button>
+<p class="muted tiny">اسمح بإشعارات مُتقِن من إعدادات الهاتف. وقد تحتاج إلى السماح بالتنبيهات الدقيقة حتى يصل الإشعار في وقته المحدد.</p>
+</div>
+<div class="panel" style="margin-top:12px">
+<h2 class="subhead">دعم استمرار التطبيق</h2>
+<p class="muted">يساعد دعمك على استمرار تطوير مُتقِن وإضافة محتوى تعليمي.</p>
+<a class="primary search-submit" href="https://wa.me/967730889067" target="_blank" rel="noopener">دعم التطبيق عبر واتساب · 730889067</a>
+</div>
+<div class="panel" style="margin-top:12px"><b>مُتقِن 2.0.0</b><p class="muted tiny">تطبيق تعليمي للمناهج والاختبارات وأدوات المذاكرة.</p></div>
 </section>
 </main><footer>مُتقِن · مصادر تعليمية يمنية · لا أسئلة مؤلفة</footer><script src="app.js"></script></body></html>
