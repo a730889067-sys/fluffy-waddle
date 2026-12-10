@@ -53,6 +53,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    public static MainActivity activeActivity;
     private static final int REQUEST_OPEN_BACKUP=4101, REQUEST_SAVE_BACKUP=4102, REQUEST_STORAGE=4103;
     private FrameLayout root;
     private WebView appWebView, sourceWebView;
@@ -430,6 +431,10 @@ public class MainActivity extends Activity {
         return result.toString();
     }
 
+    public void showStudyReminderInApp(String task){
+        runOnUiThread(()->{if(hasWindowFocus())Toast.makeText(this,"حان وقت المذاكرة: "+task,Toast.LENGTH_LONG).show();});
+    }
+
     private void applyStudyReminder(String time,String task){
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
             pendingReminderTime=time;pendingReminderTask=task;
@@ -545,6 +550,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy(){
+        if(activeActivity==this)activeActivity=null;
         hidePdfReader();
         if(fileChooserCallback!=null) fileChooserCallback.onReceiveValue(null);
         if(sourceWebView!=null) sourceWebView.destroy();
