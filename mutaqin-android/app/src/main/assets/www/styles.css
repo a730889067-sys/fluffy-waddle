@@ -42,3 +42,10 @@
 .task-plan-row small{font-size:10px;color:var(--muted);margin-top:3px}
 .task-plan-row .secondary{font-size:11px;padding:8px 10px}
 .plan-done{text-decoration:line-through;color:var(--muted)}
+
+.practice-panel{margin-top:14px}
+.practice-modes{margin-top:10px}
+.memory-plans-panel{margin-top:12px}
+.memory-plan-steps{display:grid;gap:8px;margin:12px 0}
+.memory-plan-step{display:flex;align-items:flex-start;gap:9px;background:#f7f8f4;border:1px solid #e0e5dc;border-radius:10px;padding:10px;color:var(--ink);font-size:12px;line-height:1.7}
+.memory-plan-step input{width:17px;height:17px;accent-color:var(--teal);flex:0 0 auto;margin-top:2px}

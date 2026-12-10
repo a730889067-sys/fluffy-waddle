@@ -24,6 +24,14 @@
 <section id="exams" class="view"><div class="page-head"><div><span class="eyebrow">بنك المصادر</span><h1>النماذج الوزارية والأسئلة</h1><p>نماذج أتمتة وبنوك أسئلة منشورة، مع مصدر كل ملف.</p></div></div>
 <div class="toolbar"><input id="examSearch" placeholder="ابحث عن مادة أو نموذج"><select id="examSubject"><option value="">كل المواد</option></select><span id="examCount" class="count"></span></div>
 <div id="examList" class="resource-list"></div>
+<div class="panel practice-panel">
+ <div class="page-head"><div><span class="eyebrow">تدريب من محتوى الكتب المفهرس</span><h2>اختبر فهمك</h2><p>اختر نوع التدريب. تظهر الإجابة والتفسير ومرجع الكتاب بعد كل إجابة.</p></div></div>
+ <div class="toolbar practice-modes">
+  <button class="primary" data-practice-mode="mcq">اختيار من متعدد</button>
+  <button class="secondary" data-practice-mode="tf">صح أم خطأ</button>
+ </div>
+ <div id="practiceQuiz" class="resource-list"><div class="empty">اختر نوع التدريب لبدء الأسئلة المتاحة من نصوص الكتب المفهرسة.</div></div>
+</div>
 <div class="panel note-panel"><b>صيغة الأتمتة اليمنية</b><p>الملفات تفتح من مصدرها الأصلي. لا يتم تحويل PDF إلى سؤال تفاعلي إلا بعد التحقق من نص السؤال والاختيارات والإجابة؛ لذلك لن تظهر أسئلة مخترعة أو مناهج أجنبية.</p></div>
 </section>
 <section id="lessonSearch" class="view"><div class="page-head"><div><span class="eyebrow">بحث موجّه حسب الدرس</span><h1>اكتب اسم الدرس</h1><p>ابحث عن ملفات الأسئلة الرسمية التي تتناول المادة أو الموضوع الذي تدرسه.</p></div></div>
@@ -116,6 +124,13 @@
     <div class="inline-form"><input id="reviewTopic" class="field" maxlength="100" placeholder="موضوع تريد مراجعته"><button id="addReview" class="secondary">إضافة موضوع</button></div>
     <div id="reviewList" class="list compact-list"></div>
   </article>
+
+<article class="panel memory-plans-panel">
+ <div class="page-head"><div><span class="eyebrow">خطط مثبتة في أبحاث التعلم</span><h2>خطط الحفظ والمراجعة</h2><p>اختر خطة وعلّم خطواتها بعد تنفيذها. تقدمك يُحفظ على هذا الجهاز.</p></div></div>
+ <div id="memoryPlanList" class="resource-list"><div class="empty">تحميل الخطط...</div></div>
+ <p class="muted tiny">الاسترجاع النشط والمراجعة الموزعة لهما دعم بحثي قوي. المزج بين أنواع المسائل وشرح خطوات الحل استراتيجيات مساعدة تختلف فائدتها حسب المادة.</p>
+ <p class="source-links"><a href="https://doi.org/10.1177/1529100612453266" target="_blank" rel="noreferrer">Dunlosky وآخرون، مراجعة استراتيجيات التعلم (2013)</a> · <a href="https://doi.org/10.1007/s10648-026-10225-5" target="_blank" rel="noreferrer">تحليل تلوي في الصفوف الدراسية (2026)</a></p>
+</article>
 
 </section>
 

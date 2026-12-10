@@ -7,6 +7,14 @@ let catalog={books:[],exams:[],questionBanks:[],bookQuestions:[],bookLessons:[],
 let history=read('mutaqin-download-history',[]),sessions=read('mutaqin-focus-sessions',[]),distractions=read('mutaqin-distractions',[]),reviews=read('mutaqin-reviews',[]),reflections=read('mutaqin-reflections',[]);
 let selectedPreset='25',timer=null,tickId=null,pendingReviewId=null,wakeLock=null,currentQuestion=null;
 let planDraft=read('mutaqin-plan-draft',[]),studyPlan=read('mutaqin-study-plan',null);
+let activePractice=null,memoryPlanProgress=read('mutaqin-memory-plan-progress',{});
+const memoryPlans=[
+ {id:'retrieval',title:'خطة الاسترجاع النشط',evidence:'دليل قوي',description:'تسترجع المعلومات من الذاكرة قبل فتح الكتاب للتحقق منها.',steps:['اقرأ درسًا واحدًا بتركيز لمدة 15–20 دقيقة.','أغلق الكتاب واكتب من ذاكرتك أهم الأفكار والقوانين.','افتح الكتاب وصحح النواقص.','أجب عن أسئلة الدرس دون النظر إلى الحل.','أعد الاسترجاع بعد يوم ثم 3 أيام ثم 7 أيام.']},
+ {id:'spacing',title:'خطة المراجعة المتباعدة',evidence:'دليل قوي',description:'توزع مراجعة الدرس على أيام بدل ضغطها في جلسة واحدة.',steps:['في يوم التعلم: استرجاع سريع بعد إنهاء الدرس.','بعد يوم واحد: أجب من الذاكرة عن أسئلة الدرس.','بعد 3 أيام: حل الأسئلة دون قراءة الملخص أولًا.','بعد 7 أيام: اختبر نفسك في الدرس كاملًا.','بعد 14 يومًا ثم 30 يومًا: راجع النقاط التي أخطأت فيها فقط.']},
+ {id:'interleave',title:'خطة خلط المسائل',evidence:'دليل متوسط ومشروط',description:'مناسبة خصوصًا للرياضيات والفيزياء بعد فهم أساس كل نوع من المسائل.',steps:['تعلم طريقة حل النوع الأول من المسائل وتأكد أنك فهمتها.','راجع نوعًا ثانيًا من المسائل ثم نوعًا ثالثًا.','اخلط 3 أنواع من المسائل بدل حل نوع واحد طوال الجلسة.','قبل الحل، حدد بنفسك القانون أو الطريقة المناسبة.','راجع الإجابة وصحح سبب الخطأ، ثم أعد المسألة بعد يومين.']},
+ {id:'self-explain',title:'خطة شرح الحل لنفسك',evidence:'دليل متوسط ومساعد',description:'تساعد على فهم خطوات الحل بدل حفظ النتيجة فقط.',steps:['اختر مثالًا محلولًا من الكتاب.','غطِّ خطوة الحل التالية وحاول توقعها.','اشرح بصوتك لماذا استُخدمت هذه الخطوة.','قارن شرحك بالكتاب وصحح أي فجوة.','أعد حل المثال دون النظر إليه في اليوم التالي.']}
+];
+if(!memoryPlanProgress||typeof memoryPlanProgress!=='object')memoryPlanProgress={};
 if(!Array.isArray(planDraft))planDraft=[];
 const presets={'25':{focus:25,rest:5,label:'25 / 5'},'45':{focus:45,rest:10,label:'45 / 10'},'50':{focus:50,rest:10,label:'50 / 10'},'flow':{focus:0,rest:5,label:'مرن'}};
 function safeUrl(v){try{return new URL(v).protocol==='https:'}catch(_){return false}}
@@ -99,6 +107,94 @@ function renderLaws(){
  const topics=(catalog.lawTopics||[]).filter(x=>!sub||x.subject===sub);
  $('#lawTopics').innerHTML=topics.map(x=>'<button class="lesson-card" data-law-topic="'+esc(x.id)+'"><b>'+esc(x.topic)+'</b><small>'+esc(x.subject)+' · '+esc(x.unit)+'</small></button>').join('');
 }
+
+const falseBookStatements={
+ 'q-phy-1':'كمية التحرك الخطي للجسم تساوي اتجاه سرعة الجسم المتحرك.',
+ 'q-phy-2':'كمية تحرك أي جسم تكون كتلة الجسم.',
+ 'q-phy-3':'يكون اتجاه كمية التحرك باتجاه كتلة الجسم.',
+ 'q-phy-4':'كمية التحرك الكلية للأجسام المتصادمة قبل التصادم تكون أقل من كميتها الكلية بعد التصادم دائمًا.',
+ 'q-bio-1':'الإحساس في الكائنات وحيدة الخلية خاصية من خواص الأهداب.',
+ 'q-bio-2':'الأميبا تحس بالمؤثرات في الوسط الذي تعيش فيه عن طريق أهدابها.',
+ 'q-bio-3':'تتحرك الأميبا نحو الضوء الشديد وتنفر من الغذاء.',
+ 'q-bio-4':'تتصل أهداب البراميسيوم بحبيبات قاعدية مغمورة في الدم.',
+ 'q-bio-5':'التنظيم عن طريق الهرمونات يكون عادة أسرع من التنظيم عن طريق الأعصاب.',
+ 'q-chem-1':'باستثناء الحديد فهو شاذ في التوزيع الإلكتروني.'
+};
+function startPractice(mode){
+ const questions=catalog.bookQuestions||[];
+ if(!questions.length){$('#practiceQuiz').innerHTML='<div class="empty">لا توجد أسئلة كتاب مفهرسة متاحة حاليًا.</div>';return}
+ const items=mode==='tf'?questions.flatMap(q=>[
+  {q,kind:'tf',statement:q.sourceExcerpt,answer:true},
+  {q,kind:'tf',statement:falseBookStatements[q.id],answer:false}
+ ]):questions.map(q=>({q,kind:'mcq'}));
+ activePractice={mode,items,index:0,score:0,answered:false};
+ renderPracticeQuestion();
+}
+function renderPracticeQuestion(){
+ const out=$('#practiceQuiz');if(!out||!activePractice)return;
+ const p=activePractice;
+ if(p.index>=p.items.length){
+  const percent=Math.round(p.score/p.items.length*100);
+  out.innerHTML='<article class="panel"><span class="tag">انتهى التدريب</span><h2>نتيجتك: '+p.score+' من '+p.items.length+'</h2><p>'+percent+'% من الإجابات صحيحة.</p><button class="primary" data-practice-retry="'+p.mode+'">إعادة التدريب</button></article>';
+  return;
+ }
+ const item=p.items[p.index],q=item.q;
+ let answers='';
+ if(p.mode==='mcq'){
+  answers='<div class="answer-options">'+q.options.map((v,i)=>'<button class="answer-option" data-practice-choice="'+i+'">'+String.fromCharCode(1571+i)+'. '+esc(v)+'</button>').join('')+'</div>';
+ }else{
+  answers='<div class="answer-options"><button class="answer-option" data-practice-choice="true">صحيح ✓</button><button class="answer-option" data-practice-choice="false">خطأ ✕</button></div>';
+ }
+ out.innerHTML='<article class="panel question-detail"><div class="download-head"><span class="tag">'+esc(q.subject)+' · '+esc(q.unit)+'</span><span class="download-status">'+(p.index+1)+' / '+p.items.length+'</span></div><h2>'+(p.mode==='mcq'?esc(q.question):'صح أم خطأ: '+esc(item.statement))+'</h2>'+answers+'<div id="practiceFeedback"></div><div class="progress"><span style="width:'+Math.round(p.index/p.items.length*100)+'%"></span></div><small class="muted">الإجابات الصحيحة: '+p.score+'</small></article>';
+}
+function answerPractice(btn){
+ if(!activePractice||activePractice.answered)return;
+ const p=activePractice,item=p.items[p.index],q=item.q,selected=btn.dataset.practiceChoice;
+ const correct=p.mode==='mcq'?Number(selected)===q.answer:selected===String(item.answer);
+ if(correct)p.score++;
+ p.answered=true;
+ $('#practiceQuiz .answer-option').forEach(b=>{
+  b.disabled=true;
+  if(p.mode==='mcq'){
+   b.classList.toggle('correct',Number(b.dataset.practiceChoice)===q.answer);
+   b.classList.toggle('wrong',b===btn&&!correct);
+  }else{
+   b.classList.toggle('correct',b.dataset.practiceChoice===String(item.answer));
+   b.classList.toggle('wrong',b===btn&&!correct);
+  }
+ });
+ const feedback=$('#practiceFeedback');
+ const correctText=p.mode==='mcq'?q.options[q.answer]:(item.answer?'العبارة صحيحة كما ورد معناها في نص الكتاب.':'العبارة غير صحيحة؛ راجع النص الصحيح أدناه.');
+ feedback.innerHTML='<div class="answer-feedback '+(correct?'right':'wrong')+'"><b>'+(correct?'إجابة صحيحة':'الإجابة الصحيحة: '+esc(correctText))+'</b><p>'+esc(q.explanation)+'</p><p class="book-excerpt">«'+esc(q.sourceExcerpt)+'»</p><small>المصدر: '+esc(q.book)+' · '+esc(q.lesson)+'</small><p><button class="resource-action" data-practice-open-lesson="'+esc(q.lessonId)+'">فتح الدرس المرتبط</button></p></div><button class="primary search-submit" data-practice-next>السؤال التالي</button>';
+}
+document.addEventListener('click',e=>{
+ const mode=e.target.closest('[data-practice-mode]');if(mode){startPractice(mode.dataset.practiceMode);return}
+ const retry=e.target.closest('[data-practice-retry]');if(retry){startPractice(retry.dataset.practiceRetry);return}
+ const choice=e.target.closest('[data-practice-choice]');if(choice){answerPractice(choice);return}
+ const next=e.target.closest('[data-practice-next]');if(next&&activePractice){activePractice.index++;activePractice.answered=false;renderPracticeQuestion();return}
+ const open=e.target.closest('[data-practice-open-lesson]');
+ if(open){const lesson=(catalog.bookLessons||[]).find(x=>x.id===open.dataset.practiceOpenLesson);if(lesson){switchTab('lessonSearch');showLessonDetail(lesson)}return}
+});
+function renderMemoryPlans(){
+ const host=$('#memoryPlanList');if(!host)return;
+ host.innerHTML=memoryPlans.map(plan=>{
+  const checked=Array.isArray(memoryPlanProgress[plan.id])?memoryPlanProgress[plan.id]:[];
+  const steps=plan.steps.map((step,i)=>'<label class="memory-plan-step"><input type="checkbox" data-memory-plan="'+plan.id+'" data-memory-step="'+i+'" '+(checked.includes(i)?'checked':'')+'><span>'+esc(step)+'</span></label>').join('');
+  const completed=checked.length;
+  return '<article class="resource-card memory-plan-card"><div class="resource-head"><div><b>'+esc(plan.title)+'</b><span class="resource-sub">'+esc(plan.description)+'</span></div><span class="tag">'+esc(plan.evidence)+'</span></div><div class="progress"><span style="width:'+Math.round(completed/plan.steps.length*100)+'%"></span></div><small class="muted">'+completed+' من '+plan.steps.length+' خطوات مكتملة</small><div class="memory-plan-steps">'+steps+'</div><button class="secondary" data-memory-plan-reset="'+plan.id+'">إعادة ضبط الخطة</button></article>';
+ }).join('');
+}
+document.addEventListener('change',e=>{
+ const box=e.target.closest('[data-memory-plan]');if(!box)return;
+ const id=box.dataset.memoryPlan,index=Number(box.dataset.memoryStep);
+ const values=Array.isArray(memoryPlanProgress[id])?memoryPlanProgress[id]:[];
+ memoryPlanProgress[id]=box.checked?[...new Set([...values,index])]:values.filter(v=>v!==index);
+ store('mutaqin-memory-plan-progress',memoryPlanProgress);renderMemoryPlans();
+});
+document.addEventListener('click',e=>{
+ const reset=e.target.closest('[data-memory-plan-reset]');if(!reset)return;
+ delete memoryPlanProgress[reset.dataset.memoryPlan];store('mutaqin-memory-plan-progress',memoryPlanProgress);renderMemoryPlans();
+});
 function showQuestionResults(){
  const q=$('#lessonQuery').value.trim(),chosen=$('#questionSubject').value,subject=chosen||detectSubject(q),out=$('#questionResults');
  if(!q&&!subject){out.innerHTML='<div class="empty">اكتب اسم الدرس أو اختر المادة أولًا.</div>';renderBookQuestions('');renderLessons('');return;}
@@ -204,6 +300,6 @@ $('#reviewTopic').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addRevie
 $('#reviewList').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b)return;const r=reviews.find(x=>x.id===b.dataset.review);if(!r||r.due>todayKey())return;r.step++;const intervals=[1,3,7,14,30];if(r.step>=intervals.length){reviews=reviews.filter(x=>x.id!==r.id)}else r.due=datePlus(intervals[r.step]);store('mutaqin-reviews',reviews);renderReviews()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ensureTimer().running)redrawTimer()});
 const savedGoal=read('mutaqin-daily-goal',120);$('#dailyGoal').value=savedGoal;
-renderStats();renderDistractions();renderReviews();renderPlanDraft();renderStudyPlan();setPreset('25');redrawTimer();
+renderStats();renderDistractions();renderReviews();renderPlanDraft();renderStudyPlan();renderMemoryPlans();setPreset('25');redrawTimer();
 setInterval(()=>{if(document.visibilityState==='visible'&&$('#downloads')?.classList.contains('active'))renderDownloads()},1500);
 })();
