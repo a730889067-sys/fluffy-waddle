@@ -125,6 +125,17 @@ jobs:
                   assert f.read_bytes()[:5] == b"%PDF-", f"Invalid PDF header: {asset}"
           print("Catalog validated:", len(d["books"]), "books;", len(d["exams"]), "exam sources;", len(d["questionBanks"]), "question banks;", len(d["bookQuestions"]), "book-derived questions")
           PY
+      - name: Strip PDFs from compact hotfix package after source validation
+        run: |
+          set -euo pipefail
+          LIB="mutaqin-android/app/src/main/assets/www/library"
+          test -d "$LIB"
+          find "$LIB" -type f -iname '*.pdf' -delete
+          if find "$LIB" -type f -iname '*.pdf' -print -quit | grep -q .; then
+            echo "PDF assets remain in the compact package input."
+            exit 1
+          fi
+          echo "Removed PDF assets from the update package input; previous installed app supplies them during migration."
       - name: Build installable Android APK
         run: gradle --no-daemon -p mutaqin-android assembleDebug
       - name: Prepare APK artifact
