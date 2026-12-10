@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        activeActivity=this;
         downloadPrefs=getSharedPreferences("mutaqin_downloads",MODE_PRIVATE);
         Window w=getWindow();
         w.setStatusBarColor(0xFFF5F3EB);

@@ -22,7 +22,7 @@ public final class StudyReminderScheduler {
     private StudyReminderScheduler(){}
 
     public static void schedule(Context context,String time,String task){
-        if(time==null||!time.matches("([01]\\\\d|2[0-3]):[0-5]\\\\d")) return;
+        if(time==null||!time.matches("([01]\\d|2[0-3]):[0-5]\\d")) return;
         SharedPreferences p=context.getSharedPreferences(PREFS,Context.MODE_PRIVATE);
         p.edit().putBoolean("enabled",true).putString("time",time)
             .putString("task",task==null||task.trim().isEmpty()?"مذاكرة درس اليوم":task.trim()).apply();
