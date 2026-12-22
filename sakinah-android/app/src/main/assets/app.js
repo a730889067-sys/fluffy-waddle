@@ -24,13 +24,13 @@
       var v = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       return {
         counts: v.counts || {}, favorites: v.favorites || [], daily: v.daily || {},
-        tasbih: v.tasbih || 0, tasbihTarget: v.tasbihTarget || 100,
+        tasbih: v.tasbih || 0, tasbihTarget: v.tasbihTarget || 100, dailyGoal: v.dailyGoal || 100, weeklyGoal: v.weeklyGoal || 500,
         theme: v.theme || "navy", textScale: v.textScale || 1,
         morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
         lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy"
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -171,14 +171,45 @@
     var n=state.tasbih,t=Math.max(1,state.tasbihTarget),pct=Math.min(100,Math.round(n/t*100));
     return '<div class="section-heading"><h2>المسبحة الإلكترونية</h2><span>يُحفظ العد تلقائيًا</span></div><section class="detail-card"><div class="detail-top"><h1>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</h1><span class="pill">مسبحتك</span></div><div class="counter-box"><div class="counter-number">'+n+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="counter-meta">الهدف '+t+' · المتبقي '+Math.max(0,t-n)+'</div><button class="tap-count" data-action="tasbih-increment">اضغط للتسبيح</button><div class="actions-row"><button class="secondary-btn" data-action="tasbih-undo">تراجع</button><button class="quiet-btn" data-action="tasbih-reset">تصفير</button></div><div class="setting-row"><strong>الهدف</strong><select id="tasbih-target"><option value="33" '+(t===33?"selected":"")+'>33</option><option value="100" '+(t===100?"selected":"")+'>100</option><option value="300" '+(t===300?"selected":"")+'>300</option><option value="1000" '+(t===1000?"selected":"")+'>1000</option></select></div></div></section>';
   }
+  function getDateKey(date){return date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();}
+  function lastNDays(n){
+    var out=[],now=new Date();
+    for(var i=n-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);out.push({key:getDateKey(d),date:d,value:state.daily[getDateKey(d)]||0});}
+    return out;
+  }
+  function currentStreak(){
+    var days=lastNDays(370),count=0;
+    for(var i=days.length-1;i>=0;i--){
+      if(days[i].value>0)count++;
+      else if(i===days.length-1 && count===0)continue;
+      else break;
+    }
+    return count;
+  }
+  function formatBytes(n){
+    if(!n)return "0 بايت";
+    if(n<1024)return n+" بايت";
+    if(n<1048576)return (n/1024).toFixed(1)+" كيلوبايت";
+    return (n/1048576).toFixed(2)+" ميجابايت";
+  }
   function renderStats() {
     var total=Object.keys(state.counts).reduce(function(sum,k){return sum+(state.counts[k]||0);},0);
     var today=state.daily[todayKey()]||0;
-    var keys=Object.keys(state.daily).sort();
-    var days=keys.filter(function(k){return state.daily[k]>0;}).length;
-    var last7=keys.slice(-7).reduce(function(sum,k){return sum+state.daily[k];},0);
-    var best=keys.reduce(function(m,k){return Math.max(m,state.daily[k]||0);},0);
-    return '<div class="section-heading"><h2>إحصاءاتي</h2><span>كل البيانات محفوظة محليًا</span></div><div class="stat-grid"><div class="stat-card"><strong>'+total+'</strong><span>إجمالي عدادات الأذكار</span></div><div class="stat-card"><strong>'+today+'</strong><span>إنجاز اليوم</span></div><div class="stat-card"><strong>'+days+'</strong><span>أيام سجلت فيها ذكرًا</span></div><div class="stat-card"><strong>'+best+'</strong><span>أفضل إنجاز في يوم</span></div></div><div class="simple-panel" style="margin-top:12px"><h3>آخر سبعة أيام</h3><p>مجموع ما سُجل خلال آخر سبعة أيام محفوظة: <strong style="color:var(--gold-soft)">'+last7+'</strong> مرة.</p></div><div class="simple-panel"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button></div>';
+    var days=Object.keys(state.daily).filter(function(k){return state.daily[k]>0;}).length;
+    var seven=lastNDays(7),week=seven.reduce(function(sum,x){return sum+x.value;},0);
+    var month=new Date(),monthTotal=Object.keys(state.daily).reduce(function(sum,k){var p=k.split("-");return sum+(Number(p[0])===month.getFullYear()&&Number(p[1])===month.getMonth()+1?(state.daily[k]||0):0);},0);
+    var yearTotal=Object.keys(state.daily).reduce(function(sum,k){var p=k.split("-");return sum+(Number(p[0])===month.getFullYear()?(state.daily[k]||0):0);},0);
+    var best=Object.keys(state.daily).reduce(function(m,k){return Math.max(m,state.daily[k]||0);},0);
+    var streak=currentStreak(),dailyPct=Math.min(100,Math.round(today/Math.max(1,state.dailyGoal)*100)),weekPct=Math.min(100,Math.round(week/Math.max(1,state.weeklyGoal)*100));
+    var maxBar=Math.max(1,Math.max.apply(null,seven.map(function(x){return x.value;})));
+    var bars=seven.map(function(x){return '<div class="bar-day"><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round(x.value/maxBar*100))+'%"></div></div><small>'+new Intl.DateTimeFormat("ar-YE",{weekday:"short"}).format(x.date)+'</small><b>'+x.value+'</b></div>';}).join("");
+    return '<div class="section-heading"><h2>إحصاءاتي</h2><span>كل البيانات محفوظة محليًا</span></div>'+
+      '<div class="stat-grid"><div class="stat-card"><strong>'+total+'</strong><span>إجمالي عدادات الأذكار</span></div><div class="stat-card"><strong>'+today+'</strong><span>إنجاز اليوم</span></div><div class="stat-card"><strong>'+streak+'</strong><span>أيام متتالية</span></div><div class="stat-card"><strong>'+best+'</strong><span>أفضل إنجاز في يوم</span></div></div>'+
+      '<section class="simple-panel" style="margin-top:12px"><h3>هدف اليوم</h3><div class="goal-line"><strong>'+today+' / '+state.dailyGoal+'</strong><span>'+dailyPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+dailyPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="number" min="1" max="10000" value="'+state.dailyGoal+'"></div>'+
+      '<h3 style="margin-top:15px">هدف الأسبوع</h3><div class="goal-line"><strong>'+week+' / '+state.weeklyGoal+'</strong><span>'+weekPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+weekPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف الأسبوعي</strong><input id="weekly-goal" type="number" min="1" max="50000" value="'+state.weeklyGoal+'"></div></section>'+
+      '<section class="simple-panel"><h3>نشاط آخر 7 أيام</h3><div class="week-bars">'+bars+'</div></section>'+
+      '<div class="stat-grid"><div class="stat-card"><strong>'+monthTotal+'</strong><span>إجمالي هذا الشهر</span></div><div class="stat-card"><strong>'+yearTotal+'</strong><span>إجمالي هذه السنة</span></div><div class="stat-card"><strong>'+days+'</strong><span>أيام لها سجل</span></div><div class="stat-card"><strong>'+week+'</strong><span>إجمالي آخر 7 أيام</span></div></div>'+
+      '<div class="simple-panel" style="margin-top:12px"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button></div>';
   }
   function renderFavorites() {
     var a=window.ADHKAR.filter(function(x){return state.favorites.indexOf(x.id)>=0;});
@@ -191,7 +222,7 @@
     var html='<section class="simple-panel"><h3>التذكيرات اليومية</h3><div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div><div class="setting-row"><div><strong>تذكير المساء</strong><small>إشعار محلي دون إنترنت</small></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div><button class="primary-btn" style="width:100%;margin-top:12px" data-action="save-reminders">حفظ مواعيد التذكير</button></section>';
     html+='<section class="simple-panel"><h3>الموقع ومواقيت الصلاة</h3><div class="setting-row"><div><strong>المدينة</strong><small id="location-label">'+esc(state.city)+'</small></div><select id="city-select"><option value="">اختر المدينة</option>'+Object.keys(CITIES).map(function(k){return '<option value="'+k+'" '+(state.cityId===k?"selected":"")+'>'+esc(CITIES[k].name)+'</option>';}).join("")+'</select></div><div class="setting-row"><div><strong>تحديد تلقائي</strong><small>استخدم إحداثيات الهاتف بعد موافقتك</small></div><button class="secondary-btn" data-action="location">تحديد GPS</button></div><p>تُحسب المواقيت فلكيًا على الجهاز بشكل تقريبي. لا يتطلب ذلك اتصالًا بالإنترنت.</p></section>';
     html+='<section class="simple-panel"><h3>النسخ الاحتياطي المحلي</h3><p>صدّر عداداتك ومفضلاتك وإعداداتك إلى ملف JSON على الهاتف، أو استعد نسخة سابقة.</p><div class="actions-row"><button class="secondary-btn" data-action="backup">إنشاء نسخة</button><button class="quiet-btn" data-action="restore">استعادة نسخة</button></div></section>';
-    html+='<section class="simple-panel"><h3>الصوت والتلاوات</h3><p>لم تُضمّن تلاوات في هذه النسخة حتى يُتحقق من إذن إعادة توزيع التسجيل داخل التطبيق. لن يعمل زر صوت وهمي ولن تُستخدم تسجيلات بلا ترخيص واضح.</p></section>';
+    html+='<section class="simple-panel"><h3>الصوت والتلاوات</h3><p>تلاوات قرآنية من مصدر Al Quran Cloud / Islamic Network، مع التنزيل الاختياري للمقاطع للاستماع دون إنترنت.</p><button class="secondary-btn" style="margin-top:10px;width:100%" data-action="audio-manager">إدارة التلاوات المنزّلة</button></section>';
     html+='<section class="simple-panel"><h3>الخصوصية ومعلومات التطبيق</h3><p>لا يتطلب حسابًا، ولا يحتوي إعلانات، ولا يطلب اتصالًا بالإنترنت في الوظائف الأساسية. تُحفظ بياناتك داخل الهاتف.</p><p style="margin-top:8px">المحتوى: '+esc(window.APP_META.source)+'.</p></section>';
     return html;
   }
@@ -238,6 +269,18 @@
       if(audioIndex<tracks.length-1){audioIndex++;applyTrack();audio.play().catch(function(){});}
     };
   }
+  function renderAudioManager(){
+    var rec=currentReciter(),rows=[],total=0;
+    window.ADHKAR.filter(function(x){return !!x.audio;}).forEach(function(x){
+      getAudioTracks(x).forEach(function(t){
+        var path="",size=0;
+        try{if(window.SakinahNative){path=window.SakinahNative.getAudioPath(t.name)||"";size=Number(window.SakinahNative.getAudioSize(t.name)||0);}}catch(e){}
+        if(path){total+=size;rows.push('<div class="adhkar-row"><span class="adhkar-index">♫</span><span class="adhkar-info"><strong>'+esc(x.title)+' – '+esc(t.label)+'</strong><small>'+esc(rec.name)+' · '+formatBytes(size)+'</small></span><button class="danger-btn" data-action="delete-audio" data-file="'+esc(t.name)+'">حذف</button></div>');}
+      });
+    });
+    return '<div class="back-row"><button data-action="audio-manager-back">← رجوع</button><h2>مدير التلاوات</h2></div><section class="simple-panel"><h3>المساحة المستخدمة</h3><p>القارئ المختار: '+esc(rec.name)+' · الحجم المحفوظ: <strong style="color:var(--gold-soft)">'+formatBytes(total)+'</strong></p></section>'+
+      (rows.length?'<div class="list-stack">'+rows.join("")+'</div>':'<div class="empty-state">لا توجد تلاوات منزّلة لهذا القارئ بعد. افتح آية أو سورة واضغط «تنزيل المقطع».</div>');
+  }
   function render() {
     applyTheme();
     var screen=document.getElementById("screen"),html="";
@@ -248,6 +291,7 @@
     else if(view==="settings"){navActive("settings");html=renderSettings()+renderSettingsMore();}
     else if(view==="favorites"){navActive("stats");html=renderFavorites();}
     else if(view==="audio"){navActive("adhkar");html=renderAudio();}
+    else if(view==="audio-manager"){navActive("settings");html=renderAudioManager();}
     screen.innerHTML=html;
     if(view==="audio") bindAudioPlayback();
   }
@@ -278,6 +322,9 @@
     if(action==="share"){var x=itemById(id);if(x&&window.SakinahNative)window.SakinahNative.shareText(x.title,x.title+"\n\n"+x.text);else toast("المشاركة غير متاحة هنا");return;}
     if(action==="audio"){audioIndex=0;view="audio";render();return;}
     if(action==="audio-back"){view="adhkar";render();return;}
+    if(action==="audio-manager"){view="audio-manager";render();return;}
+    if(action==="audio-manager-back"){view="settings";render();return;}
+    if(action==="delete-audio"){if(window.SakinahNative&&window.SakinahNative.deleteAudio){var ok=window.SakinahNative.deleteAudio(a.dataset.file);toast(ok?"تم حذف الملف الصوتي":"تعذر حذف الملف");render();}return;}
     if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();var el=document.getElementById("quran-audio");if(el)el.play().catch(function(){});}return;}
     if(action==="audio-repeat"){audioRepeat=!audioRepeat;render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
@@ -314,6 +361,8 @@
   document.addEventListener("change",function(e){
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
     if(e.target.id==="reciter-select"){state.reciter=e.target.value;audioIndex=0;saveState();render();}
+    if(e.target.id==="daily-goal"){state.dailyGoal=Math.max(1,Math.min(10000,Number(e.target.value)||1));saveState();render();}
+    if(e.target.id==="weekly-goal"){state.weeklyGoal=Math.max(1,Math.min(50000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
     if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();}
@@ -339,6 +388,7 @@
   window.handleBack=function(){
     if(selectedId){selectedId=null;render();return;}
     if(selectedSection){selectedSection=null;render();return;}
+    if(view==="audio-manager"){view="settings";render();return;}
     if(view!=="home"){view="home";render();return;}
   };
   updateDates();setInterval(updateDates,60000);render();
