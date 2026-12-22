@@ -481,6 +481,8 @@
     }
     var today=state.daily[todayKey()]||0;
     if(today===state.dailyGoal && window.SakinahNative)window.SakinahNative.postStatusNotification("اكتمل هدفك اليومي","أنجزت هدفك اليومي في سكينة. تقبّل الله منك.");
+    var weekTotal=lastNDays(7).reduce(function(sum,x){return sum+x.value;},0);
+    if(weekTotal===state.weeklyGoal&&window.SakinahNative)window.SakinahNative.postStatusNotification("اكتمل هدفك الأسبوعي","أنجزت هدفك الأسبوعي في سكينة. بارك الله في وقتك.");
   }
   function resetCounter(id) {
     if(!confirm("هل تريد تصفير عداد هذا الذكر وسجل جلساته؟"))return;
@@ -568,6 +570,10 @@
   function selectedReminderSections(){
     return window.SECTIONS.filter(function(x){return state.sectionReminders[x.id]!==false;}).map(function(x){return x.title;}).join("، ");
   }
+  function resumeReminderText(){
+    var item=state.lastRead?itemById(state.lastRead):null;
+    return item?" آخر ذكر توقفت عنده: "+item.title+".":"";
+  }
   function saveReminders() {
     var mt=document.getElementById("morning-time").value||"07:00";
     var et=document.getElementById("evening-time").value||"17:00";
@@ -579,8 +585,8 @@
     if(!window.SakinahNative){toast("تم حفظ الإعدادات");return;}
     window.SakinahNative.requestNotifications();
     var sections=selectedReminderSections()||"الأذكار التي تختارها من المكتبة";
-    if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("morning");
-    if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("evening");
+    if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+sections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("morning");
+    if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+sections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("evening");
     syncPrayerReminders();
     saveQuietHours();
     toast("تم حفظ مواعيد التذكير");
@@ -608,9 +614,9 @@
     if(window.SakinahNative){
     window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
     var savedSections=selectedReminderSections();
-    if(state.morningReminder){var sm=state.morningTime.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);}
+    if(state.morningReminder){var sm=state.morningTime.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}
     else window.SakinahNative.cancelReminder("morning");
-    if(state.eveningReminder){var se=state.eveningTime.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);}
+    if(state.eveningReminder){var se=state.eveningTime.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}
     else window.SakinahNative.cancelReminder("evening");
     if(state.prayerNotifications)syncPrayerReminders();
   }
