@@ -64,6 +64,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: sakinah-v1.1.0
+          target_commitish: ${{ github.sha }}
           name: SAKINAH 1.1.0
           body: |
             إصدار سكينة 1.1.0. يشمل تشغيل التلاوة في الخلفية، التنبيهات المجدولة، جلسة التركيز، مشاركة الصور، وسجل الجلسات.
