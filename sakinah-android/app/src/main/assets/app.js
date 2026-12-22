@@ -3,6 +3,8 @@
   var STORE_KEY = "sakinah_state_v1";
   var state = loadState();
   var view = "home";
+  var currentAudioTrack = null;
+  var audioWasPlaying = false;
   var selectedId = null;
   var selectedSection = null;
   var toastTimer = null;
@@ -26,11 +28,20 @@
         counts: v.counts || {}, favorites: v.favorites || [], daily: v.daily || {},
         tasbih: v.tasbih || 0, tasbihTarget: v.tasbihTarget || 100, dailyGoal: v.dailyGoal || 100, weeklyGoal: v.weeklyGoal || 500,
         theme: v.theme || "navy", textScale: v.textScale || 1,
+        wallpaper: v.wallpaper || "geometry", fontFamily: v.fontFamily || "naskh",
+        lineSpacing: v.lineSpacing || 2.1, letterSpacing: v.letterSpacing || 0,
+        oneHand: !!v.oneHand, reducedMotion: !!v.reducedMotion,
+        vibrationEnabled: v.vibrationEnabled !== false, clickSoundEnabled: !!v.clickSoundEnabled,
+        hijriOffset: Number(v.hijriOffset || 0), prayerMethod: v.prayerMethod || "mwl", asrFactor: Number(v.asrFactor || 1),
         morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
+        reminderSound: v.reminderSound !== false, reminderVibration: v.reminderVibration !== false,
+        quietEnabled: !!v.quietEnabled, quietStart: v.quietStart || "22:00", quietEnd: v.quietEnd || "07:00",
+        welcomeSeen: !!v.welcomeSeen,
+        sectionReminders: v.sectionReminders || {quran:true,protection:true,remembrance:true,rizq:true},
         lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy"
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -69,10 +80,13 @@
     }
     var sunrise=noon-angleHour(-0.833);
     var sunset=noon+angleHour(-0.833);
-    var fajr=noon-angleHour(-18);
-    var isha=noon+angleHour(-17);
+    var prayerParams={mwl:{fajr:18,isha:17,ishaMinutes:0},egypt:{fajr:19.5,isha:17.5,ishaMinutes:0},karachi:{fajr:18,isha:18,ishaMinutes:0},ummalqura:{fajr:18.5,isha:0,ishaMinutes:90}};
+    var params=prayerParams[state.prayerMethod]||prayerParams.mwl;
+    var fajr=noon-angleHour(-params.fajr);
+    var isha=params.ishaMinutes ? sunset+params.ishaMinutes/60 : noon+angleHour(-params.isha);
     var diff=Math.abs(lat-dec);
-    var asrAltitude=-Math.atan(1/(1+Math.tan(diff)))*180/Math.PI;
+    var asrFactor=state.asrFactor===2?2:1;
+    var asrAltitude=-Math.atan(1/(asrFactor+Math.tan(diff)))*180/Math.PI;
     var asr=noon+angleHour(asrAltitude);
     return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.03,asr:asr,maghrib:sunset,isha:isha};
   }
@@ -100,20 +114,27 @@
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove("show");},2200);
   }
   function applyTheme() {
-    document.body.classList.remove("theme-light","theme-sage","theme-sand");
+    document.body.classList.remove("theme-light","theme-sage","theme-sand","wallpaper-geometry","wallpaper-kaaba","wallpaper-nature","reader-sans","one-handed","reduce-motion","welcome-mode");
     if(state.theme==="light") document.body.classList.add("theme-light");
     if(state.theme==="sage") document.body.classList.add("theme-sage");
     if(state.theme==="sand") document.body.classList.add("theme-sand");
+    document.body.classList.add("wallpaper-"+(state.wallpaper||"geometry"));
+    if(state.fontFamily==="sans") document.body.classList.add("reader-sans");
+    if(state.oneHand) document.body.classList.add("one-handed");
+    if(state.reducedMotion) document.body.classList.add("reduce-motion");
     document.documentElement.style.setProperty("--text-scale",state.textScale);
+    document.documentElement.style.setProperty("--reader-line",state.lineSpacing);
+    document.documentElement.style.setProperty("--reader-letter",state.letterSpacing+"px");
   }
   function updateDates() {
     var now=new Date();
     document.getElementById("gregorian-date").textContent=new Intl.DateTimeFormat("ar-YE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
     var hijri="—";
+    var hijriDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+state.hijriOffset);
     try {
-      hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);
+      hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(hijriDate);
     } catch(e) {
-      try { hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now); } catch(e2) { hijri="غير متاح في هذا الجهاز"; }
+      try { hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(hijriDate); } catch(e2) { hijri="غير متاح في هذا الجهاز"; }
     }
     document.getElementById("hijri-date").textContent=hijri+" هـ";
   }
@@ -217,16 +238,36 @@
     return '<div class="back-row"><button data-action="back">← رجوع</button><h2>الأذكار المفضلة</h2></div>'+(a.length?'<div class="list-stack">'+a.map(rowCard).join("")+'</div>':'<div class="empty-state">لم تضف أي ذكر إلى المفضلة بعد.</div>');
   }
   function renderSettings() {
-    return '<div class="section-heading"><h2>الإعدادات</h2><span>تخصيص سكينة</span></div><section class="simple-panel"><h3>المظهر</h3><div class="setting-row"><div><strong>ألوان التطبيق</strong><small>متناسقة مع الهوية الكحلية والذهبية</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option></select></div><div class="setting-row"><div><strong>حجم خط الذكر</strong><small>التكبير مناسب للقراءة</small></div><input id="font-size" type="range" min="0.85" max="1.4" step="0.05" value="'+state.textScale+'"></div></section>';
-  }
-  function renderSettingsMore() {
-    var html='<section class="simple-panel"><h3>التذكيرات اليومية</h3><div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div><div class="setting-row"><div><strong>تذكير المساء</strong><small>إشعار محلي دون إنترنت</small></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div><button class="primary-btn" style="width:100%;margin-top:12px" data-action="save-reminders">حفظ مواعيد التذكير</button></section>';
-    html+='<section class="simple-panel"><h3>الموقع ومواقيت الصلاة</h3><div class="setting-row"><div><strong>المدينة</strong><small id="location-label">'+esc(state.city)+'</small></div><select id="city-select"><option value="">اختر المدينة</option>'+Object.keys(CITIES).map(function(k){return '<option value="'+k+'" '+(state.cityId===k?"selected":"")+'>'+esc(CITIES[k].name)+'</option>';}).join("")+'</select></div><div class="setting-row"><div><strong>تحديد تلقائي</strong><small>استخدم إحداثيات الهاتف بعد موافقتك</small></div><button class="secondary-btn" data-action="location">تحديد GPS</button></div><p>تُحسب المواقيت فلكيًا على الجهاز بشكل تقريبي. لا يتطلب ذلك اتصالًا بالإنترنت.</p></section>';
-    html+='<section class="simple-panel"><h3>النسخ الاحتياطي المحلي</h3><p>صدّر عداداتك ومفضلاتك وإعداداتك إلى ملف JSON على الهاتف، أو استعد نسخة سابقة.</p><div class="actions-row"><button class="secondary-btn" data-action="backup">إنشاء نسخة</button><button class="quiet-btn" data-action="restore">استعادة نسخة</button></div></section>';
-    html+='<section class="simple-panel"><h3>الصوت والتلاوات</h3><p>تلاوات قرآنية من مصدر Al Quran Cloud / Islamic Network، مع التنزيل الاختياري للمقاطع للاستماع دون إنترنت.</p><button class="secondary-btn" style="margin-top:10px;width:100%" data-action="audio-manager">إدارة التلاوات المنزّلة</button></section>';
-    html+='<section class="simple-panel"><h3>الخصوصية ومعلومات التطبيق</h3><p>لا يتطلب حسابًا، ولا يحتوي إعلانات، ولا يطلب اتصالًا بالإنترنت في الوظائف الأساسية. تُحفظ بياناتك داخل الهاتف.</p><p style="margin-top:8px">المحتوى: '+esc(window.APP_META.source)+'.</p></section>';
+    var html='<div class="section-heading"><h2>الإعدادات</h2><span>تخصيص سكينة</span></div>';
+    html+='<section class="simple-panel"><h3>المظهر والقراءة</h3>';
+    html+='<div class="setting-row"><div><strong>ألوان التطبيق</strong><small>هوية كحلية وذهبية مع خيارات مريحة</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option></select></div>';
+    html+='<div class="setting-row"><div><strong>خلفية الشاشة</strong><small>زخرفة هندسية أو ألوان هادئة</small></div><select id="wallpaper-select"><option value="geometry" '+(state.wallpaper==="geometry"?"selected":"")+'>هندسية إسلامية</option><option value="kaaba" '+(state.wallpaper==="kaaba"?"selected":"")+'>كحلي وذهبي هادئ</option><option value="nature" '+(state.wallpaper==="nature"?"selected":"")+'>طبيعة هادئة</option></select></div>';
+    html+='<div class="setting-row"><div><strong>الخط العربي</strong></div><select id="font-family"><option value="naskh" '+(state.fontFamily==="naskh"?"selected":"")+'>نسخي</option><option value="sans" '+(state.fontFamily==="sans"?"selected":"")+'>واضح مبسط</option></select></div>';
+    html+='<div class="setting-row"><div><strong>حجم خط الذكر</strong></div><input id="font-size" type="range" min="0.85" max="1.5" step="0.05" value="'+state.textScale+'"></div>';
+    html+='<div class="setting-row"><div><strong>تباعد الأسطر</strong></div><input id="line-spacing" type="range" min="1.7" max="2.8" step="0.1" value="'+state.lineSpacing+'"></div>';
+    html+='<div class="setting-row"><div><strong>تباعد الحروف</strong></div><input id="letter-spacing" type="range" min="0" max="2" step="0.25" value="'+state.letterSpacing+'"></div>';
+    html+='<div class="setting-row"><div><strong>وضع الاستخدام بيد واحدة</strong><small>تقليل عرض مساحة القراءة وتركيز الأزرار</small></div><input id="one-hand" type="checkbox" '+(state.oneHand?"checked":"")+'></div>';
+    html+='<div class="setting-row"><div><strong>تقليل الحركة</strong><small>للراحة والأجهزة الضعيفة</small></div><input id="reduced-motion" type="checkbox" '+(state.reducedMotion?"checked":"")+'></div></section>';
+    html+='<section class="simple-panel"><h3>التاريخ الهجري ومواقيت الصلاة</h3><div class="setting-row"><div><strong>تصحيح التاريخ الهجري</strong><small>مقدار التصحيح عند اختلاف رؤية الهلال</small></div><select id="hijri-offset">'+[-2,-1,0,1,2].map(function(n){return '<option value="'+n+'" '+(state.hijriOffset===n?"selected":"")+'>'+ (n>0?"+":"")+n+' يوم</option>';}).join("")+'</select></div>';
+    html+='<div class="setting-row"><div><strong>طريقة حساب الفجر والعشاء</strong></div><select id="prayer-method"><option value="mwl" '+(state.prayerMethod==="mwl"?"selected":"")+'>رابطة العالم الإسلامي</option><option value="egypt" '+(state.prayerMethod==="egypt"?"selected":"")+'>الهيئة المصرية</option><option value="karachi" '+(state.prayerMethod==="karachi"?"selected":"")+'>كراتشي</option><option value="ummalqura" '+(state.prayerMethod==="ummalqura"?"selected":"")+'>أم القرى</option></select></div>';
+    html+='<div class="setting-row"><div><strong>حساب العصر</strong></div><select id="asr-factor"><option value="1" '+(state.asrFactor===1?"selected":"")+'>الشافعي / المالكي / الحنبلي</option><option value="2" '+(state.asrFactor===2?"selected":"")+'>الحنفي</option></select></div>';
+    html+='<div class="setting-row"><div><strong>المدينة</strong><small id="location-label">'+esc(state.city)+'</small></div><select id="city-select"><option value="">اختر المدينة</option>'+Object.keys(CITIES).map(function(k){return '<option value="'+k+'" '+(state.cityId===k?"selected":"")+'>'+esc(CITIES[k].name)+'</option>';}).join("")+'</select></div>';
+    html+='<div class="setting-row"><div><strong>تحديد تلقائي</strong><small>استخدم إحداثيات الهاتف بعد موافقتك</small></div><button class="secondary-btn" data-action="location">GPS</button></div><p>تُحسب المواقيت محليًا تقريبًا وفق طريقة الحساب المختارة. راجع تقويم المسجد المحلي عند الحاجة.</p></section>';
+    html+='<section class="simple-panel"><h3>الإشعارات والتذكيرات</h3>';
+    html+='<div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div>';
+    html+='<div class="setting-row"><div><strong>تذكير المساء</strong></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div>';
+    html+='<div class="setting-row"><div><strong>صوت الإشعار</strong></div><input id="reminder-sound" type="checkbox" '+(state.reminderSound?"checked":"")+'></div><div class="setting-row"><div><strong>اهتزاز الإشعار</strong></div><input id="reminder-vibration" type="checkbox" '+(state.reminderVibration?"checked":"")+'></div>';
+    html+='<div class="setting-row"><div><strong>عدم الإزعاج</strong><small>إخفاء تذكيرات سكينة ضمن الفترة</small></div><input id="quiet-toggle" type="checkbox" '+(state.quietEnabled?"checked":"")+'></div><div class="setting-row"><div><strong>من</strong></div><input id="quiet-start" type="time" value="'+state.quietStart+'"></div><div class="setting-row"><div><strong>إلى</strong></div><input id="quiet-end" type="time" value="'+state.quietEnd+'"></div>';
+    html+='<div class="setting-heading">الأقسام التي تذكّرك بها الإشعارات</div>'+window.SECTIONS.map(function(x){return '<div class="setting-row"><strong>'+esc(x.title)+'</strong><input type="checkbox" id="section-reminder-'+x.id+'" '+(state.sectionReminders[x.id]!==false?"checked":"")+'></div>';}).join("");
+    html+='<button class="primary-btn" style="width:100%;margin-top:12px" data-action="save-reminders">حفظ التذكيرات</button><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="test-reminder">تجربة شكل الإشعار</button></section>';
+    html+='<section class="simple-panel"><h3>الصوت والاهتزاز داخل التطبيق</h3><div class="setting-row"><div><strong>اهتزاز العدّاد</strong></div><input id="vibration-toggle" type="checkbox" '+(state.vibrationEnabled?"checked":"")+'></div><div class="setting-row"><div><strong>صوت خفيف عند العد</strong></div><input id="click-sound-toggle" type="checkbox" '+(state.clickSoundEnabled?"checked":"")+'></div><p>التحكم بالصوت والاهتزاز مستقل عن إعدادات إشعارات الهاتف.</p></section>';
+    html+='<section class="simple-panel"><h3>النسخ الاحتياطي والتقارير</h3><p>نسخ محلي لعداداتك ومفضلاتك وإعداداتك. يمكنك أيضًا استخراج تقرير CSV.</p><div class="actions-row"><button class="secondary-btn" data-action="backup">إنشاء نسخة</button><button class="quiet-btn" data-action="restore">استعادة نسخة</button></div><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="export-report">تصدير تقرير CSV</button></section>';
+    html+='<section class="simple-panel"><h3>التلاوات</h3><p>تلاوات قرآنية من Al Quran Cloud / Islamic Network. التشغيل يستمر في الخلفية وتظهر أدوات التحكم في إشعار الوسائط.</p><button class="secondary-btn" style="margin-top:10px;width:100%" data-action="audio-manager">إدارة التلاوات المنزّلة</button></section>';
+    html+='<section class="simple-panel"><h3>الخصوصية والبيانات</h3><p>لا حساب، لا إعلانات، ولا جمع بيانات تحليلية. البيانات تبقى على الهاتف. حذف البيانات لا يحذف ملف النسخ الاحتياطي الذي حفظته في مجلد آخر.</p><button class="danger-btn" style="width:100%;margin-top:10px" data-action="clear-data">حذف بيانات التطبيق</button></section>';
+    html+='<section class="simple-panel"><h3>المساعدة والدعم</h3><p>أرسل ملاحظتك أو أبلغ عن خطأ في نص أو وظيفة.</p><button class="quiet-btn" style="width:100%;margin-top:10px" data-action="send-feedback">إرسال ملاحظة</button><p style="margin-top:10px">المصدر الأساسي للمحتوى: '+esc(window.APP_META.source)+'.</p></section>';
     return html;
   }
+  function renderSettingsMore(){return "";}
   function currentReciter(){return RECITERS.find(function(r){return r.id===state.reciter;})||RECITERS[0];}
   function getAudioTracks(x){
     if(!x || !x.audio) return [];
@@ -245,30 +286,21 @@
     var r=currentReciter(), tracks=getAudioTracks(x);
     html+='<section class="simple-panel"><h3>'+esc(x.title)+'</h3><p>اختر القارئ ثم استمع إلى الآيات المرتبطة بهذا القسم. المصدر: Al Quran Cloud / Islamic Network؛ والحقوق محفوظة للقارئ.</p>';
     html+='<div class="setting-row"><strong>القارئ</strong><select id="reciter-select">'+RECITERS.map(function(q){return '<option value="'+q.id+'" '+(q.id===r.id?"selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select></div>';
-    html+='<div class="audio-label" id="audio-current">'+esc(tracks[0].label)+' · '+esc(r.name)+'</div><audio id="quran-audio" controls preload="none" style="width:100%;margin:12px 0"></audio>';
+    html+='<div class="audio-label" id="audio-current">'+esc(tracks[0].label)+' · '+esc(r.name)+'</div><div class="audio-controls"><button class="primary-btn" data-action="audio-play">▶ تشغيل التلاوة</button><button class="quiet-btn" data-action="audio-pause">إيقاف مؤقت</button><button class="quiet-btn" data-action="audio-stop">إيقاف</button></div>';
     html+='<div class="actions-row"><button class="secondary-btn" data-action="audio-next">التالي</button><button class="quiet-btn" data-action="audio-repeat">'+(audioRepeat?"إيقاف التكرار":"تكرار المقطع")+'</button><button class="quiet-btn" data-action="audio-download">تنزيل المقطع</button></div>';
     html+='<div class="note">يمكن تشغيل التلاوة عبر الإنترنت أو تنزيل المقطع للاستماع دون إنترنت داخل التطبيق. التنزيل اختياري ويُحفظ في مساحة التطبيق الخاصة. المصدر: Al Quran Cloud – Islamic Network.</div></section>';
     return html;
   }
   function bindAudioPlayback(){
-    var x=itemById(selectedId),audio=document.getElementById("quran-audio");
-    if(!audio || !x || !x.audio) return;
+    var x=itemById(selectedId);
+    if(!x || !x.audio) return;
     var tracks=getAudioTracks(x);
     if(audioIndex>=tracks.length) audioIndex=0;
-    function applyTrack(){
-      var t=tracks[audioIndex];
-      var local="";
-      try{if(window.SakinahNative && window.SakinahNative.getAudioPath)local=window.SakinahNative.getAudioPath(t.name)||"";}catch(e){}
-      audio.src=local||t.url;
-      var label=document.getElementById("audio-current");
-      if(label) label.textContent=t.label+" · "+currentReciter().name+(local?" · محفوظ على الجهاز":" · بث عبر الإنترنت");
-      audio.load();
-    }
-    applyTrack();
-    audio.onended=function(){
-      if(audioRepeat){audio.currentTime=0;audio.play().catch(function(){});return;}
-      if(audioIndex<tracks.length-1){audioIndex++;applyTrack();audio.play().catch(function(){});}
-    };
+    var t=tracks[audioIndex],local="";
+    try{if(window.SakinahNative && window.SakinahNative.getAudioPath)local=window.SakinahNative.getAudioPath(t.name)||"";}catch(e){}
+    currentAudioTrack={url:local||t.url,name:t.name,label:t.label,local:!!local};
+    var label=document.getElementById("audio-current");
+    if(label) label.textContent=t.label+" · "+currentReciter().name+(local?" · محفوظ على الجهاز":" · بث عبر الإنترنت");
   }
   function renderAudioManager(){
     var rec=currentReciter(),rows=[],total=0;
@@ -282,10 +314,15 @@
     return '<div class="back-row"><button data-action="audio-manager-back">← رجوع</button><h2>مدير التلاوات</h2></div><section class="simple-panel"><h3>المساحة المستخدمة</h3><p>القارئ المختار: '+esc(rec.name)+' · الحجم المحفوظ: <strong style="color:var(--gold-soft)">'+formatBytes(total)+'</strong></p></section>'+
       (rows.length?'<div class="list-stack">'+rows.join("")+'</div>':'<div class="empty-state">لا توجد تلاوات منزّلة لهذا القارئ بعد. افتح آية أو سورة واضغط «تنزيل المقطع».</div>');
   }
+  function renderWelcome(){
+    return '<section class="welcome-screen"><div class="welcome-mark">س</div><span class="eyebrow">أهلًا بك في سكينة</span><h1>ذِكرٌ يطمئنّ به القلب</h1><p>مساحة هادئة لأذكارك اليومية، تحفظ قراءتك وأعدادك على هاتفك، وتعمل وظائفها الأساسية دون اتصال بالإنترنت.</p><div class="welcome-points"><div>۞ <span>الأذكار والتحصين من ملفك</span></div><div>◎ <span>مسبحة وعدّاد يحفظان تقدمك</span></div><div>♧ <span>خصوصيتك أولًا: دون حساب أو إعلانات</span></div></div><button class="primary-btn" data-action="welcome-start">ابدأ رحلتك مع سكينة</button><button class="quiet-btn" style="width:100%;margin-top:10px" data-action="welcome-settings">تخصيص التطبيق أولًا</button></section>';
+  }
   function render() {
     applyTheme();
+    document.body.classList.toggle("welcome-mode",view==="welcome");
     var screen=document.getElementById("screen"),html="";
-    if(view==="home"){navActive("home");html=renderHome();}
+    if(view==="welcome"){html=renderWelcome();}
+    else if(view==="home"){navActive("home");html=renderHome();}
     else if(view==="adhkar"){navActive("adhkar");html=selectedId?renderDetail():renderAdhkar();}
     else if(view==="tasbih"){navActive("tasbih");html=renderTasbih();}
     else if(view==="stats"){navActive("stats");html=renderStats();}
@@ -306,9 +343,15 @@
   function increment(id) {
     var x=itemById(id);if(!x)return;
     state.counts[id]=(state.counts[id]||0)+1;addDaily(1);saveState();
-    if(window.SakinahNative && window.SakinahNative.vibrate) window.SakinahNative.vibrate(24);
+    if(state.vibrationEnabled && window.SakinahNative && window.SakinahNative.vibrate) window.SakinahNative.vibrate(24);
+    if(state.clickSoundEnabled && window.SakinahNative && window.SakinahNative.beep) window.SakinahNative.beep();
     render();
-    if(state.counts[id]===x.target) toast("أحسنت، أكملت العدد المحدد");
+    if(state.counts[id]===x.target) {
+      toast("أحسنت، أكملت العدد المحدد");
+      if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت العدد المحدد من "+x.title);
+    }
+    var today=state.daily[todayKey()]||0;
+    if(today===state.dailyGoal && window.SakinahNative)window.SakinahNative.postStatusNotification("اكتمل هدفك اليومي","أنجزت هدفك اليومي في سكينة. تقبّل الله منك.");
   }
   function resetCounter(id) {
     if(!confirm("هل تريد تصفير عداد هذا الذكر؟"))return;
@@ -321,9 +364,11 @@
     var a=e.target.closest("[data-action]");if(!a)return;
     var action=a.dataset.action,id=a.dataset.id;
     if(action==="open-settings"){setView("settings");return;}
+    if(action==="welcome-start"){state.welcomeSeen=true;saveState();setView("home");return;}
+    if(action==="welcome-settings"){state.welcomeSeen=true;saveState();setView("settings");return;}
     if(action==="back"){if(selectedId){selectedId=null;}else if(selectedSection){selectedSection=null;view="adhkar";}else{view="home";}render();return;}
     if(action==="increment"){increment(id);return;}
-    if(action==="undo"){state.counts[id]=Math.max(0,(state.counts[id]||0)-1);saveState();render();toast("تم التراجع");return;}
+    if(action==="undo"){state.counts[id]=Math.max(0,(state.counts[id]||0)-1);var k=todayKey();state.daily[k]=Math.max(0,(state.daily[k]||0)-1);saveState();render();toast("تم التراجع");return;}
     if(action==="reset"){resetCounter(id);return;}
     if(action==="favorite"){var i=state.favorites.indexOf(id);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(id);saveState();render();toast(i>=0?"أزيل من المفضلة":"أضيف إلى المفضلة");return;}
     if(action==="share"){var x=itemById(id);if(x&&window.SakinahNative)window.SakinahNative.shareText(x.title,x.title+"\n\n"+x.text);else toast("المشاركة غير متاحة هنا");return;}
@@ -331,15 +376,23 @@
     if(action==="previous"){moveItem(-1);return;}
     if(action==="next"){moveItem(1);return;}
     if(action==="audio"){audioIndex=0;view="audio";render();return;}
-    if(action==="audio-back"){view="adhkar";render();return;}
+    if(action==="audio-back"){if(window.SakinahNative)window.SakinahNative.stopAudio();view="adhkar";render();return;}
+    if(action==="audio-play"){if(currentAudioTrack&&window.SakinahNative){window.SakinahNative.playAudio(currentAudioTrack.url,itemById(selectedId).title,currentReciter().name);audioWasPlaying=true;toast("بدأ تشغيل التلاوة");}return;}
+    if(action==="audio-pause"){if(window.SakinahNative)window.SakinahNative.pauseAudio();audioWasPlaying=false;toast("أُوقف التشغيل مؤقتًا");return;}
+    if(action==="audio-stop"){if(window.SakinahNative)window.SakinahNative.stopAudio();audioWasPlaying=false;toast("تم إيقاف التلاوة");return;}
     if(action==="audio-manager"){view="audio-manager";render();return;}
     if(action==="audio-manager-back"){view="settings";render();return;}
     if(action==="delete-audio"){if(window.SakinahNative&&window.SakinahNative.deleteAudio){var ok=window.SakinahNative.deleteAudio(a.dataset.file);toast(ok?"تم حذف الملف الصوتي":"تعذر حذف الملف");render();}return;}
-    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();var el=document.getElementById("quran-audio");if(el)el.play().catch(function(){});}return;}
-    if(action==="audio-repeat"){audioRepeat=!audioRepeat;render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
+    if(action==="test-reminder"){if(window.SakinahNative)window.SakinahNative.postStatusNotification("سكينة · إشعار تجريبي","هذه معاينة لطريقة ظهور تذكيرات سكينة.");return;}
+    if(action==="save-quiet"){saveQuietHours();return;}
+    if(action==="export-report"){exportReport();return;}
+    if(action==="clear-data"){clearAllData();return;}
+    if(action==="send-feedback"){if(window.SakinahNative)window.SakinahNative.shareText("ملاحظات تطبيق سكينة","أريد الإبلاغ عن مشكلة أو اقتراح في تطبيق سكينة:\n");return;}
+    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();if(audioWasPlaying&&currentAudioTrack&&window.SakinahNative)window.SakinahNative.playAudio(currentAudioTrack.url,itemById(selectedId).title,currentReciter().name);}return;}
+    if(action==="audio-repeat"){audioRepeat=!audioRepeat;if(window.SakinahNative)window.SakinahNative.setAudioRepeat(audioRepeat);saveState();render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
-    if(action==="tasbih-increment"){state.tasbih++;addDaily(1);saveState();render();if(state.tasbih===state.tasbihTarget)toast("أكملت هدف المسبحة");return;}
-    if(action==="tasbih-undo"){state.tasbih=Math.max(0,state.tasbih-1);saveState();render();return;}
+    if(action==="tasbih-increment"){state.tasbih++;addDaily(1);if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
+    if(action==="tasbih-undo"){state.tasbih=Math.max(0,state.tasbih-1);var tk=todayKey();state.daily[tk]=Math.max(0,(state.daily[tk]||0)-1);saveState();render();return;}
     if(action==="tasbih-reset"){if(confirm("هل تريد تصفير المسبحة؟")){state.tasbih=0;saveState();render();}return;}
     if(action==="show-favorites"){view="favorites";render();return;}
     if(action==="save-reminders"){saveReminders();return;}
@@ -347,16 +400,49 @@
     if(action==="backup"){if(window.SakinahNative)window.SakinahNative.createBackup(JSON.stringify({version:1,exportedAt:new Date().toISOString(),state:state}));else toast("النسخ المحلي متاح داخل APK");return;}
     if(action==="restore"){if(window.SakinahNative)window.SakinahNative.openBackup();else toast("الاستعادة متاحة داخل APK");return;}
   }
+  function selectedReminderSections(){
+    return window.SECTIONS.filter(function(x){return state.sectionReminders[x.id]!==false;}).map(function(x){return x.title;}).join("، ");
+  }
   function saveReminders() {
     var mt=document.getElementById("morning-time").value||"07:00";
     var et=document.getElementById("evening-time").value||"17:00";
     var m=document.getElementById("morning-toggle").checked,e=document.getElementById("evening-toggle").checked;
-    state.morningTime=mt;state.eveningTime=et;state.morningReminder=m;state.eveningReminder=e;saveState();
+    state.morningTime=mt;state.eveningTime=et;state.morningReminder=m;state.eveningReminder=e;
+    state.reminderSound=document.getElementById("reminder-sound").checked;
+    state.reminderVibration=document.getElementById("reminder-vibration").checked;
+    saveState();
     if(!window.SakinahNative){toast("تم حفظ الإعدادات");return;}
     window.SakinahNative.requestNotifications();
-    if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. افتح سكينة وابدأ ذكرك.");}else window.SakinahNative.cancelReminder("morning");
-    if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. افتح سكينة وابدأ ذكرك.");}else window.SakinahNative.cancelReminder("evening");
+    var sections=selectedReminderSections()||"الأذكار التي تختارها من المكتبة";
+    if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("morning");
+    if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("evening");
+    saveQuietHours();
     toast("تم حفظ مواعيد التذكير");
+  }
+  function saveQuietHours(){
+    state.quietEnabled=document.getElementById("quiet-toggle").checked;
+    state.quietStart=document.getElementById("quiet-start").value||"22:00";
+    state.quietEnd=document.getElementById("quiet-end").value||"07:00";
+    saveState();
+    if(window.SakinahNative)window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
+    toast(state.quietEnabled?"تم تفعيل عدم الإزعاج":"تم إيقاف عدم الإزعاج");
+  }
+  function exportReport(){
+    var rows=["التاريخ,عدد الأذكار"];
+    Object.keys(state.daily).sort().forEach(function(k){rows.push(k+","+state.daily[k]);});
+    rows.push("");
+    rows.push("الذكر,العدد");
+    window.ADHKAR.forEach(function(x){rows.push('"'+x.title.replace(/"/g,'""')+'",'+(state.counts[x.id]||0));});
+    var csv="\uFEFF"+rows.join("\n");
+    if(window.SakinahNative&&window.SakinahNative.saveTextFile)window.SakinahNative.saveTextFile("sakinah-report.csv","text/csv",csv);
+    else toast("تصدير التقرير متاح داخل التطبيق المثبت");
+  }
+  function clearAllData(){
+    if(!confirm("سيتم حذف العدادات والمفضلة والإحصاءات والإعدادات والنسخة المحلية. هل تريد المتابعة؟"))return;
+    try{localStorage.removeItem(STORE_KEY);}catch(e){}
+    state=loadState();
+    if(window.SakinahNative&&window.SakinahNative.clearAudioFiles)window.SakinahNative.clearAudioFiles();
+    view="welcome";selectedId=null;selectedSection=null;render();toast("تم حذف بيانات سكينة المحلية");
   }
   document.addEventListener("click",onClick);
   document.addEventListener("input",function(e){
@@ -370,12 +456,29 @@
   });
   document.addEventListener("change",function(e){
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
+    if(e.target.id==="wallpaper-select"){state.wallpaper=e.target.value;saveState();applyTheme();}
+    if(e.target.id==="font-family"){state.fontFamily=e.target.value;saveState();applyTheme();}
+    if(e.target.id==="line-spacing"){state.lineSpacing=Number(e.target.value);saveState();applyTheme();}
+    if(e.target.id==="letter-spacing"){state.letterSpacing=Number(e.target.value);saveState();applyTheme();}
+    if(e.target.id==="one-hand"){state.oneHand=e.target.checked;saveState();applyTheme();}
+    if(e.target.id==="reduced-motion"){state.reducedMotion=e.target.checked;saveState();applyTheme();}
+    if(e.target.id==="vibration-toggle"){state.vibrationEnabled=e.target.checked;saveState();}
+    if(e.target.id==="click-sound-toggle"){state.clickSoundEnabled=e.target.checked;saveState();}
+    if(e.target.id==="reminder-sound"){state.reminderSound=e.target.checked;saveState();}
+    if(e.target.id==="reminder-vibration"){state.reminderVibration=e.target.checked;saveState();}
+    if(e.target.id==="quiet-toggle"){state.quietEnabled=e.target.checked;saveState();}
+    if(e.target.id.indexOf("section-reminder-")===0){var sid=e.target.id.replace("section-reminder-","");state.sectionReminders[sid]=e.target.checked;saveState();}
+    if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
     if(e.target.id==="reciter-select"){state.reciter=e.target.value;audioIndex=0;saveState();render();}
     if(e.target.id==="daily-goal"){state.dailyGoal=Math.max(1,Math.min(10000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="weekly-goal"){state.weeklyGoal=Math.max(1,Math.min(50000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
     if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();}
+    if(e.target.id==="hijri-offset"){state.hijriOffset=Number(e.target.value);saveState();updateDates();}
+    if(e.target.id==="prayer-method"){state.prayerMethod=e.target.value;saveState();render();}
+    if(e.target.id==="asr-factor"){state.asrFactor=Number(e.target.value);saveState();render();}
+    if(e.target.id.indexOf("section-reminder-")===0){var sid=e.target.id.replace("section-reminder-","");state.sectionReminders[sid]=e.target.checked;saveState();}
   });
   window.onNativeLocation=function(lat,lon){
     state.location={lat:lat,lon:lon};var near=nearestCity(lat,lon);state.cityId=near;state.city="GPS · "+(CITIES[near]?CITIES[near].name:"موقعك الحالي");saveState();
@@ -396,10 +499,14 @@
     }catch(e){toast("ملف النسخة غير صالح");}
   };
   window.handleBack=function(){
+    if(view==="audio-manager"){view="settings";render();return;}
+    if(view==="audio"){if(window.SakinahNative)window.SakinahNative.stopAudio();view="adhkar";render();return;}
     if(selectedId){selectedId=null;render();return;}
     if(selectedSection){selectedSection=null;render();return;}
-    if(view==="audio-manager"){view="settings";render();return;}
+    if(view==="welcome")return;
     if(view!=="home"){view="home";render();return;}
   };
+  if(!state.welcomeSeen)view="welcome";
+  if(window.SakinahNative)window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
   updateDates();setInterval(updateDates,60000);render();
 })();
