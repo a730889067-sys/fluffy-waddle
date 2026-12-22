@@ -118,9 +118,9 @@ public class QuranPlaybackService extends Service {
                 prepared = true;
                 if (session != null) {
                     session.setMetadata(new MediaMetadata.Builder()
-                            .putString(MediaMetadata.METADATA_TITLE, title)
-                            .putString(MediaMetadata.METADATA_ARTIST, artist)
-                            .putLong(MediaMetadata.METADATA_DURATION, mp.getDuration())
+                            .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                            .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                            .putLong(MediaMetadata.METADATA_KEY_DURATION, mp.getDuration())
                             .build());
                 }
                 mp.start();
