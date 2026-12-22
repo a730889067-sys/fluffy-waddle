@@ -539,8 +539,8 @@
     if(action==="export-report"){exportReport();return;}
     if(action==="clear-data"){clearAllData();return;}
     if(action==="send-feedback"){if(window.SakinahNative)window.SakinahNative.shareText("ملاحظات تطبيق سكينة","أريد الإبلاغ عن مشكلة أو اقتراح في تطبيق سكينة:\n");return;}
-    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();if(audioWasPlaying)startAudioPlaylist();}return;}
-    if(action==="audio-previous"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=Math.max(0,audioIndex-1);render();if(audioWasPlaying)startAudioPlaylist();}return;}
+    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=Math.min(tracks.length-1,audioIndex+1);if(audioWasPlaying&&window.SakinahNative)window.SakinahNative.skipAudioNext();render();}return;}
+    if(action==="audio-previous"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=Math.max(0,audioIndex-1);if(audioWasPlaying&&window.SakinahNative)window.SakinahNative.skipAudioPrevious();render();}return;}
     if(action==="audio-repeat"){audioRepeat=!audioRepeat;if(window.SakinahNative)window.SakinahNative.setAudioRepeat(audioRepeat);saveState();render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
     if(action==="tasbih-increment"){state.tasbih++;addDaily(1,"tasbih");if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
