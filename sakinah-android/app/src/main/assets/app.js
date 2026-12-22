@@ -130,7 +130,7 @@
   }
   function renderHome() {
     var today=state.daily[todayKey()]||0;
-    var html='<section class="hero"><span class="eyebrow">مساحتك اليومية للذكر</span><h1>وَاذْكُرُوا اللَّهَ كَثِيرًا</h1><p>لحظات هادئة مع الأذكار والتحصين، واحفظ وردك وعددك لتعود إليه في أي وقت.</p><button class="primary-btn" data-nav="adhkar">ابدأ الأذكار ←</button></section>';
+    var html='<section class="hero"><span class="eyebrow">مساحتك اليومية للذكر</span><h1>'+esc(window.APP_META.openingVerse)+'</h1><p>'+esc(window.APP_META.openingReference)+' · لحظات هادئة مع الأذكار والتحصين، واحفظ وردك وعددك لتعود إليه في أي وقت.</p><button class="primary-btn" data-nav="adhkar">ابدأ الأذكار ←</button></section>';
     html+='<div class="section-heading"><h2>أقسام الأذكار</h2><span>المحتوى من ملفك الأصلي</span></div><div class="grid-cards">'+window.SECTIONS.map(sectionCard).join("")+'</div>';
     html+=prayerCard();
     html+='<div class="section-heading"><h2>إنجاز اليوم</h2><span>محفوظ على جهازك</span></div><div class="stat-grid"><div class="stat-card"><strong>'+today+'</strong><span>مرات الذكر اليوم</span></div><div class="stat-card"><strong>'+state.favorites.length+'</strong><span>الأذكار المفضلة</span></div></div>';
@@ -155,8 +155,9 @@
     html+='<section class="detail-card"><div class="detail-top"><h1>'+esc(x.title)+'</h1><span class="pill">'+esc(x.time)+'</span></div>';
     html+='<div class="dhikr-text">'+esc(x.text)+'</div>';
     if(x.reference) html+='<div class="reference">'+esc(x.reference)+'</div>';
-    if(x.explanation) html+='<div class="note"><strong>المعنى المختصر:</strong> '+esc(x.explanation)+'</div>';
-    if(x.note) html+='<div class="note">'+esc(x.note)+'</div>';
+    if(x.explanation) html+='<div class="note"><strong>الإيضاح المعرفي:</strong> '+esc(x.explanation)+'</div>';
+    if(x.virtue) html+='<div class="note"><strong>الفضل والتحصين كما ورد في الملف:</strong> '+esc(x.virtue)+'</div>';
+    if(x.note) html+='<div class="note"><strong>تنبيه التوثيق:</strong> '+esc(x.note)+'</div>';
     html+='<div class="counter-box"><div class="counter-number">'+count+'</div><div class="progress-track"><div class="progress-fill" style="width:'+progress+'%"></div></div><div class="counter-meta">الهدف: '+target+' · المتبقي: '+Math.max(0,target-count)+' · '+progress+'%</div>';
     html+='<button class="tap-count" data-action="increment" data-id="'+x.id+'">اضغط للتسبيح</button>';
     html+='<div class="actions-row"><button class="secondary-btn" data-action="undo" data-id="'+x.id+'">تراجع</button><button class="quiet-btn" data-action="reset" data-id="'+x.id+'">إعادة العد</button></div></div>';
