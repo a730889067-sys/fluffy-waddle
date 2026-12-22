@@ -415,8 +415,6 @@ public class MainActivity extends Activity {
                 DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
                 for (Long id : downloads.getAll().values()) if (manager != null && id != null) manager.remove(id);
                 downloads.edit().clear().apply();
-
-            try {
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null || !dir.exists()) return 0;
                 int removed = 0;
