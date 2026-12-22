@@ -51,12 +51,12 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-debug.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.3.0.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-debug-apk
+          name: sakinah-v1.3.0-apk
           path: dist/sakinah-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -64,11 +64,11 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sakinah-v1.2.1
+          tag_name: sakinah-v1.3.0
           target_commitish: ${{ github.sha }}
-          name: SAKINAH 1.2.1
+          name: SAKINAH 1.3.0
           body: |
-            إصدار سكينة 1.2.1. يشمل تشغيل التلاوة في الخلفية، التنبيهات المجدولة، جلسة التركيز، مشاركة الصور، وسجل الجلسات.
+            إعادة تصميم سكينة 1.3.0: واجهة مبسطة، أذكار الصباح والمساء بمواعيد، تحديد تلقائي للموقع ومواقيت الصلاة، وإضافة الأذكار والتسبيحات.
             هذه نسخة Debug للاختبار وليست موقعة كتطبيق إنتاج على المتجر.
           files: dist/sakinah-debug.apk
           make_latest: true

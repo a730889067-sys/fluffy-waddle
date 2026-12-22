@@ -5,7 +5,7 @@ import arabic_reshaper
 from bidi.algorithm import get_display
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi" / "ic_launcher.png"
+OUT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi" / "ic_launcher_arabic.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 SIZE = 512
@@ -32,6 +32,7 @@ for x in (208, 256, 304):
     draw.ellipse((x-3, 376-3, x+3, 376+3), fill="#D7B36A")
 
 font_candidates = [
+    "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
     "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
     "/usr/share/fonts/truetype/noto/NotoNaskhArabicUI-Regular.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -39,7 +40,7 @@ font_candidates = [
 font_path = next((p for p in font_candidates if Path(p).exists()), None)
 if not font_path:
     raise SystemExit("Arabic font unavailable; install fonts-noto-core.")
-font = ImageFont.truetype(font_path, 96)
+font = ImageFont.truetype(font_path, 110)
 shaped = get_display(arabic_reshaper.reshape("سكينة"))
 draw.text((256, 258), shaped, font=font, fill="#F2E9D8", anchor="mm", stroke_width=1, stroke_fill="#D9C9A7")
 

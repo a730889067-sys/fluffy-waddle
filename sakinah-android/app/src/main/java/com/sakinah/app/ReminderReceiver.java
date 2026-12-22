@@ -45,11 +45,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         if (!ACTION_SHOW.equals(action) || isQuietNow(context)) return;
 
-        String channelId = "sakinah_reminders_" + (sound ? "s" : "n") + (vibration ? "v" : "n");
+        String channelId = "sakinah_v2_" + (sound ? "s" : "n") + (vibration ? "v" : "n");
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(channelId, "تذكيرات سكينة",
+            NotificationChannel channel = new NotificationChannel(channelId, "سكينة | الأذكار والصلاة",
                     NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription("تذكيرات أذكار الصباح والمساء");
+            channel.setDescription("تنبيهات أذكار الصباح والمساء ومواقيت الصلاة");
             channel.enableVibration(vibration);
             channel.setVibrationPattern(vibration ? new long[]{0, 120, 70, 120} : new long[]{0});
             channel.setLightColor(Color.parseColor("#D7B36A"));
@@ -81,15 +81,21 @@ public class ReminderReceiver extends BroadcastReceiver {
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, channelId) : new Notification.Builder(context);
+        String safeTitle = title == null ? "سكينة" : title;
+        String safeBody = body == null ? "حان وقت وردك من الأذكار" : body;
         Notification.BigTextStyle style = new Notification.BigTextStyle()
-                .bigText(body == null ? "حان وقت وردك من الأذكار" : body)
-                .setBigContentTitle(title == null ? "سكينة" : title);
+                .bigText(safeBody)
+                .setBigContentTitle(safeTitle)
+                .setSummaryText("سكينة • وردك اليومي");
         Notification notification = builder
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(title == null ? "سكينة" : title)
-                .setContentText(body == null ? "حان وقت وردك من الأذكار" : body)
+                .setContentTitle(safeTitle)
+                .setContentText(safeBody)
+                .setTicker(safeTitle + " — " + safeBody)
                 .setStyle(style)
-                .setSubText("سكينة · وردك اليومي")
+                .setSubText("سكينة • ذكر يطمئن به القلب")
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setShowWhen(true)
                 .setColor(Color.parseColor("#D7B36A"))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setPriority(Notification.PRIORITY_DEFAULT)

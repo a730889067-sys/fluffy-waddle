@@ -109,8 +109,11 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_LOCATION) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) deliverLocation();
-            else callJs("window.onNativeLocationError('يمكنك اختيار المدينة يدويًا من الإعدادات')");
+            boolean locationAllowed =
+                    checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            if (locationAllowed) deliverLocation();
+            else callJs("window.onNativeLocationError('فعّل إذن الموقع في الهاتف ثم حاول مجددًا')");
         }
         if (requestCode == REQUEST_NOTIFICATIONS) {
             callJs("window.onNativePermissionResult(" +
@@ -202,6 +205,20 @@ public class MainActivity extends Activity {
                     getWindow().setStatusBarColor(android.graphics.Color.rgb(7,18,37));
                     getWindow().setNavigationBarColor(android.graphics.Color.rgb(7,18,37));
                 }
+            });
+        }
+        @JavascriptInterface public void setSystemBars(String color, boolean darkIcons) {
+            runOnUiThread(() -> {
+                try {
+                    int parsed = android.graphics.Color.parseColor(color);
+                    getWindow().setStatusBarColor(parsed);
+                    getWindow().setNavigationBarColor(parsed);
+                    View decor = getWindow().getDecorView();
+                    int flags = decor.getSystemUiVisibility();
+                    if (darkIcons) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    else flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    decor.setSystemUiVisibility(flags);
+                } catch (Exception ignored) { }
             });
         }
         @JavascriptInterface public void setQuietHours(boolean enabled, String start, String end) {
