@@ -227,6 +227,14 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void skipAudioNext() {
+            Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class).setAction(QuranPlaybackService.ACTION_NEXT);
+            startService(intent);
+        }
+        @JavascriptInterface public void skipAudioPrevious() {
+            Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class).setAction(QuranPlaybackService.ACTION_PREVIOUS);
+            startService(intent);
+        }
         @JavascriptInterface public void setAudioVolume(float volume) {
             Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class);
             intent.setAction(QuranPlaybackService.ACTION_VOLUME);
