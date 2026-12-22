@@ -126,3 +126,6 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 .wallpaper-kaaba .app-shell{background-image:url("wallpapers/kaaba.svg");background-size:100% auto;background-position:center top;background-repeat:repeat-y}
 .wallpaper-mosque .app-shell{background-image:url("wallpapers/mosque.svg");background-size:100% auto;background-position:center top;background-repeat:repeat-y}
 .wallpaper-nature .app-shell{background-image:url("wallpapers/nature.svg");background-size:100% auto;background-position:center top;background-repeat:repeat-y}
+
+.adhkar-row.is-complete{border-color:rgba(140,198,166,.38);background:linear-gradient(120deg,rgba(140,198,166,.08),var(--panel))}
+.adhkar-row.is-complete .adhkar-index{background:rgba(140,198,166,.16);color:var(--good)}
