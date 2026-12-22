@@ -312,7 +312,19 @@ public class MainActivity extends Activity {
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null) return "";
                 File file = new File(dir, safe);
-                return file.exists() ? Uri.fromFile(file).toString() : "";
+                android.content.SharedPreferences downloads = getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE);
+                long downloadId = downloads.getLong(safe, -1L);
+                if (downloadId >= 0) {
+                    DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (manager == null) return "";
+                    DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
+                    try (android.database.Cursor cursor = manager.query(query)) {
+                        if (cursor == null || !cursor.moveToFirst()
+                                || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL)
+                            return "";
+                    }
+                }
+                return file.exists() && file.length() > 0 ? Uri.fromFile(file).toString() : "";
             } catch (Exception e) { return ""; }
         }
         @JavascriptInterface public long getAudioSize(String fileName) {
@@ -321,6 +333,18 @@ public class MainActivity extends Activity {
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null) return 0L;
                 File file = new File(dir, safe);
+                android.content.SharedPreferences downloads = getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE);
+                long downloadId = downloads.getLong(safe, -1L);
+                if (downloadId >= 0) {
+                    DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (manager == null) return 0L;
+                    DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
+                    try (android.database.Cursor cursor = manager.query(query)) {
+                        if (cursor == null || !cursor.moveToFirst()
+                                || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL)
+                            return 0L;
+                    }
+                }
                 return file.exists() ? file.length() : 0L;
             } catch (Exception e) { return 0L; }
         }
@@ -329,6 +353,13 @@ public class MainActivity extends Activity {
                 String safe = fileName == null ? "" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null) return false;
+                android.content.SharedPreferences downloads = getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE);
+                long downloadId = downloads.getLong(safe, -1L);
+                if (downloadId >= 0) {
+                    DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (manager != null) manager.remove(downloadId);
+                    downloads.edit().remove(safe).apply();
+                }
                 File file = new File(dir, safe);
                 return !file.exists() || file.delete();
             } catch (Exception e) { return false; }
@@ -351,7 +382,8 @@ public class MainActivity extends Activity {
                     request.setAllowedOverMetered(true);
                     request.setAllowedOverRoaming(false);
                     request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_MUSIC, safe);
-                    manager.enqueue(request);
+                    long downloadId = manager.enqueue(request);
+                    getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE).edit().putLong(safe, downloadId).apply();
                     callJs("window.onAudioDownloadStarted && window.onAudioDownloadStarted()");
                 } catch (Exception e) {
                     callJs("window.onAudioDownloadError && window.onAudioDownloadError('تعذر بدء التنزيل')");
@@ -378,6 +410,12 @@ public class MainActivity extends Activity {
             ReminderScheduler.prefs(MainActivity.this).edit().clear().apply();
         }
         @JavascriptInterface public int clearAudioFiles() {
+            try {
+                android.content.SharedPreferences downloads = getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE);
+                DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                for (Long id : downloads.getAll().values()) if (manager != null && id != null) manager.remove(id);
+                downloads.edit().clear().apply();
+
             try {
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null || !dir.exists()) return 0;
