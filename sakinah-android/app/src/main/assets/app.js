@@ -269,6 +269,13 @@
     var month=new Date(),monthTotal=Object.keys(state.daily).reduce(function(sum,k){var p=k.split("-");return sum+(Number(p[0])===month.getFullYear()&&Number(p[1])===month.getMonth()+1?(state.daily[k]||0):0);},0);
     var yearTotal=Object.keys(state.daily).reduce(function(sum,k){var p=k.split("-");return sum+(Number(p[0])===month.getFullYear()?(state.daily[k]||0):0);},0);
     var best=Object.keys(state.daily).reduce(function(m,k){return Math.max(m,state.daily[k]||0);},0);
+    var activeDays=Object.keys(state.daily).filter(function(k){return state.daily[k]>0;}).map(function(k){var p=k.split("-");return Math.floor(Date.UTC(Number(p[0]),Number(p[1])-1,Number(p[2]))/86400000);}).sort(function(a,b){return a-b;});
+    var bestStreak=0,streakRun=0,prevDay=null;
+    activeDays.forEach(function(day){streakRun=prevDay!==null&&day-prevDay===1?streakRun+1:1;bestStreak=Math.max(bestStreak,streakRun);prevDay=day;});
+    var average=days?Math.round(total/days):0;
+    var prevDate=new Date(month.getFullYear(),month.getMonth()-1,1),prevMonthTotal=Object.keys(state.daily).reduce(function(sum,k){var p=k.split("-");return sum+(Number(p[0])===prevDate.getFullYear()&&Number(p[1])===prevDate.getMonth()+1?(state.daily[k]||0):0);},0);
+    var monthDelta=monthTotal-prevMonthTotal;
+    var monthCompare=(monthDelta>0?"+":"")+monthDelta;
     var streak=currentStreak(),dailyPct=Math.min(100,Math.round(today/Math.max(1,state.dailyGoal)*100)),weekPct=Math.min(100,Math.round(week/Math.max(1,state.weeklyGoal)*100));
     var maxBar=Math.max(1,Math.max.apply(null,seven.map(function(x){return x.value;})));
     var bars=seven.map(function(x){return '<div class="bar-day"><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round(x.value/maxBar*100))+'%"></div></div><small>'+new Intl.DateTimeFormat("ar-YE",{weekday:"short"}).format(x.date)+'</small><b>'+x.value+'</b></div>';}).join("");
@@ -278,12 +285,12 @@
       return '<div class="setting-row"><div><strong>'+esc(item?item.title:"ذكر")+'</strong><small>'+esc(ev.day)+' · '+time+'</small></div><b class="event-count">+'+(ev.count||1)+'</b></div>';
     }).join("");
     return '<div class="section-heading"><h2>إحصاءاتي</h2><span>إحصاءات من جلساتك المسجلة</span></div>'+
-      '<div class="stat-grid"><div class="stat-card"><strong>'+total+'</strong><span>إجمالي عدادات الأذكار</span></div><div class="stat-card"><strong>'+today+'</strong><span>إنجاز اليوم</span></div><div class="stat-card"><strong>'+streak+'</strong><span>أيام متتالية</span></div><div class="stat-card"><strong>'+best+'</strong><span>أفضل إنجاز في يوم</span></div></div>'+
+      '<div class="stat-grid"><div class="stat-card"><strong>'+total+'</strong><span>إجمالي عدادات الأذكار</span></div><div class="stat-card"><strong>'+today+'</strong><span>إنجاز اليوم</span></div><div class="stat-card"><strong>'+streak+'</strong><span>أيام متتالية حاليًا</span></div><div class="stat-card"><strong>'+bestStreak+'</strong><span>أفضل سلسلة</span></div></div>'+
       '<section class="simple-panel" style="margin-top:12px"><h3>هدف اليوم</h3><div class="goal-line"><strong>'+today+' / '+state.dailyGoal+'</strong><span>'+dailyPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+dailyPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="number" min="1" max="10000" value="'+state.dailyGoal+'"></div>'+
       '<h3 style="margin-top:15px">هدف الأسبوع</h3><div class="goal-line"><strong>'+week+' / '+state.weeklyGoal+'</strong><span>'+weekPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+weekPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف الأسبوعي</strong><input id="weekly-goal" type="number" min="1" max="50000" value="'+state.weeklyGoal+'"></div></section>'+
       '<section class="simple-panel"><h3>نشاط آخر 7 أيام</h3><div class="week-bars">'+bars+'</div></section>'+
       '<section class="simple-panel"><h3>تقويم '+new Intl.DateTimeFormat("ar-YE",{month:"long",year:"numeric"}).format(month)+'</h3>'+monthlyCalendar()+'</section>'+
-      '<div class="stat-grid"><div class="stat-card"><strong>'+monthTotal+'</strong><span>إجمالي هذا الشهر</span></div><div class="stat-card"><strong>'+yearTotal+'</strong><span>إجمالي هذه السنة</span></div><div class="stat-card"><strong>'+days+'</strong><span>أيام لها سجل</span></div><div class="stat-card"><strong>'+week+'</strong><span>إجمالي آخر 7 أيام</span></div></div>'+
+      '<div class="stat-grid"><div class="stat-card"><strong>'+monthTotal+'</strong><span>إجمالي هذا الشهر</span></div><div class="stat-card"><strong>'+yearTotal+'</strong><span>إجمالي هذه السنة</span></div><div class="stat-card"><strong>'+average+'</strong><span>متوسط الذكر في اليوم</span></div><div class="stat-card"><strong>'+monthCompare+'</strong><span>فرق الشهر عن السابق ('+prevMonthTotal+')</span></div></div>'+
       '<section class="simple-panel" style="margin-top:12px"><h3>سجل الجلسات الأخيرة</h3>'+(recent||'<p>سيظهر سجل قراءاتك هنا.</p>')+'</section>'+
       '<div class="simple-panel"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="export-report">تصدير سجل CSV</button></div>';
   }
