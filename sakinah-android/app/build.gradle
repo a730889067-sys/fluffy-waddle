@@ -17,3 +17,4 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+\ndependencies {\n    implementation 'androidx.core:core:1.15.0'\n}\n
