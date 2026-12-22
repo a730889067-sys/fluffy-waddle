@@ -112,3 +112,12 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 .focus-card{text-align:center;padding:28px 20px}
 .focus-clock{font-size:clamp(54px,16vw,86px);letter-spacing:3px;color:var(--gold-soft);font-variant-numeric:tabular-nums;font-weight:650;margin:28px 0 6px}
 .focus-caption{color:var(--muted);font-size:13px;margin:0 0 22px}
+
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.month-weekday{text-align:center;color:var(--muted);font-size:10px;padding:5px 0}
+.month-empty{min-height:42px}
+.month-day{min-height:42px;border-radius:10px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid transparent}
+.month-day b{font-size:11px}.month-day small{font-size:9px;color:var(--muted)}
+.month-day.has-activity{border-color:rgba(215,179,106,.4);background:rgba(215,179,106,.1)}
+.month-day.has-activity small{color:var(--gold-soft)}
+.event-count{color:var(--gold-soft);font-size:12px}
