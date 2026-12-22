@@ -178,6 +178,26 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void cancelReminder(String id) {
             ReminderScheduler.cancelDaily(MainActivity.this, id);
         }
+        @JavascriptInterface public void scheduleFocusTimer(long delayMs) {
+            try {
+                Intent intent = new Intent(MainActivity.this, TimerReceiver.class);
+                PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, 992, intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+                if (alarms != null) alarms.set(AlarmManager.RTC_WAKEUP,
+                        System.currentTimeMillis() + Math.max(1000L, delayMs), pi);
+            } catch (Exception e) { callJs("window.onTimerError && window.onTimerError()"); }
+        }
+        @JavascriptInterface public void cancelFocusTimer() {
+            Intent intent = new Intent(MainActivity.this, TimerReceiver.class);
+            PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, 992, intent,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (pi != null) {
+                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+                if (alarms != null) alarms.cancel(pi);
+                pi.cancel();
+            }
+        }
         @JavascriptInterface public void setQuietHours(boolean enabled, String start, String end) {
             getSharedPreferences("sakinah_native_reminders", MODE_PRIVATE).edit()
                     .putBoolean("quiet_enabled", enabled)
@@ -351,6 +371,11 @@ public class MainActivity extends Activity {
                     callJs("window.onExportError && window.onExportError('تعذر فتح نافذة حفظ الملف')");
                 }
             });
+        }
+        @JavascriptInterface public void clearReminders() {
+            ReminderScheduler.cancelDaily(MainActivity.this, "morning");
+            ReminderScheduler.cancelDaily(MainActivity.this, "evening");
+            ReminderScheduler.prefs(MainActivity.this).edit().clear().apply();
         }
         @JavascriptInterface public int clearAudioFiles() {
             try {
