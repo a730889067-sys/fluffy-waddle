@@ -563,10 +563,12 @@
     saveState();
     if(window.SakinahNative){
     window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
-    if(state.morningReminder||state.eveningReminder||state.prayerNotifications){
-      if(state.morningReminder||state.eveningReminder)saveReminders();
-      else if(state.prayerNotifications)syncPrayerReminders();
-    }
+    var savedSections=selectedReminderSections();
+    if(state.morningReminder){var sm=state.morningTime.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);}
+    else window.SakinahNative.cancelReminder("morning");
+    if(state.eveningReminder){var se=state.eveningTime.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);}
+    else window.SakinahNative.cancelReminder("evening");
+    if(state.prayerNotifications)syncPrayerReminders();
   }
     toast(state.quietEnabled?"تم تفعيل عدم الإزعاج":"تم إيقاف عدم الإزعاج");
   }
