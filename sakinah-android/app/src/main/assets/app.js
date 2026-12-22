@@ -36,6 +36,7 @@
         morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
         reminderSound: v.reminderSound !== false, reminderVibration: v.reminderVibration !== false,
+        prayerNotifications: !!v.prayerNotifications,
         quietEnabled: !!v.quietEnabled, quietStart: v.quietStart || "22:00", quietEnd: v.quietEnd || "07:00",
         welcomeSeen: !!v.welcomeSeen,
         sectionReminders: v.sectionReminders || {quran:true,protection:true,remembrance:true,rizq:true},
@@ -43,7 +44,7 @@
         focusRemainingMs: Number(v.focusRemainingMs || 0), focusRunning: !!v.focusRunning,
         lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy"
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -293,6 +294,7 @@
     html+='<div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div>';
     html+='<div class="setting-row"><div><strong>تذكير المساء</strong></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div>';
     html+='<div class="setting-row"><div><strong>صوت الإشعار</strong></div><input id="reminder-sound" type="checkbox" '+(state.reminderSound?"checked":"")+'></div><div class="setting-row"><div><strong>اهتزاز الإشعار</strong></div><input id="reminder-vibration" type="checkbox" '+(state.reminderVibration?"checked":"")+'></div>';
+    html+='<div class="setting-row"><div><strong>تنبيه عند دخول أوقات الصلاة</strong><small>يُحسب حسب المدينة وطريقة الحساب المختارة</small></div><input id="prayer-notifications" type="checkbox" '+(state.prayerNotifications?"checked":"")+'></div>';
     html+='<div class="setting-row"><div><strong>عدم الإزعاج</strong><small>إخفاء تذكيرات سكينة ضمن الفترة</small></div><input id="quiet-toggle" type="checkbox" '+(state.quietEnabled?"checked":"")+'></div><div class="setting-row"><div><strong>من</strong></div><input id="quiet-start" type="time" value="'+state.quietStart+'"></div><div class="setting-row"><div><strong>إلى</strong></div><input id="quiet-end" type="time" value="'+state.quietEnd+'"></div>';
     html+='<div class="setting-heading">الأقسام التي تذكّرك بها الإشعارات</div>'+window.SECTIONS.map(function(x){return '<div class="setting-row"><strong>'+esc(x.title)+'</strong><input type="checkbox" id="section-reminder-'+x.id+'" '+(state.sectionReminders[x.id]!==false?"checked":"")+'></div>';}).join("");
     html+='<button class="primary-btn" style="width:100%;margin-top:12px" data-action="save-reminders">حفظ التذكيرات</button><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="test-reminder">تجربة شكل الإشعار</button></section>';
@@ -535,15 +537,37 @@
     var sections=selectedReminderSections()||"الأذكار التي تختارها من المكتبة";
     if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("morning");
     if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+sections,state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("evening");
+    syncPrayerReminders();
     saveQuietHours();
     toast("تم حفظ مواعيد التذكير");
+  }
+  function syncPrayerReminders(){
+    if(!window.SakinahNative)return;
+    var ids=["fajr","dhuhr","asr","maghrib","isha"];
+    if(!state.prayerNotifications){ids.forEach(function(id){window.SakinahNative.cancelReminder("prayer-"+id);});return;}
+    var loc=getCoordinates();
+    if(!loc){toast("حدد المدينة أو الموقع أولًا لتفعيل تنبيهات الصلاة");return;}
+    var p=prayerHours(new Date(),loc);
+    var rows=[["fajr","الفجر",p.fajr],["dhuhr","الظهر",p.dhuhr],["asr","العصر",p.asr],["maghrib","المغرب",p.maghrib],["isha","العشاء",p.isha]];
+    rows.forEach(function(row){
+      var hm=formatClock(row[2]).split(":");
+      window.SakinahNative.scheduleDailyReminder("prayer-"+row[0],Number(hm[0]),Number(hm[1]),
+        "سكينة – حان وقت صلاة "+row[1],"دخل وقت صلاة "+row[1]+". حيّ على الصلاة.",
+        state.reminderSound,state.reminderVibration);
+    });
   }
   function saveQuietHours(){
     state.quietEnabled=document.getElementById("quiet-toggle").checked;
     state.quietStart=document.getElementById("quiet-start").value||"22:00";
     state.quietEnd=document.getElementById("quiet-end").value||"07:00";
     saveState();
-    if(window.SakinahNative)window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
+    if(window.SakinahNative){
+    window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
+    if(state.morningReminder||state.eveningReminder||state.prayerNotifications){
+      if(state.morningReminder||state.eveningReminder)saveReminders();
+      else if(state.prayerNotifications)syncPrayerReminders();
+    }
+  }
     toast(state.quietEnabled?"تم تفعيل عدم الإزعاج":"تم إيقاف عدم الإزعاج");
   }
   function exportReport(){
@@ -590,6 +614,7 @@
     if(e.target.id==="click-sound-toggle"){state.clickSoundEnabled=e.target.checked;saveState();}
     if(e.target.id==="reminder-sound"){state.reminderSound=e.target.checked;saveState();}
     if(e.target.id==="reminder-vibration"){state.reminderVibration=e.target.checked;saveState();}
+    if(e.target.id==="prayer-notifications"){state.prayerNotifications=e.target.checked;saveState();}
     if(e.target.id==="quiet-toggle"){state.quietEnabled=e.target.checked;saveState();}
     if(e.target.id.indexOf("section-reminder-")===0){var sid=e.target.id.replace("section-reminder-","");state.sectionReminders[sid]=e.target.checked;saveState();}
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
@@ -598,17 +623,17 @@
     if(e.target.id==="weekly-goal"){state.weeklyGoal=Math.max(1,Math.min(50000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
-    if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();}
+    if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();if(state.prayerNotifications)syncPrayerReminders();}
     if(e.target.id==="hijri-offset"){state.hijriOffset=Number(e.target.value);saveState();updateDates();}
     if(e.target.id==="focus-minutes"){state.focusMinutes=Number(e.target.value);state.focusRemainingMs=state.focusMinutes*60000;state.focusEndAt=0;state.focusRunning=false;saveState();render();}
-    if(e.target.id==="prayer-method"){state.prayerMethod=e.target.value;saveState();render();}
-    if(e.target.id==="asr-factor"){state.asrFactor=Number(e.target.value);saveState();render();}
+    if(e.target.id==="prayer-method"){state.prayerMethod=e.target.value;saveState();render();if(state.prayerNotifications)syncPrayerReminders();}
+    if(e.target.id==="asr-factor"){state.asrFactor=Number(e.target.value);saveState();render();if(state.prayerNotifications)syncPrayerReminders();}
     if(e.target.id.indexOf("section-reminder-")===0){var sid=e.target.id.replace("section-reminder-","");state.sectionReminders[sid]=e.target.checked;saveState();}
   });
   window.onNativeLocation=function(lat,lon){
     state.location={lat:lat,lon:lon};var near=nearestCity(lat,lon);state.cityId=near;state.city="GPS · "+(CITIES[near]?CITIES[near].name:"موقعك الحالي");saveState();
     var el=document.getElementById("location-label");if(el)el.textContent=state.city+" ("+Number(lat).toFixed(3)+", "+Number(lon).toFixed(3)+")";
-    render();toast("تم تحديد موقع الهاتف");
+    render();if(state.prayerNotifications)syncPrayerReminders();toast("تم تحديد موقع الهاتف");
   };
   window.onNativeLocationError=function(msg){toast(msg||"تعذر تحديد الموقع");};
   window.onNativePermissionResult=function(ok){if(!ok)toast("لم يُسمح بالإشعارات من إعدادات الهاتف");};
