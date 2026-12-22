@@ -16,14 +16,72 @@
         theme: v.theme || "navy", textScale: v.textScale || 1,
         morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
-        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", location: v.location || null
+        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",location:null}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
   function addDaily(n) { var k=todayKey(); state.daily[k]=(state.daily[k]||0)+n; saveState(); }
   function itemById(id) { return window.ADHKAR.find(function (x) { return x.id===id; }); }
+  var CITIES = {
+    sanaa:{name:"صنعاء",lat:15.3694,lon:44.1910},
+    aden:{name:"عدن",lat:12.7855,lon:45.0187},
+    taiz:{name:"تعز",lat:13.5795,lon:44.0209},
+    ibb:{name:"إب",lat:13.9667,lon:44.1833},
+    hodeidah:{name:"الحديدة",lat:14.7979,lon:42.9545},
+    dhamar:{name:"ذمار",lat:14.5427,lon:44.4051},
+    marib:{name:"مأرب",lat:15.4625,lon:45.3258},
+    mukalla:{name:"المكلا",lat:14.5425,lon:49.1242},
+    bayda:{name:"البيضاء",lat:13.9833,lon:45.5667}
+  };
+  function getCoordinates(){
+    if(state.location && isFinite(state.location.lat) && isFinite(state.location.lon)) return {lat:state.location.lat,lon:state.location.lon,name:state.city||"موقع الهاتف"};
+    if(state.cityId && CITIES[state.cityId]) return {lat:CITIES[state.cityId].lat,lon:CITIES[state.cityId].lon,name:CITIES[state.cityId].name};
+    return null;
+  }
+  function prayerHours(date,loc){
+    var day=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+    var start=new Date(day.getFullYear(),0,0);
+    var doy=Math.floor((day-start)/86400000);
+    var gamma=2*Math.PI/365*(doy-1);
+    var eq=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+    var dec=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+    var lat=loc.lat*Math.PI/180, lon=loc.lon, tz=-date.getTimezoneOffset()/60;
+    var noon=12+tz-lon/15-eq/60;
+    function angleHour(altDeg){
+      var alt=altDeg*Math.PI/180;
+      var c=(Math.sin(alt)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));
+      c=Math.max(-1,Math.min(1,c));
+      return Math.acos(c)*180/Math.PI/15;
+    }
+    var sunrise=noon-angleHour(-0.833);
+    var sunset=noon+angleHour(-0.833);
+    var fajr=noon-angleHour(-18);
+    var isha=noon+angleHour(-17);
+    var diff=Math.abs(lat-dec);
+    var asrAltitude=-Math.atan(1/(1+Math.tan(diff)))*180/Math.PI;
+    var asr=noon+angleHour(asrAltitude);
+    return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.03,asr:asr,maghrib:sunset,isha:isha};
+  }
+  function formatClock(hours){
+    hours=((hours%24)+24)%24;
+    var h=Math.floor(hours),m=Math.round((hours-h)*60);
+    if(m===60){h=(h+1)%24;m=0;}
+    return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  }
+  function prayerCard(){
+    var loc=getCoordinates();
+    if(!loc) return '<section class="simple-panel prayer-empty"><h3>مواقيت الصلاة</h3><p>حدد موقعك عبر GPS أو اختر مدينتك من الإعدادات لعرض مواقيت الصلاة الحسابية.</p><button class="secondary-btn" data-nav="settings" style="margin-top:11px">تحديد المدينة</button></section>';
+    var p=prayerHours(new Date(),loc);
+    var rows=[["الفجر",p.fajr],["الشروق",p.sunrise],["الظهر",p.dhuhr],["العصر",p.asr],["المغرب",p.maghrib],["العشاء",p.isha]];
+    return '<section class="simple-panel prayer-panel"><div class="prayer-head"><h3>مواقيت الصلاة</h3><span>'+esc(loc.name)+'</span></div><div class="prayer-grid">'+rows.map(function(r){return '<div class="prayer-time"><small>'+r[0]+'</small><strong>'+formatClock(r[1])+'</strong></div>';}).join("")+'</div><p class="prayer-foot">حساب فلكي تقريبي محلي. راجع تقويم المسجد المحلي واضبط المدينة وطريقة الحساب عند الحاجة.</p></section>';
+  }
+  function nearestCity(lat,lon){
+    var best="",distance=999999;
+    Object.keys(CITIES).forEach(function(k){var c=CITIES[k];var d=Math.pow(c.lat-lat,2)+Math.pow(c.lon-lon,2);if(d<distance){distance=d;best=k;}});
+    return best;
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function toast(message) {
     var el=document.getElementById("toast"); el.textContent=message; el.classList.add("show");
@@ -62,6 +120,7 @@
     var today=state.daily[todayKey()]||0;
     var html='<section class="hero"><span class="eyebrow">مساحتك اليومية للذكر</span><h1>وَاذْكُرُوا اللَّهَ كَثِيرًا</h1><p>لحظات هادئة مع الأذكار والتحصين، واحفظ وردك وعددك لتعود إليه في أي وقت.</p><button class="primary-btn" data-nav="adhkar">ابدأ الأذكار ←</button></section>';
     html+='<div class="section-heading"><h2>أقسام الأذكار</h2><span>المحتوى من ملفك الأصلي</span></div><div class="grid-cards">'+window.SECTIONS.map(sectionCard).join("")+'</div>';
+    html+=prayerCard();
     html+='<div class="section-heading"><h2>إنجاز اليوم</h2><span>محفوظ على جهازك</span></div><div class="stat-grid"><div class="stat-card"><strong>'+today+'</strong><span>مرات الذكر اليوم</span></div><div class="stat-card"><strong>'+state.favorites.length+'</strong><span>الأذكار المفضلة</span></div></div>';
     if(state.lastRead){var last=itemById(state.lastRead);if(last) html+='<div class="section-heading"><h2>متابعة قراءتك</h2></div><button class="adhkar-row" data-open="'+last.id+'"><span class="adhkar-index">↻</span><span class="adhkar-info"><strong>'+esc(last.title)+'</strong><small>العودة إلى آخر ذكر فتحته</small></span><span class="arrow">‹</span></button>';}
     return html;
@@ -114,7 +173,7 @@
   }
   function renderSettingsMore() {
     var html='<section class="simple-panel"><h3>التذكيرات اليومية</h3><div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div><div class="setting-row"><div><strong>تذكير المساء</strong><small>إشعار محلي دون إنترنت</small></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div><button class="primary-btn" style="width:100%;margin-top:12px" data-action="save-reminders">حفظ مواعيد التذكير</button></section>';
-    html+='<section class="simple-panel"><h3>الموقع</h3><div class="setting-row"><div><strong>المدينة / الموقع</strong><small id="location-label">'+esc(state.city)+'</small></div><button class="secondary-btn" data-action="location">تحديد GPS</button></div><p>إذن الموقع اختياري. عند رفضه يمكنك الاعتماد على اختيار المدينة يدويًا في إصدار لاحق.</p></section>';
+    html+='<section class="simple-panel"><h3>الموقع ومواقيت الصلاة</h3><div class="setting-row"><div><strong>المدينة</strong><small id="location-label">'+esc(state.city)+'</small></div><select id="city-select"><option value="">اختر المدينة</option>'+Object.keys(CITIES).map(function(k){return '<option value="'+k+'" '+(state.cityId===k?"selected":"")+'>'+esc(CITIES[k].name)+'</option>';}).join("")+'</select></div><div class="setting-row"><div><strong>تحديد تلقائي</strong><small>استخدم إحداثيات الهاتف بعد موافقتك</small></div><button class="secondary-btn" data-action="location">تحديد GPS</button></div><p>تُحسب المواقيت فلكيًا على الجهاز بشكل تقريبي. لا يتطلب ذلك اتصالًا بالإنترنت.</p></section>';
     html+='<section class="simple-panel"><h3>النسخ الاحتياطي المحلي</h3><p>صدّر عداداتك ومفضلاتك وإعداداتك إلى ملف JSON على الهاتف، أو استعد نسخة سابقة.</p><div class="actions-row"><button class="secondary-btn" data-action="backup">إنشاء نسخة</button><button class="quiet-btn" data-action="restore">استعادة نسخة</button></div></section>';
     html+='<section class="simple-panel"><h3>الصوت والتلاوات</h3><p>لم تُضمّن تلاوات في هذه النسخة حتى يُتحقق من إذن إعادة توزيع التسجيل داخل التطبيق. لن يعمل زر صوت وهمي ولن تُستخدم تسجيلات بلا ترخيص واضح.</p></section>';
     html+='<section class="simple-panel"><h3>الخصوصية ومعلومات التطبيق</h3><p>لا يتطلب حسابًا، ولا يحتوي إعلانات، ولا يطلب اتصالًا بالإنترنت في الوظائف الأساسية. تُحفظ بياناتك داخل الهاتف.</p><p style="margin-top:8px">المحتوى: '+esc(window.APP_META.source)+'.</p></section>';
@@ -182,11 +241,12 @@
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
+    if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();}
   });
   window.onNativeLocation=function(lat,lon){
-    state.location={lat:lat,lon:lon};state.city="تم تحديد الإحداثيات";saveState();
+    state.location={lat:lat,lon:lon};var near=nearestCity(lat,lon);state.cityId=near;state.city="GPS · "+(CITIES[near]?CITIES[near].name:"موقعك الحالي");saveState();
     var el=document.getElementById("location-label");if(el)el.textContent=state.city+" ("+Number(lat).toFixed(3)+", "+Number(lon).toFixed(3)+")";
-    toast("تم تحديد موقع الهاتف");
+    render();toast("تم تحديد موقع الهاتف");
   };
   window.onNativeLocationError=function(msg){toast(msg||"تعذر تحديد الموقع");};
   window.onNativePermissionResult=function(ok){if(!ok)toast("لم يُسمح بالإشعارات من إعدادات الهاتف");};
