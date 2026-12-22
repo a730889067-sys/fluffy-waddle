@@ -138,12 +138,15 @@
     return html;
   }
   function renderAdhkar() {
-    if(selectedSection){
-      var section=window.SECTIONS.find(function(s){return s.id===selectedSection;});
-      var arr=window.ADHKAR.filter(function(x){return x.section===selectedSection;});
-      return '<div class="back-row"><button data-action="back">← رجوع</button><h2>'+esc(section.title)+'</h2></div><div class="list-stack">'+arr.map(function(x,i){return rowCard(x,i);}).join("")+'</div>';
-    }
-    return '<div class="section-heading"><h2>مكتبة الأذكار</h2><span>'+window.ADHKAR.length+' ذكرًا ودعاءً</span></div><div class="grid-cards">'+window.SECTIONS.map(sectionCard).join("")+'</div><div class="section-heading"><h2>كل الأذكار</h2><span>مرتبة حسب الملف</span></div><div class="list-stack">'+window.ADHKAR.map(rowCard).join("")+'</div>';
+    var section=selectedSection?window.SECTIONS.find(function(s){return s.id===selectedSection;}):null;
+    var arr=selectedSection?window.ADHKAR.filter(function(x){return x.section===selectedSection;}):window.ADHKAR;
+    var html="";
+    if(section) html+='<div class="back-row"><button data-action="back">← رجوع</button><h2>'+esc(section.title)+'</h2></div>';
+    else html+='<div class="section-heading"><h2>مكتبة الأذكار</h2><span>'+window.ADHKAR.length+' ذكرًا ودعاءً</span></div><div class="grid-cards">'+window.SECTIONS.map(sectionCard).join("")+'</div>';
+    html+='<div class="section-heading"><h2>'+(section?"أذكار هذا القسم":"كل الأذكار")+'</h2><span>مرتبة حسب الملف</span></div>';
+    html+='<input id="adhkar-search" class="search-input" type="search" placeholder="ابحث باسم الذكر أو بكلمة من نصه">';
+    html+='<div id="adhkar-results" class="list-stack">'+arr.map(rowCard).join("")+'</div>';
+    return html;
   }
   function countFor(id){return state.counts[id]||0;}
   function progressFor(x){var t=Math.max(1,Number(x.target)||1);return Math.min(100,Math.round(countFor(x.id)/t*100));}
@@ -299,6 +302,15 @@
     toast("تم حفظ مواعيد التذكير");
   }
   document.addEventListener("click",onClick);
+  document.addEventListener("input",function(e){
+    if(e.target.id==="adhkar-search"){
+      var q=e.target.value.trim().toLowerCase();
+      var arr=selectedSection?window.ADHKAR.filter(function(x){return x.section===selectedSection;}):window.ADHKAR;
+      var found=arr.filter(function(x){return x.title.toLowerCase().indexOf(q)>=0||x.text.toLowerCase().indexOf(q)>=0;});
+      var list=document.getElementById("adhkar-results");
+      if(list) list.innerHTML=found.length?found.map(rowCard).join(""):'<div class="empty-state">لا توجد نتائج مطابقة.</div>';
+    }
+  });
   document.addEventListener("change",function(e){
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
     if(e.target.id==="reciter-select"){state.reciter=e.target.value;audioIndex=0;saveState();render();}
