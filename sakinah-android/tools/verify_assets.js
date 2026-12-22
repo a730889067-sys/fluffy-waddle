@@ -15,8 +15,8 @@ function fail(message) {
   process.exit(1);
 }
 if (!APP_META || !APP_META.title) fail("Missing app metadata");
-if (!Array.isArray(SECTIONS) || SECTIONS.length !== 5) fail("Expected 4 content sections");
-if (!Array.isArray(ADHKAR) || ADHKAR.length !== 31) fail("Expected 20 source entries plus 11 bedtime adhkar");
+if (!Array.isArray(SECTIONS) || SECTIONS.length !== 5) fail("Expected 5 content sections");
+if (!Array.isArray(ADHKAR) || ADHKAR.length !== 32) fail("Expected 21 morning/evening source entries plus 11 bedtime adhkar");
 const sleepItems = ADHKAR.filter(x => x.section === "sleep");
 if (sleepItems.length !== 11) fail("Expected 11 bedtime adhkar entries");
 
@@ -51,12 +51,11 @@ for (const bridge of ["playAudioQueue", "setAudioVolume", "scheduleFocusTimer", 
   if (!mainJava.includes(bridge)) fail("Missing native bridge: " + bridge);
 }
 
-console.log("SAKINAH VERIFY OK");
 const morning = ADHKAR.find(x => x.id === "morning");
 const evening = ADHKAR.find(x => x.id === "evening");
 if (!morning || !morning.text.startsWith("أصبحنا وأصبح الملك لله")) fail("Morning form is incomplete");
 if (!evening || !evening.text.startsWith("أمسينا وأمسى الملك لله") || /…|\.\.\./.test(evening.text)) fail("Evening form must be complete and contain no ellipses");
-const appJs = fs.readFileSync(path.join(assets, "app.js"), "utf8");
 if (!appJs.includes("periodProgress") || !appJs.includes("data-repeat-period")) fail("Missing separate morning/evening completion state");
 if (!appJs.includes("function formatTime12") || !appJs.includes("function timePicker")) fail("Missing 12-hour time display");
+console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
