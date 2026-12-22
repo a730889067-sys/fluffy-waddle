@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+<defs><pattern id="p" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M60 4L116 60 60 116 4 60Z M60 24L96 60 60 96 24 60Z M0 0L120 120 M120 0L0 120" fill="none" stroke="#D7B36A" stroke-opacity=".09" stroke-width="1.5"/><circle cx="60" cy="60" r="4" fill="#D7B36A" fill-opacity=".1"/></pattern><radialGradient id="g"><stop stop-color="#D7B36A" stop-opacity=".08"/><stop offset="1" stop-color="#071225" stop-opacity="0"/></radialGradient></defs>
+<rect width="720" height="1280" fill="url(#g)"/><rect width="720" height="1280" fill="url(#p)"/>
+</svg>
