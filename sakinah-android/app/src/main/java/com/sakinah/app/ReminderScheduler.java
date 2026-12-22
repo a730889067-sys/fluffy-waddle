@@ -93,6 +93,23 @@ public final class ReminderScheduler {
                 System.currentTimeMillis() + 10 * 60 * 1000L, pi);
     }
 
+    static void cancelAll(Context context) {
+        SharedPreferences p = prefs(context);
+        Set<String> ids = new HashSet<>(p.getStringSet(IDS, new HashSet<>()));
+        for (String id : ids) {
+            Intent intent = new Intent(context, ReminderReceiver.class);
+            intent.setAction(ReminderReceiver.ACTION_SHOW);
+            PendingIntent pi = PendingIntent.getBroadcast(context, id.hashCode(), intent,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (pi != null) {
+                AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                if (alarms != null) alarms.cancel(pi);
+                pi.cancel();
+            }
+        }
+        p.edit().clear().apply();
+    }
+
     static void restore(Context context) {
         SharedPreferences p = prefs(context);
         Set<String> ids = p.getStringSet(IDS, new HashSet<>());
