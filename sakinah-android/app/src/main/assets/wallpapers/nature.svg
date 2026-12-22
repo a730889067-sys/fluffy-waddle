@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#89A98D" stop-opacity=".13"/><stop offset="1" stop-color="#071225" stop-opacity="0"/></linearGradient></defs>
+<rect width="720" height="1280" fill="url(#sky)"/><circle cx="550" cy="220" r="82" fill="#D7B36A" fill-opacity=".07"/>
+<path d="M0 850Q140 735 280 850T560 835T900 830V1280H0Z" fill="#7C9C83" fill-opacity=".08"/>
+<path d="M0 990Q180 890 360 980T720 940V1280H0Z" fill="#A4B68B" fill-opacity=".07"/>
+<g fill="#90A987" fill-opacity=".1"><path d="M110 990V835L65 920H95L55 970H165L125 920H155Z"/><path d="M610 1010V820L555 915H590L540 980H680L630 915H665Z"/></g>
+</svg>
