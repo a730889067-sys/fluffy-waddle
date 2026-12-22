@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.media.AudioAttributes;
+import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -115,6 +116,13 @@ public class QuranPlaybackService extends Service {
             player.setVolume(volume, volume);
             player.setOnPreparedListener(mp -> {
                 prepared = true;
+                if (session != null) {
+                    session.setMetadata(new MediaMetadata.Builder()
+                            .putString(MediaMetadata.METADATA_TITLE, title)
+                            .putString(MediaMetadata.METADATA_ARTIST, artist)
+                            .putLong(MediaMetadata.METADATA_DURATION, mp.getDuration())
+                            .build());
+                }
                 mp.start();
                 updateState(PlaybackState.STATE_PLAYING);
                 updateNotification();
