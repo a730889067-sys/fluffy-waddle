@@ -188,6 +188,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void cancelFocusTimer() {
             FocusTimerScheduler.cancel(MainActivity.this);
         }
+        @JavascriptInterface public void setImmersive(boolean enabled) {
+            runOnUiThread(() -> {
+                View decor = getWindow().getDecorView();
+                if (enabled) {
+                    int flags = View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+                    decor.setSystemUiVisibility(flags);
+                } else {
+                    decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                    getWindow().setStatusBarColor(android.graphics.Color.rgb(7,18,37));
+                    getWindow().setNavigationBarColor(android.graphics.Color.rgb(7,18,37));
+                }
+            });
+        }
         @JavascriptInterface public void setQuietHours(boolean enabled, String start, String end) {
             getSharedPreferences("sakinah_native_reminders", MODE_PRIVATE).edit()
                     .putBoolean("quiet_enabled", enabled)
