@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-import arabic_reshaper
-from bidi.algorithm import get_display
+from PIL import Image, ImageDraw, ImageFont, features
 import math
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi" / "ic_launcher_arabic.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
+if not features.check("raqm"):
+    raise SystemExit("Pillow must be built with libraqm to shape Arabic text correctly.")
+
 S = 1024
 img = Image.new("RGBA", (S, S), "#071225")
 draw = ImageDraw.Draw(img)
 
+# Navy tile and a double rounded gold frame inspired by the supplied icon reference.
 draw.rounded_rectangle((28, 28, 996, 996), radius=190, fill="#071225", outline="#C9A35E", width=11)
 draw.rounded_rectangle((54, 54, 970, 970), radius=166, outline="#263852", width=5)
 
+# Gold ornamental arch above the wordmark.
 draw.arc((174, 150, 850, 650), start=190, end=350, fill="#D7B36A", width=11)
 draw.arc((208, 180, 816, 620), start=190, end=350, fill="#8D7040", width=5)
 
@@ -41,8 +44,10 @@ font_path = next((p for p in fonts if Path(p).exists()), None)
 if not font_path:
     raise SystemExit("Arabic Noto Naskh font unavailable; install fonts-noto-core.")
 font = ImageFont.truetype(font_path, 205)
-word = get_display(arabic_reshaper.reshape("سكينة"))
-draw.text((512, 535), word, font=font, fill="#F2E9D8", anchor="mm", stroke_width=2, stroke_fill="#D7B36A")
+
+# Pass logical Arabic text to RAQM. It handles RTL order and Arabic shaping itself.
+draw.text((512, 535), "سكينة", font=font, fill="#F2E9D8", anchor="mm",
+          direction="rtl", language="ar", stroke_width=2, stroke_fill="#D7B36A")
 
 draw.line((300, 720, 724, 720), fill="#A9874A", width=5)
 diamond(280, 720, 8, "#D7B36A")
