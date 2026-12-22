@@ -42,9 +42,9 @@
         sectionReminders: v.sectionReminders || {quran:true,protection:true,remembrance:true,rizq:true},
         focusMinutes: Number(v.focusMinutes || 25), focusEndAt: Number(v.focusEndAt || 0),
         focusRemainingMs: Number(v.focusRemainingMs || 0), focusRunning: !!v.focusRunning,
-        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy"
+        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -324,10 +324,23 @@
     var r=currentReciter(), tracks=getAudioTracks(x);
     html+='<section class="simple-panel"><h3>'+esc(x.title)+'</h3><p>اختر القارئ ثم استمع إلى الآيات المرتبطة بهذا القسم. المصدر: Al Quran Cloud / Islamic Network؛ والحقوق محفوظة للقارئ.</p>';
     html+='<div class="setting-row"><strong>القارئ</strong><select id="reciter-select">'+RECITERS.map(function(q){return '<option value="'+q.id+'" '+(q.id===r.id?"selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select></div>';
-    html+='<div class="audio-label" id="audio-current">'+esc(tracks[0].label)+' · '+esc(r.name)+'</div><div class="audio-controls"><button class="primary-btn" data-action="audio-play">▶ تشغيل التلاوة</button><button class="quiet-btn" data-action="audio-pause">إيقاف مؤقت</button><button class="quiet-btn" data-action="audio-stop">إيقاف</button></div>';
+    html+='<div class="audio-label" id="audio-current">'+esc(tracks[0].label)+' · '+esc(r.name)+'</div><div class="setting-row"><strong>مستوى الصوت</strong><input id="audio-volume" type="range" min="0" max="1" step="0.05" value="'+state.audioVolume+'"></div><div class="audio-controls"><button class="primary-btn" data-action="audio-play">▶ تشغيل التلاوة</button><button class="quiet-btn" data-action="audio-pause">إيقاف مؤقت</button><button class="quiet-btn" data-action="audio-stop">إيقاف</button></div>';
     html+='<div class="actions-row"><button class="secondary-btn" data-action="audio-next">التالي</button><button class="quiet-btn" data-action="audio-repeat">'+(audioRepeat?"إيقاف التكرار":"تكرار المقطع")+'</button><button class="quiet-btn" data-action="audio-download">تنزيل المقطع</button></div>';
     html+='<div class="note">يمكن تشغيل التلاوة عبر الإنترنت أو تنزيل المقطع للاستماع دون إنترنت داخل التطبيق. التنزيل اختياري ويُحفظ في مساحة التطبيق الخاصة. المصدر: Al Quran Cloud – Islamic Network.</div></section>';
     return html;
+  }
+  function startAudioPlaylist(){
+    var x=itemById(selectedId);if(!x||!x.audio||!window.SakinahNative)return;
+    var tracks=getAudioTracks(x),urls=[],titles=[];
+    tracks.forEach(function(t){
+      var local="";
+      try{local=window.SakinahNative.getAudioPath(t.name)||"";}catch(e){}
+      urls.push(local||t.url);titles.push(t.label);
+    });
+    if(!urls.length)return;
+    window.SakinahNative.playAudioQueue(JSON.stringify(urls),JSON.stringify(titles),audioIndex,currentReciter().name);
+    window.SakinahNative.setAudioVolume(state.audioVolume);
+    audioWasPlaying=true;toast("بدأ تشغيل التلاوة");
   }
   function bindAudioPlayback(){
     var x=itemById(selectedId);
@@ -491,7 +504,7 @@
     if(action==="next"){moveItem(1);return;}
     if(action==="audio"){audioIndex=0;view="audio";render();return;}
     if(action==="audio-back"){if(window.SakinahNative)window.SakinahNative.stopAudio();view="adhkar";render();return;}
-    if(action==="audio-play"){if(currentAudioTrack&&window.SakinahNative){window.SakinahNative.playAudio(currentAudioTrack.url,itemById(selectedId).title,currentReciter().name);audioWasPlaying=true;toast("بدأ تشغيل التلاوة");}return;}
+    if(action==="audio-play"){startAudioPlaylist();return;}
     if(action==="audio-pause"){if(window.SakinahNative)window.SakinahNative.pauseAudio();audioWasPlaying=false;toast("أُوقف التشغيل مؤقتًا");return;}
     if(action==="audio-stop"){if(window.SakinahNative)window.SakinahNative.stopAudio();audioWasPlaying=false;toast("تم إيقاف التلاوة");return;}
     if(action==="audio-manager"){view="audio-manager";render();return;}
@@ -502,7 +515,7 @@
     if(action==="export-report"){exportReport();return;}
     if(action==="clear-data"){clearAllData();return;}
     if(action==="send-feedback"){if(window.SakinahNative)window.SakinahNative.shareText("ملاحظات تطبيق سكينة","أريد الإبلاغ عن مشكلة أو اقتراح في تطبيق سكينة:\n");return;}
-    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();if(audioWasPlaying&&currentAudioTrack&&window.SakinahNative)window.SakinahNative.playAudio(currentAudioTrack.url,itemById(selectedId).title,currentReciter().name);}return;}
+    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();if(audioWasPlaying)startAudioPlaylist();}return;}
     if(action==="audio-repeat"){audioRepeat=!audioRepeat;if(window.SakinahNative)window.SakinahNative.setAudioRepeat(audioRepeat);saveState();render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
     if(action==="tasbih-increment"){state.tasbih++;addDaily(1,"tasbih");if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
@@ -624,6 +637,7 @@
     if(e.target.id==="daily-goal"){state.dailyGoal=Math.max(1,Math.min(10000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="weekly-goal"){state.weeklyGoal=Math.max(1,Math.min(50000,Number(e.target.value)||1));saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
+    if(e.target.id==="audio-volume"){state.audioVolume=Math.max(0,Math.min(1,Number(e.target.value)));saveState();if(window.SakinahNative)window.SakinahNative.setAudioVolume(state.audioVolume);}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
     if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();if(state.prayerNotifications)syncPrayerReminders();}
     if(e.target.id==="hijri-offset"){state.hijriOffset=Number(e.target.value);saveState();updateDates();}
