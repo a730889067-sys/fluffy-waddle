@@ -164,7 +164,8 @@
     html+='<div class="counter-box"><div class="counter-number">'+count+'</div><div class="progress-track"><div class="progress-fill" style="width:'+progress+'%"></div></div><div class="counter-meta">الهدف: '+target+' · المتبقي: '+Math.max(0,target-count)+' · '+progress+'%</div>';
     html+='<button class="tap-count" data-action="increment" data-id="'+x.id+'">اضغط للتسبيح</button>';
     html+='<div class="actions-row"><button class="secondary-btn" data-action="undo" data-id="'+x.id+'">تراجع</button><button class="quiet-btn" data-action="reset" data-id="'+x.id+'">إعادة العد</button></div></div>';
-    html+='<div class="actions-row"><button class="quiet-btn" data-action="favorite" data-id="'+x.id+'">'+(fav?"★ إزالة من المفضلة":"☆ أضف للمفضلة")+'</button><button class="quiet-btn" data-action="share" data-id="'+x.id+'">مشاركة الذكر</button><button class="quiet-btn" data-action="audio">الصوت</button></div></section>';
+    html+='<div class="actions-row"><button class="quiet-btn" data-action="favorite" data-id="'+x.id+'">'+(fav?"★ إزالة من المفضلة":"☆ أضف للمفضلة")+'</button><button class="quiet-btn" data-action="copy" data-id="'+x.id+'">نسخ النص</button><button class="quiet-btn" data-action="share" data-id="'+x.id+'">مشاركة</button><button class="quiet-btn" data-action="audio">الصوت</button></div>';
+    html+='<div class="actions-row"><button class="quiet-btn" data-action="previous">الذكر السابق</button><button class="quiet-btn" data-action="next">الذكر التالي</button></div></section>';
     return html;
   }
   function renderTasbih() {
@@ -296,6 +297,12 @@
     if(view==="audio") bindAudioPlayback();
   }
   function openItem(id) { selectedId=id; selectedSection=null; state.lastRead=id; saveState(); view="adhkar"; render(); window.scrollTo(0,0); }
+  function moveItem(delta){
+    var idx=window.ADHKAR.findIndex(function(x){return x.id===selectedId;});
+    var next=window.ADHKAR[idx+delta];
+    if(next){selectedId=next.id;state.lastRead=next.id;saveState();render();window.scrollTo(0,0);}
+    else toast("وصلت إلى نهاية القائمة");
+  }
   function increment(id) {
     var x=itemById(id);if(!x)return;
     state.counts[id]=(state.counts[id]||0)+1;addDaily(1);saveState();
@@ -320,6 +327,9 @@
     if(action==="reset"){resetCounter(id);return;}
     if(action==="favorite"){var i=state.favorites.indexOf(id);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(id);saveState();render();toast(i>=0?"أزيل من المفضلة":"أضيف إلى المفضلة");return;}
     if(action==="share"){var x=itemById(id);if(x&&window.SakinahNative)window.SakinahNative.shareText(x.title,x.title+"\n\n"+x.text);else toast("المشاركة غير متاحة هنا");return;}
+    if(action==="copy"){var xCopy=itemById(id);if(xCopy&&window.SakinahNative)window.SakinahNative.copyText(xCopy.text);else toast("النسخ متاح داخل التطبيق");return;}
+    if(action==="previous"){moveItem(-1);return;}
+    if(action==="next"){moveItem(1);return;}
     if(action==="audio"){audioIndex=0;view="audio";render();return;}
     if(action==="audio-back"){view="adhkar";render();return;}
     if(action==="audio-manager"){view="audio-manager";render();return;}
