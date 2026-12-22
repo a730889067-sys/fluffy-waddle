@@ -75,3 +75,7 @@ button{cursor:pointer}
 
 .audio-label{font-size:12px;color:var(--gold-soft);margin-top:14px}
 audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
+
+.search-input{width:100%;margin:0 0 12px;padding:13px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);outline:none;font-size:13px}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:var(--gold)}
