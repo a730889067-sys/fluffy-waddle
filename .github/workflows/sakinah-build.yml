@@ -63,10 +63,10 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sakinah-v1.0.0
-          name: SAKINAH 1.0.0
+          tag_name: sakinah-v1.1.0
+          name: SAKINAH 1.1.0
           body: |
-            إصدار سكينة الأول. ملف APK مبني من المصدر على GitHub Actions.
+            إصدار سكينة 1.1.0. يشمل تشغيل التلاوة في الخلفية، التنبيهات المجدولة، جلسة التركيز، مشاركة الصور، وسجل الجلسات.
             هذه نسخة Debug للاختبار وليست موقعة كتطبيق إنتاج على المتجر.
           files: dist/sakinah-debug.apk
           make_latest: true
