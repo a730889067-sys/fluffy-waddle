@@ -13,6 +13,7 @@ public class BootReceiver extends BroadcastReceiver {
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
                 || "android.intent.action.MY_PACKAGE_REPLACED".equals(action)) {
             ReminderScheduler.restore(context);
+            FocusTimerScheduler.restore(context);
         }
     }
 }
