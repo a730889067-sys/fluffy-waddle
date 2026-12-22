@@ -42,9 +42,9 @@
         sectionReminders: v.sectionReminders || {quran:true,protection:true,remembrance:true,rizq:true},
         focusMinutes: Number(v.focusMinutes || 25), focusEndAt: Number(v.focusEndAt || 0),
         focusRemainingMs: Number(v.focusRemainingMs || 0), focusRunning: !!v.focusRunning,
-        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
+        lastRead: v.lastRead || null, recentReads: Array.isArray(v.recentReads)?v.recentReads:[], city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,recentReads:[],city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -165,8 +165,8 @@
     return '<button class="section-card" data-section="'+s.id+'"><span class="symbol">'+s.icon+'</span><strong>'+esc(s.title)+'</strong><small>'+esc(s.subtitle)+'</small></button>';
   }
   function rowCard(x,i) {
-    var count=state.counts[x.id]||0;
-    return '<button class="adhkar-row" data-open="'+x.id+'"><span class="adhkar-index">'+String(i+1).padStart(2,"0")+'</span><span class="adhkar-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.time)+' · '+count+' قراءة محفوظة</small></span><span class="arrow">‹</span></button>';
+    var count=state.counts[x.id]||0, target=Math.max(1,Number(x.target)||1), done=count>=target;
+    return '<button class="adhkar-row '+(done?"is-complete":"")+'" data-open="'+x.id+'"><span class="adhkar-index">'+(done?"✓":String(i+1).padStart(2,"0"))+'</span><span class="adhkar-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.time)+' · '+count+' قراءة محفوظة</small></span><span class="arrow">‹</span></button>';
   }
   function renderHome() {
     var today=state.daily[todayKey()]||0;
@@ -175,7 +175,7 @@
     html+=prayerCard();
     html+='<div class="section-heading"><h2>إنجاز اليوم</h2><span>محفوظ على جهازك</span></div><div class="stat-grid"><div class="stat-card"><strong>'+today+'</strong><span>مرات الذكر اليوم</span></div><div class="stat-card"><strong>'+state.favorites.length+'</strong><span>الأذكار المفضلة</span></div></div>';
     html+='<div class="section-heading"><h2>جلسة تركيز</h2><span>15–60 دقيقة</span></div><button class="adhkar-row" data-action="open-focus"><span class="adhkar-index">◷</span><span class="adhkar-info"><strong>ابدأ جلسة هادئة</strong><small>مؤقّت مع إشعار عند الانتهاء</small></span><span class="arrow">‹</span></button>';
-    if(state.lastRead){var last=itemById(state.lastRead);if(last) html+='<div class="section-heading"><h2>متابعة قراءتك</h2></div><button class="adhkar-row" data-open="'+last.id+'"><span class="adhkar-index">↻</span><span class="adhkar-info"><strong>'+esc(last.title)+'</strong><small>العودة إلى آخر ذكر فتحته</small></span><span class="arrow">‹</span></button>';}
+    if(state.lastRead){var last=itemById(state.lastRead);if(last) html+='<div class="section-heading"><h2>متابعة قراءتك</h2><button class="quiet-btn" data-action="show-recent">كل الأذكار الأخيرة</button></div><button class="adhkar-row" data-open="'+last.id+'"><span class="adhkar-index">↻</span><span class="adhkar-info"><strong>'+esc(last.title)+'</strong><small>العودة إلى آخر ذكر فتحته</small></span><span class="arrow">‹</span></button>';}
     return html;
   }
   function renderAdhkar() {
@@ -271,6 +271,12 @@
       '<div class="stat-grid"><div class="stat-card"><strong>'+monthTotal+'</strong><span>إجمالي هذا الشهر</span></div><div class="stat-card"><strong>'+yearTotal+'</strong><span>إجمالي هذه السنة</span></div><div class="stat-card"><strong>'+days+'</strong><span>أيام لها سجل</span></div><div class="stat-card"><strong>'+week+'</strong><span>إجمالي آخر 7 أيام</span></div></div>'+
       '<section class="simple-panel" style="margin-top:12px"><h3>سجل الجلسات الأخيرة</h3>'+(recent||'<p>سيظهر سجل قراءاتك هنا.</p>')+'</section>'+
       '<div class="simple-panel"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="export-report">تصدير سجل CSV</button></div>';
+  }
+  function renderRecent(){
+    var ids=(state.recentReads||[]).filter(function(id,i,a){return a.indexOf(id)===i;});
+    var arr=ids.map(itemById).filter(Boolean);
+    return '<div class="back-row"><button data-action="back">← رجوع</button><h2>الأذكار الأخيرة</h2></div>'+
+      (arr.length?'<div class="list-stack">'+arr.map(rowCard).join("")+'</div>':'<div class="empty-state">ستظهر هنا الأذكار التي تفتحها.</div>');
   }
   function renderFavorites() {
     var a=window.ADHKAR.filter(function(x){return state.favorites.indexOf(x.id)>=0;});
@@ -445,12 +451,18 @@
     else if(view==="stats"){navActive("stats");html=renderStats();}
     else if(view==="settings"){navActive("settings");html=renderSettings()+renderSettingsMore();}
     else if(view==="favorites"){navActive("stats");html=renderFavorites();}
+    else if(view==="recent"){navActive("adhkar");html=renderRecent();}
     else if(view==="audio"){navActive("adhkar");html=renderAudio();}
     else if(view==="audio-manager"){navActive("settings");html=renderAudioManager();}
     screen.innerHTML=html;
     if(view==="audio") bindAudioPlayback();
   }
-  function openItem(id) { selectedId=id; selectedSection=null; state.lastRead=id; saveState(); view="adhkar"; render(); window.scrollTo(0,0); }
+  function openItem(id) {
+    selectedId=id;selectedSection=null;state.lastRead=id;
+    state.recentReads=state.recentReads||[];
+    state.recentReads=[id].concat(state.recentReads.filter(function(x){return x!==id;})).slice(0,12);
+    saveState();view="adhkar";render();window.scrollTo(0,0);
+  }
   function moveItem(delta){
     var idx=window.ADHKAR.findIndex(function(x){return x.id===selectedId;});
     var next=window.ADHKAR[idx+delta];
@@ -547,6 +559,7 @@
       }return;
     }
     if(action==="show-favorites"){view="favorites";render();return;}
+    if(action==="show-recent"){view="recent";render();return;}
     if(action==="save-reminders"){saveReminders();return;}
     if(action==="location"){if(window.SakinahNative)window.SakinahNative.requestLocation();else toast("تحديد الموقع متاح داخل التطبيق المثبت");return;}
     if(action==="backup"){if(window.SakinahNative)window.SakinahNative.createBackup(JSON.stringify({version:1,exportedAt:new Date().toISOString(),state:state}));else toast("النسخ المحلي متاح داخل APK");return;}
@@ -625,6 +638,17 @@
     if(window.SakinahNative&&window.SakinahNative.cancelFocusTimer)window.SakinahNative.cancelFocusTimer();
     view="welcome";selectedId=null;selectedSection=null;render();toast("تم حذف بيانات سكينة المحلية");
   }
+  var swipeStartX=0,swipeStartY=0;
+  document.addEventListener("touchstart",function(e){
+    if(view==="adhkar"&&selectedId&&e.touches&&e.touches.length===1){
+      swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;
+    }
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(view!=="adhkar"||!selectedId||!e.changedTouches||!e.changedTouches.length)return;
+    var dx=e.changedTouches[0].clientX-swipeStartX,dy=e.changedTouches[0].clientY-swipeStartY;
+    if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.4)moveItem(dx<0?1:-1);
+  },{passive:true});
   document.addEventListener("click",onClick);
   document.addEventListener("input",function(e){
     if(e.target.id==="adhkar-search"){
@@ -686,12 +710,13 @@
     try{
       var data=JSON.parse(raw);if(!data.state)throw new Error("bad");
       if(!confirm("ستُستبدل البيانات الحالية ببيانات النسخة. هل تريد المتابعة؟"))return;
-      state=data.state;state.events=state.events||[];state.sectionReminders=state.sectionReminders||{quran:true,protection:true,remembrance:true,rizq:true};saveState();render();toast("تمت استعادة النسخة");
+      state=data.state;state.events=state.events||[];state.recentReads=state.recentReads||[];state.sectionReminders=state.sectionReminders||{quran:true,protection:true,remembrance:true,rizq:true};saveState();render();toast("تمت استعادة النسخة");
     }catch(e){toast("ملف النسخة غير صالح");}
   };
   window.handleBack=function(){
     if(view==="audio-manager"){view="settings";render();return;}
     if(view==="focus"){view="home";render();return;}
+    if(view==="recent"){view="home";render();return;}
     if(view==="audio"){if(window.SakinahNative)window.SakinahNative.stopAudio();view="adhkar";render();return;}
     if(selectedId){selectedId=null;render();return;}
     if(selectedSection){selectedSection=null;render();return;}
