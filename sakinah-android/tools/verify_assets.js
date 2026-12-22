@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+"use strict";
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+
+const root = path.resolve(__dirname, "..");
+const assets = path.join(root, "app", "src", "main", "assets");
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(assets, "data.js"), "utf8"), context);
+const { SECTIONS, ADHKAR, APP_META } = context.window;
+
+function fail(message) {
+  console.error("SAKINAH VERIFY FAILED: " + message);
+  process.exit(1);
+}
+if (!APP_META || !APP_META.title) fail("Missing app metadata");
+if (!Array.isArray(SECTIONS) || SECTIONS.length !== 4) fail("Expected 4 content sections");
+if (!Array.isArray(ADHKAR) || ADHKAR.length !== 20) fail("Expected exactly 20 source adhkar entries");
+
+const sectionIds = new Set(SECTIONS.map(x => x.id));
+const itemIds = new Set();
+for (const item of ADHKAR) {
+  if (!item.id || itemIds.has(item.id)) fail("Missing or duplicate adhkar id: " + item.id);
+  itemIds.add(item.id);
+  if (!sectionIds.has(item.section)) fail("Unknown section on " + item.id);
+  if (!item.title || !item.text || !item.text.trim()) fail("Missing title or text on " + item.id);
+  if (!Number.isFinite(Number(item.target)) || Number(item.target) < 1) fail("Invalid target on " + item.id);
+  if (!Number.isInteger(Number(item.page)) || Number(item.page) < 2 || Number(item.page) > 8) fail("Invalid source page on " + item.id);
+  if (item.audio && (!Array.isArray(item.audio.ids) || !item.audio.ids.length ||
+      !["ayah", "surah"].includes(item.audio.type))) fail("Invalid audio mapping on " + item.id);
+}
+
+for (const name of ["geometry.svg", "kaaba.svg", "mosque.svg", "nature.svg"]) {
+  if (!fs.existsSync(path.join(assets, "wallpapers", name))) fail("Missing offline wallpaper: " + name);
+}
+for (const name of ["index.html", "styles.css", "app.js"]) {
+  if (!fs.existsSync(path.join(assets, name))) fail("Missing app asset: " + name);
+}
+
+const appJs = fs.readFileSync(path.join(assets, "app.js"), "utf8");
+for (const fn of ["renderHome", "renderAdhkar", "renderDetail", "renderTasbih", "renderStats",
+                  "renderSettings", "renderAudio", "renderFocus", "syncPrayerReminders"]) {
+  if (!appJs.includes("function " + fn + "(")) fail("Missing JS function: " + fn);
+}
+const mainJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "MainActivity.java"), "utf8");
+for (const bridge of ["playAudioQueue", "setAudioVolume", "scheduleFocusTimer", "shareImage", "saveTextFile", "setImmersive"]) {
+  if (!mainJava.includes(bridge)) fail("Missing native bridge: " + bridge);
+}
+
+console.log("SAKINAH VERIFY OK");
+console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Offline wallpapers: 4");
