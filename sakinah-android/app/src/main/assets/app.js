@@ -682,6 +682,20 @@
     if(view!=="home"){view="home";render();return;}
   };
   if(!state.welcomeSeen)view="welcome";
-  if(window.SakinahNative)window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
+  if(window.SakinahNative){
+    window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
+    var savedSections=selectedReminderSections()||"الأذكار اليومية";
+    if(state.morningReminder){
+      var sm=state.morningTime.split(":");
+      window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),
+        "سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);
+    } else window.SakinahNative.cancelReminder("morning");
+    if(state.eveningReminder){
+      var se=state.eveningTime.split(":");
+      window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),
+        "سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);
+    } else window.SakinahNative.cancelReminder("evening");
+    if(state.prayerNotifications)syncPrayerReminders();
+  }
   updateDates();setInterval(updateDates,60000);setInterval(tickFocus,1000);render();
 })();
