@@ -25,7 +25,7 @@
     try {
       var v = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       return {
-        counts: v.counts || {}, favorites: v.favorites || [], daily: v.daily || {},
+        counts: v.counts || {}, favorites: v.favorites || [], daily: v.daily || {}, events: Array.isArray(v.events)?v.events:[],
         tasbih: v.tasbih || 0, tasbihTarget: v.tasbihTarget || 100, dailyGoal: v.dailyGoal || 100, weeklyGoal: v.weeklyGoal || 500,
         theme: v.theme || "navy", textScale: v.textScale || 1,
         wallpaper: v.wallpaper || "geometry", fontFamily: v.fontFamily || "naskh",
@@ -47,7 +47,14 @@
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
-  function addDaily(n) { var k=todayKey(); state.daily[k]=(state.daily[k]||0)+n; saveState(); }
+  function addDaily(n, itemId) {
+    var k=todayKey();
+    state.daily[k]=(state.daily[k]||0)+n;
+    state.events=state.events||[];
+    state.events.push({day:k,item:itemId||"other",at:new Date().toISOString(),count:n});
+    if(state.events.length>10000)state.events=state.events.slice(-10000);
+    saveState();
+  }
   function itemById(id) { return window.ADHKAR.find(function (x) { return x.id===id; }); }
   var CITIES = {
     sanaa:{name:"صنعاء",lat:15.3694,lon:44.1910},
@@ -224,6 +231,18 @@
     if(n<1048576)return (n/1024).toFixed(1)+" كيلوبايت";
     return (n/1048576).toFixed(2)+" ميجابايت";
   }
+  function monthlyCalendar(){
+    var now=new Date(),year=now.getFullYear(),month=now.getMonth();
+    var first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
+    var offset=first.getDay(),html='<div class="month-grid">';
+    ["ح","ن","ث","ر","خ","ج","س"].forEach(function(x){html+='<div class="month-weekday">'+x+'</div>';});
+    for(var i=0;i<offset;i++)html+='<div class="month-empty"></div>';
+    for(var day=1;day<=days;day++){
+      var key=year+"-"+(month+1)+"-"+day,n=state.daily[key]||0;
+      html+='<div class="month-day '+(n>0?"has-activity":"")+'"><b>'+day+'</b><small>'+(n||"")+'</small></div>';
+    }
+    return html+'</div>';
+  }
   function renderStats() {
     var total=Object.keys(state.counts).reduce(function(sum,k){return sum+(state.counts[k]||0);},0);
     var today=state.daily[todayKey()]||0;
@@ -235,13 +254,20 @@
     var streak=currentStreak(),dailyPct=Math.min(100,Math.round(today/Math.max(1,state.dailyGoal)*100)),weekPct=Math.min(100,Math.round(week/Math.max(1,state.weeklyGoal)*100));
     var maxBar=Math.max(1,Math.max.apply(null,seven.map(function(x){return x.value;})));
     var bars=seven.map(function(x){return '<div class="bar-day"><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round(x.value/maxBar*100))+'%"></div></div><small>'+new Intl.DateTimeFormat("ar-YE",{weekday:"short"}).format(x.date)+'</small><b>'+x.value+'</b></div>';}).join("");
-    return '<div class="section-heading"><h2>إحصاءاتي</h2><span>كل البيانات محفوظة محليًا</span></div>'+
+    var recent=(state.events||[]).slice(-8).reverse().map(function(ev){
+      var item=ev.item==="tasbih"?{title:"المسبحة"}:itemById(ev.item);
+      var time="";try{time=new Intl.DateTimeFormat("ar-YE",{hour:"2-digit",minute:"2-digit"}).format(new Date(ev.at));}catch(e){}
+      return '<div class="setting-row"><div><strong>'+esc(item?item.title:"ذكر")+'</strong><small>'+esc(ev.day)+' · '+time+'</small></div><b class="event-count">+'+(ev.count||1)+'</b></div>';
+    }).join("");
+    return '<div class="section-heading"><h2>إحصاءاتي</h2><span>إحصاءات من جلساتك المسجلة</span></div>'+
       '<div class="stat-grid"><div class="stat-card"><strong>'+total+'</strong><span>إجمالي عدادات الأذكار</span></div><div class="stat-card"><strong>'+today+'</strong><span>إنجاز اليوم</span></div><div class="stat-card"><strong>'+streak+'</strong><span>أيام متتالية</span></div><div class="stat-card"><strong>'+best+'</strong><span>أفضل إنجاز في يوم</span></div></div>'+
       '<section class="simple-panel" style="margin-top:12px"><h3>هدف اليوم</h3><div class="goal-line"><strong>'+today+' / '+state.dailyGoal+'</strong><span>'+dailyPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+dailyPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="number" min="1" max="10000" value="'+state.dailyGoal+'"></div>'+
       '<h3 style="margin-top:15px">هدف الأسبوع</h3><div class="goal-line"><strong>'+week+' / '+state.weeklyGoal+'</strong><span>'+weekPct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+weekPct+'%"></div></div><div class="setting-row"><strong>تعديل الهدف الأسبوعي</strong><input id="weekly-goal" type="number" min="1" max="50000" value="'+state.weeklyGoal+'"></div></section>'+
       '<section class="simple-panel"><h3>نشاط آخر 7 أيام</h3><div class="week-bars">'+bars+'</div></section>'+
+      '<section class="simple-panel"><h3>تقويم '+new Intl.DateTimeFormat("ar-YE",{month:"long",year:"numeric"}).format(month)+'</h3>'+monthlyCalendar()+'</section>'+
       '<div class="stat-grid"><div class="stat-card"><strong>'+monthTotal+'</strong><span>إجمالي هذا الشهر</span></div><div class="stat-card"><strong>'+yearTotal+'</strong><span>إجمالي هذه السنة</span></div><div class="stat-card"><strong>'+days+'</strong><span>أيام لها سجل</span></div><div class="stat-card"><strong>'+week+'</strong><span>إجمالي آخر 7 أيام</span></div></div>'+
-      '<div class="simple-panel" style="margin-top:12px"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button></div>';
+      '<section class="simple-panel" style="margin-top:12px"><h3>سجل الجلسات الأخيرة</h3>'+(recent||'<p>سيظهر سجل قراءاتك هنا.</p>')+'</section>'+
+      '<div class="simple-panel"><h3>المفضلة</h3><p>'+state.favorites.length+' أذكار محفوظة في قائمة المفضلة.</p><button class="secondary-btn" style="margin-top:12px" data-action="show-favorites">فتح المفضلة</button><button class="quiet-btn" style="width:100%;margin-top:8px" data-action="export-report">تصدير سجل CSV</button></div>';
   }
   function renderFavorites() {
     var a=window.ADHKAR.filter(function(x){return state.favorites.indexOf(x.id)>=0;});
@@ -416,7 +442,7 @@
   }
   function increment(id) {
     var x=itemById(id);if(!x)return;
-    state.counts[id]=(state.counts[id]||0)+1;addDaily(1);saveState();
+    state.counts[id]=(state.counts[id]||0)+1;addDaily(1,id);saveState();
     if(state.vibrationEnabled && window.SakinahNative && window.SakinahNative.vibrate) window.SakinahNative.vibrate(24);
     if(state.clickSoundEnabled && window.SakinahNative && window.SakinahNative.beep) window.SakinahNative.beep();
     render();
@@ -447,7 +473,14 @@
     if(action==="welcome-settings"){state.welcomeSeen=true;saveState();setView("settings");return;}
     if(action==="back"){if(selectedId){selectedId=null;}else if(selectedSection){selectedSection=null;view="adhkar";}else{view="home";}render();return;}
     if(action==="increment"){increment(id);return;}
-    if(action==="undo"){state.counts[id]=Math.max(0,(state.counts[id]||0)-1);var k=todayKey();state.daily[k]=Math.max(0,(state.daily[k]||0)-1);saveState();render();toast("تم التراجع");return;}
+    if(action==="undo"){
+      state.counts[id]=Math.max(0,(state.counts[id]||0)-1);
+      var events=state.events||[],idx=-1;
+      for(var z=events.length-1;z>=0;z--){if(events[z].item===id && events[z].day===todayKey()){idx=z;break;}}
+      if(idx>=0){var ev=events.splice(idx,1)[0];state.daily[ev.day]=Math.max(0,(state.daily[ev.day]||0)-(ev.count||1));}
+      else {var k=todayKey();state.daily[k]=Math.max(0,(state.daily[k]||0)-1);}
+      saveState();render();toast("تم التراجع");return;
+    }
     if(action==="reset"){resetCounter(id);return;}
     if(action==="favorite"){var i=state.favorites.indexOf(id);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(id);saveState();render();toast(i>=0?"أزيل من المفضلة":"أضيف إلى المفضلة");return;}
     if(action==="share"){var x=itemById(id);if(x&&window.SakinahNative)window.SakinahNative.shareText(x.title,x.title+"\n\n"+x.text);else toast("المشاركة غير متاحة هنا");return;}
@@ -470,8 +503,15 @@
     if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();if(audioWasPlaying&&currentAudioTrack&&window.SakinahNative)window.SakinahNative.playAudio(currentAudioTrack.url,itemById(selectedId).title,currentReciter().name);}return;}
     if(action==="audio-repeat"){audioRepeat=!audioRepeat;if(window.SakinahNative)window.SakinahNative.setAudioRepeat(audioRepeat);saveState();render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
-    if(action==="tasbih-increment"){state.tasbih++;addDaily(1);if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
-    if(action==="tasbih-undo"){state.tasbih=Math.max(0,state.tasbih-1);var tk=todayKey();state.daily[tk]=Math.max(0,(state.daily[tk]||0)-1);saveState();render();return;}
+    if(action==="tasbih-increment"){state.tasbih++;addDaily(1,"tasbih");if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
+    if(action==="tasbih-undo"){
+      state.tasbih=Math.max(0,state.tasbih-1);
+      var events=state.events||[],idx=-1;
+      for(var z=events.length-1;z>=0;z--){if(events[z].item==="tasbih" && events[z].day===todayKey()){idx=z;break;}}
+      if(idx>=0){var ev=events.splice(idx,1)[0];state.daily[ev.day]=Math.max(0,(state.daily[ev.day]||0)-(ev.count||1));}
+      else {var tk=todayKey();state.daily[tk]=Math.max(0,(state.daily[tk]||0)-1);}
+      saveState();render();return;
+    }
     if(action==="tasbih-reset"){if(confirm("هل تريد تصفير المسبحة؟")){state.tasbih=0;saveState();render();}return;}
     if(action==="show-favorites"){view="favorites";render();return;}
     if(action==="save-reminders"){saveReminders();return;}
@@ -507,10 +547,13 @@
     toast(state.quietEnabled?"تم تفعيل عدم الإزعاج":"تم إيقاف عدم الإزعاج");
   }
   function exportReport(){
-    var rows=["التاريخ,عدد الأذكار"];
+    var rows=["التاريخ,وقت الجلسة,الذكر,العدد"];
+    (state.events||[]).forEach(function(ev){var item=ev.item==="tasbih"?"المسبحة":(itemById(ev.item)||{title:"ذكر"}).title;rows.push(ev.day+","+new Date(ev.at).toLocaleTimeString("ar-YE")+',"' + item.replace(/"/g,'""') + '",'+(ev.count||1));});
+    rows.push("");
+    rows.push("إجمالي حسب اليوم,العدد");
     Object.keys(state.daily).sort().forEach(function(k){rows.push(k+","+state.daily[k]);});
     rows.push("");
-    rows.push("الذكر,العدد");
+    rows.push("إجمالي حسب الذكر,العدد");
     window.ADHKAR.forEach(function(x){rows.push('"'+x.title.replace(/"/g,'""')+'",'+(state.counts[x.id]||0));});
     var csv="\uFEFF"+rows.join("\n");
     if(window.SakinahNative&&window.SakinahNative.saveTextFile)window.SakinahNative.saveTextFile("sakinah-report.csv","text/csv",csv);
@@ -584,7 +627,7 @@
     try{
       var data=JSON.parse(raw);if(!data.state)throw new Error("bad");
       if(!confirm("ستُستبدل البيانات الحالية ببيانات النسخة. هل تريد المتابعة؟"))return;
-      state=data.state;saveState();render();toast("تمت استعادة النسخة");
+      state=data.state;state.events=state.events||[];state.sectionReminders=state.sectionReminders||{quran:true,protection:true,remembrance:true,rizq:true};saveState();render();toast("تمت استعادة النسخة");
     }catch(e){toast("ملف النسخة غير صالح");}
   };
   window.handleBack=function(){
