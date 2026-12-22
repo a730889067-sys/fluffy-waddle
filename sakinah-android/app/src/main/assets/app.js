@@ -132,9 +132,11 @@
   }
   function applyTheme() {
     document.body.classList.remove("theme-light","theme-sage","theme-sand","wallpaper-geometry","wallpaper-kaaba","wallpaper-mosque","wallpaper-nature","reader-sans","one-handed","reduce-motion","welcome-mode");
-    if(state.theme==="light") document.body.classList.add("theme-light");
-    if(state.theme==="sage") document.body.classList.add("theme-sage");
-    if(state.theme==="sand") document.body.classList.add("theme-sand");
+    var effectiveTheme=state.theme;
+    if(effectiveTheme==="auto")effectiveTheme=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"navy";
+    if(effectiveTheme==="light") document.body.classList.add("theme-light");
+    if(effectiveTheme==="sage") document.body.classList.add("theme-sage");
+    if(effectiveTheme==="sand") document.body.classList.add("theme-sand");
     document.body.classList.add("wallpaper-"+(state.wallpaper||"geometry"));
     if(state.fontFamily==="sans") document.body.classList.add("reader-sans");
     if(state.oneHand) document.body.classList.add("one-handed");
@@ -245,7 +247,7 @@
     return html+'</div>';
   }
   function renderStats() {
-    var total=Object.keys(state.counts).reduce(function(sum,k){return sum+(state.counts[k]||0);},0);
+    var total=Object.keys(state.counts).reduce(function(sum,k){return sum+(state.counts[k]||0);},0)+(state.tasbih||0);
     var today=state.daily[todayKey()]||0;
     var days=Object.keys(state.daily).filter(function(k){return state.daily[k]>0;}).length;
     var seven=lastNDays(7),week=seven.reduce(function(sum,x){return sum+x.value;},0);
@@ -277,7 +279,7 @@
   function renderSettings() {
     var html='<div class="section-heading"><h2>الإعدادات</h2><span>تخصيص سكينة</span></div>';
     html+='<section class="simple-panel"><h3>المظهر والقراءة</h3>';
-    html+='<div class="setting-row"><div><strong>ألوان التطبيق</strong><small>هوية كحلية وذهبية مع خيارات مريحة</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option></select></div>';
+    html+='<div class="setting-row"><div><strong>ألوان التطبيق</strong><small>هوية كحلية وذهبية مع خيارات مريحة</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option><option value="auto" '+(state.theme==="auto"?"selected":"")+'>حسب مظهر الهاتف تلقائيًا</option></select></div>';
     html+='<div class="setting-row"><div><strong>خلفية الشاشة</strong><small>زخرفة هندسية أو ألوان هادئة</small></div><select id="wallpaper-select"><option value="geometry" '+(state.wallpaper==="geometry"?"selected":"")+'>هندسية إسلامية</option><option value="kaaba" '+(state.wallpaper==="kaaba"?"selected":"")+'>الكعبة</option><option value="mosque" '+(state.wallpaper==="mosque"?"selected":"")+'>المسجد</option><option value="nature" '+(state.wallpaper==="nature"?"selected":"")+'>طبيعة هادئة</option></select></div>';
     html+='<div class="setting-row"><div><strong>الخط العربي</strong></div><select id="font-family"><option value="naskh" '+(state.fontFamily==="naskh"?"selected":"")+'>نسخي</option><option value="sans" '+(state.fontFamily==="sans"?"selected":"")+'>واضح مبسط</option></select></div>';
     html+='<div class="setting-row"><div><strong>حجم خط الذكر</strong></div><input id="font-size" type="range" min="0.85" max="1.5" step="0.05" value="'+state.textScale+'"></div>';
@@ -469,8 +471,16 @@
     if(today===state.dailyGoal && window.SakinahNative)window.SakinahNative.postStatusNotification("اكتمل هدفك اليومي","أنجزت هدفك اليومي في سكينة. تقبّل الله منك.");
   }
   function resetCounter(id) {
-    if(!confirm("هل تريد تصفير عداد هذا الذكر؟"))return;
-    state.counts[id]=0;saveState();render();toast("تم تصفير العداد");
+    if(!confirm("هل تريد تصفير عداد هذا الذكر وسجل جلساته؟"))return;
+    state.counts[id]=0;
+    var keep=[],events=state.events||[];
+    events.forEach(function(ev){
+      if(ev.item===id){
+        state.daily[ev.day]=Math.max(0,(state.daily[ev.day]||0)-(ev.count||1));
+      }else keep.push(ev);
+    });
+    state.events=keep;
+    saveState();render();toast("تم تصفير العداد وسجله");
   }
   function onClick(e) {
     var nav=e.target.closest("[data-nav]");if(nav){setView(nav.dataset.nav);return;}
@@ -528,7 +538,14 @@
       else {var tk=todayKey();state.daily[tk]=Math.max(0,(state.daily[tk]||0)-1);}
       saveState();render();return;
     }
-    if(action==="tasbih-reset"){if(confirm("هل تريد تصفير المسبحة؟")){state.tasbih=0;saveState();render();}return;}
+    if(action==="tasbih-reset"){
+      if(confirm("هل تريد تصفير المسبحة وسجل جلساتها؟")){
+        state.tasbih=0;
+        var keep=[],events=state.events||[];
+        events.forEach(function(ev){if(ev.item==="tasbih")state.daily[ev.day]=Math.max(0,(state.daily[ev.day]||0)-(ev.count||1));else keep.push(ev);});
+        state.events=keep;saveState();render();
+      }return;
+    }
     if(action==="show-favorites"){view="favorites";render();return;}
     if(action==="save-reminders"){saveReminders();return;}
     if(action==="location"){if(window.SakinahNative)window.SakinahNative.requestLocation();else toast("تحديد الموقع متاح داخل التطبيق المثبت");return;}
