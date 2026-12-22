@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -14,6 +15,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
@@ -24,6 +26,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -225,6 +228,40 @@ public class MainActivity extends Activity {
                 open.addCategory(Intent.CATEGORY_OPENABLE);
                 open.setType("application/json");
                 startActivityForResult(open, OPEN_BACKUP);
+            });
+        }
+        @JavascriptInterface public String getAudioPath(String fileName) {
+            try {
+                String safe = fileName == null ? "" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+                if (dir == null) return "";
+                File file = new File(dir, safe);
+                return file.exists() ? Uri.fromFile(file).toString() : "";
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void downloadAudio(String url, String fileName) {
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = Uri.parse(url);
+                    if (!"https".equals(uri.getScheme()) || !"cdn.islamic.network".equals(uri.getHost())) {
+                        callJs("window.onAudioDownloadError && window.onAudioDownloadError('مصدر الصوت غير معتمد')");
+                        return;
+                    }
+                    String safe = fileName == null ? "quran-audio.mp3" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (manager == null) throw new IllegalStateException("Download service unavailable");
+                    DownloadManager.Request request = new DownloadManager.Request(uri);
+                    request.setTitle("سكينة – تلاوة قرآنية");
+                    request.setDescription("تنزيل تلاوة للاستماع دون إنترنت");
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setAllowedOverMetered(true);
+                    request.setAllowedOverRoaming(false);
+                    request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_MUSIC, safe);
+                    manager.enqueue(request);
+                    callJs("window.onAudioDownloadStarted && window.onAudioDownloadStarted()");
+                } catch (Exception e) {
+                    callJs("window.onAudioDownloadError && window.onAudioDownloadError('تعذر بدء التنزيل')");
+                }
             });
         }
         @JavascriptInterface public void toast(String text) {
