@@ -13,6 +13,8 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -153,26 +155,12 @@ public class MainActivity extends Activity {
                 else callJs("window.onNativePermissionResult(true)");
             });
         }
-        @JavascriptInterface public void scheduleDailyReminder(String id, int hour, int minute, String title, String body) {
+        @JavascriptInterface public void scheduleDailyReminder(String id, int hour, int minute,
+                String title, String body, boolean sound, boolean vibration) {
             runOnUiThread(() -> {
                 try {
-                    int request = id.hashCode();
-                    Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
-                    intent.putExtra("notificationId", Math.abs(request % 100000) + 1);
-                    intent.putExtra("title", title);
-                    intent.putExtra("body", body);
-                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, request, intent,
-                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                    Calendar now = Calendar.getInstance();
-                    Calendar next = (Calendar) now.clone();
-                    next.set(Calendar.HOUR_OF_DAY, hour);
-                    next.set(Calendar.MINUTE, minute);
-                    next.set(Calendar.SECOND, 0);
-                    next.set(Calendar.MILLISECOND, 0);
-                    if (!next.after(now)) next.add(Calendar.DAY_OF_YEAR, 1);
-                    AlarmManager alarms = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                    if (alarms != null) alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(),
-                            AlarmManager.INTERVAL_DAY, pi);
+                    ReminderScheduler.scheduleDaily(MainActivity.this, id, hour, minute,
+                            title, body, sound, vibration);
                     callJs("window.onReminderScheduled && window.onReminderScheduled()");
                 } catch (Exception e) {
                     callJs("window.onReminderError && window.onReminderError()");
@@ -180,15 +168,60 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void cancelReminder(String id) {
-            int request = id.hashCode();
+            ReminderScheduler.cancelDaily(MainActivity.this, id);
+        }
+        @JavascriptInterface public void setQuietHours(boolean enabled, String start, String end) {
+            getSharedPreferences("sakinah_native_reminders", MODE_PRIVATE).edit()
+                    .putBoolean("quiet_enabled", enabled)
+                    .putString("quiet_start", start == null ? "22:00" : start)
+                    .putString("quiet_end", end == null ? "07:00" : end).apply();
+        }
+        @JavascriptInterface public void postStatusNotification(String title, String body) {
             Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
-            PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, request, intent,
-                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-            if (pi != null) {
-                AlarmManager alarms = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                if (alarms != null) alarms.cancel(pi);
-                pi.cancel();
-            }
+            intent.setAction(ReminderReceiver.ACTION_SHOW);
+            intent.putExtra("notificationId", 9600);
+            intent.putExtra("title", title);
+            intent.putExtra("body", body);
+            intent.putExtra("sound", false);
+            intent.putExtra("vibration", false);
+            sendBroadcast(intent);
+        }
+        @JavascriptInterface public void playAudio(String url, String title, String artist) {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class);
+                    intent.setAction(QuranPlaybackService.ACTION_PLAY);
+                    intent.putExtra("url", url);
+                    intent.putExtra("title", title);
+                    intent.putExtra("artist", artist);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                    else startService(intent);
+                } catch (Exception e) {
+                    callJs("window.onAudioPlaybackError && window.onAudioPlaybackError()");
+                }
+            });
+        }
+        @JavascriptInterface public void pauseAudio() {
+            Intent i = new Intent(MainActivity.this, QuranPlaybackService.class).setAction(QuranPlaybackService.ACTION_PAUSE);
+            startService(i);
+        }
+        @JavascriptInterface public void stopAudio() {
+            Intent i = new Intent(MainActivity.this, QuranPlaybackService.class).setAction(QuranPlaybackService.ACTION_STOP);
+            startService(i);
+        }
+        @JavascriptInterface public void setAudioRepeat(boolean repeat) {
+            Intent i = new Intent(MainActivity.this, QuranPlaybackService.class).setAction(QuranPlaybackService.ACTION_REPEAT);
+            i.putExtra("repeat", repeat);
+            startService(i);
+        }
+        @JavascriptInterface public void beep() {
+            runOnUiThread(() -> {
+                try {
+                    ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_SYSTEM, 35);
+                    tone.startTone(ToneGenerator.TONE_PROP_BEEP, 45);
+                    new android.os.Handler(getMainLooper()).postDelayed(tone::release, 150);
+                } catch (Exception ignored) { }
+            });
         }
         @JavascriptInterface public void requestLocation() {
             runOnUiThread(() -> {
