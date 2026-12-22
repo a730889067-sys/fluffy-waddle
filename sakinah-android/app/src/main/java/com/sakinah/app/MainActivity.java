@@ -39,6 +39,8 @@ import java.util.Calendar;
 public class MainActivity extends Activity {
     private WebView webView;
     private String pendingBackup = null;
+    private String pendingExport = null;
+    private static final int SAVE_EXPORT = 45;
     private static final int REQUEST_NOTIFICATIONS = 41;
     private static final int REQUEST_LOCATION = 42;
     private static final int CREATE_BACKUP = 43;
@@ -128,6 +130,12 @@ public class MainActivity extends Activity {
                 }
                 pendingBackup = null;
                 callJs("window.onBackupSaved && window.onBackupSaved()");
+            } else if (requestCode == SAVE_EXPORT && pendingExport != null) {
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out != null) out.write(pendingExport.getBytes(StandardCharsets.UTF_8));
+                }
+                pendingExport = null;
+                callJs("window.onExportSaved && window.onExportSaved()");
             } else if (requestCode == OPEN_BACKUP) {
                 StringBuilder value = new StringBuilder();
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(getContentResolver().openInputStream(uri), StandardCharsets.UTF_8))) {
@@ -327,6 +335,54 @@ public class MainActivity extends Activity {
                     callJs("window.onAudioDownloadStarted && window.onAudioDownloadStarted()");
                 } catch (Exception e) {
                     callJs("window.onAudioDownloadError && window.onAudioDownloadError('تعذر بدء التنزيل')");
+                }
+            });
+        }
+        @JavascriptInterface public void saveTextFile(String fileName, String mimeType, String text) {
+            runOnUiThread(() -> {
+                try {
+                    pendingExport = text;
+                    Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    create.addCategory(Intent.CATEGORY_OPENABLE);
+                    create.setType(mimeType == null ? "text/plain" : mimeType);
+                    create.putExtra(Intent.EXTRA_TITLE, fileName == null ? "sakinah-export.txt" : fileName);
+                    startActivityForResult(create, SAVE_EXPORT);
+                } catch (Exception e) {
+                    callJs("window.onExportError && window.onExportError('تعذر فتح نافذة حفظ الملف')");
+                }
+            });
+        }
+        @JavascriptInterface public int clearAudioFiles() {
+            try {
+                File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+                if (dir == null || !dir.exists()) return 0;
+                int removed = 0;
+                File[] files = dir.listFiles();
+                if (files != null) for (File file : files) if (file.isFile() && file.delete()) removed++;
+                return removed;
+            } catch (Exception e) { return 0; }
+        }
+        @JavascriptInterface public void shareImage(String dataUrl, String fileName) {
+            runOnUiThread(() -> {
+                try {
+                    if (dataUrl == null || !dataUrl.startsWith("data:image/png;base64,")) throw new IllegalArgumentException("Invalid image");
+                    String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                    byte[] bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
+                    File dir = new File(getCacheDir(), "shared");
+                    if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Cannot create share directory");
+                    String safe = fileName == null ? "sakinah-dhikr.png" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    File image = new File(dir, safe);
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(image)) { out.write(bytes); }
+                    Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                            MainActivity.this, getPackageName() + ".provider", image);
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("image/png");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.setClipData(android.content.ClipData.newUri(getContentResolver(), "صورة ذكر من سكينة", uri));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, "مشاركة صورة الذكر"));
+                } catch (Exception e) {
+                    callJs("window.onShareImageError && window.onShareImageError('تعذر إنشاء صورة المشاركة')");
                 }
             });
         }
