@@ -1,0 +1,234 @@
+package com.sakinah.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+    private String pendingBackup = null;
+    private static final int REQUEST_NOTIFICATIONS = 41;
+    private static final int REQUEST_LOCATION = 42;
+    private static final int CREATE_BACKUP = 43;
+    private static final int OPEN_BACKUP = 44;
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(android.graphics.Color.rgb(7,18,37));
+        getWindow().setNavigationBarColor(android.graphics.Color.rgb(7,18,37));
+        webView = new WebView(this);
+        webView.setBackgroundColor(android.graphics.Color.rgb(7,18,37));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowContentAccess(false);
+        webView.getSettings().setDefaultTextEncodingName("UTF-8");
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new SakinahBridge(), "SakinahNative");
+        setContentView(webView);
+        webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void callJs(String script) {
+        runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(script, null); });
+    }
+
+    private void deliverLocation() {
+        try {
+            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) { callJs("window.onNativeLocationError('تعذر الوصول إلى خدمة الموقع')"); return; }
+            Location best = null;
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                for (String provider : lm.getProviders(true)) {
+                    try {
+                        Location l = lm.getLastKnownLocation(provider);
+                        if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                    } catch (SecurityException ignored) { }
+                }
+            }
+            if (best != null) {
+                callJs("window.onNativeLocation(" + best.getLatitude() + "," + best.getLongitude() + ")");
+                return;
+            }
+            String provider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                    ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+            lm.requestSingleUpdate(provider, new LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    callJs("window.onNativeLocation(" + location.getLatitude() + "," + location.getLongitude() + ")");
+                }
+                @Override public void onProviderDisabled(String p) { callJs("window.onNativeLocationError('خدمة الموقع متوقفة')"); }
+                @Override public void onProviderEnabled(String p) { }
+                @Override public void onStatusChanged(String p, int status, Bundle extras) { }
+            }, Looper.getMainLooper());
+        } catch (SecurityException e) {
+            callJs("window.onNativeLocationError('لم يتم منح إذن الموقع')");
+        } catch (Exception e) {
+            callJs("window.onNativeLocationError('تعذر تحديد الموقع الآن')");
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) deliverLocation();
+            else callJs("window.onNativeLocationError('يمكنك اختيار المدينة يدويًا من الإعدادات')");
+        }
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            callJs("window.onNativePermissionResult(" +
+                    (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) + ")");
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null) return;
+        Uri uri = data.getData();
+        if (uri == null) return;
+        try {
+            if (requestCode == CREATE_BACKUP && pendingBackup != null) {
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out != null) out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
+                }
+                pendingBackup = null;
+                callJs("window.onBackupSaved && window.onBackupSaved()");
+            } else if (requestCode == OPEN_BACKUP) {
+                StringBuilder value = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(getContentResolver().openInputStream(uri), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) value.append(line);
+                }
+                String quoted = org.json.JSONObject.quote(value.toString());
+                callJs("window.onBackupLoaded && window.onBackupLoaded(" + quoted + ")");
+            }
+        } catch (Exception e) {
+            callJs("window.onBackupError && window.onBackupError('تعذر قراءة أو كتابة ملف النسخة الاحتياطية')");
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (webView != null) callJs("window.handleBack && window.handleBack()");
+        else super.onBackPressed();
+    }
+
+    public class SakinahBridge {
+        @JavascriptInterface public void requestNotifications() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+                else callJs("window.onNativePermissionResult(true)");
+            });
+        }
+        @JavascriptInterface public void scheduleDailyReminder(String id, int hour, int minute, String title, String body) {
+            runOnUiThread(() -> {
+                try {
+                    int request = id.hashCode();
+                    Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
+                    intent.putExtra("notificationId", Math.abs(request % 100000) + 1);
+                    intent.putExtra("title", title);
+                    intent.putExtra("body", body);
+                    PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, request, intent,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    Calendar now = Calendar.getInstance();
+                    Calendar next = (Calendar) now.clone();
+                    next.set(Calendar.HOUR_OF_DAY, hour);
+                    next.set(Calendar.MINUTE, minute);
+                    next.set(Calendar.SECOND, 0);
+                    next.set(Calendar.MILLISECOND, 0);
+                    if (!next.after(now)) next.add(Calendar.DAY_OF_YEAR, 1);
+                    AlarmManager alarms = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    if (alarms != null) alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(),
+                            AlarmManager.INTERVAL_DAY, pi);
+                    callJs("window.onReminderScheduled && window.onReminderScheduled()");
+                } catch (Exception e) {
+                    callJs("window.onReminderError && window.onReminderError()");
+                }
+            });
+        }
+        @JavascriptInterface public void cancelReminder(String id) {
+            int request = id.hashCode();
+            Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
+            PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, request, intent,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (pi != null) {
+                AlarmManager alarms = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (alarms != null) alarms.cancel(pi);
+                pi.cancel();
+            }
+        }
+        @JavascriptInterface public void requestLocation() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
+                } else deliverLocation();
+            });
+        }
+        @JavascriptInterface public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(Math.max(10, Math.min(ms, 150)), VibrationEffect.DEFAULT_AMPLITUDE));
+                    else v.vibrate(Math.max(10, Math.min(ms, 150)));
+                }
+            } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, title);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(send, "مشاركة من سكينة"));
+            });
+        }
+        @JavascriptInterface public void createBackup(String json) {
+            runOnUiThread(() -> {
+                pendingBackup = json;
+                Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                create.addCategory(Intent.CATEGORY_OPENABLE);
+                create.setType("application/json");
+                create.putExtra(Intent.EXTRA_TITLE, "sakinah-backup.json");
+                startActivityForResult(create, CREATE_BACKUP);
+            });
+        }
+        @JavascriptInterface public void openBackup() {
+            runOnUiThread(() -> {
+                Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                open.addCategory(Intent.CATEGORY_OPENABLE);
+                open.setType("application/json");
+                startActivityForResult(open, OPEN_BACKUP);
+            });
+        }
+        @JavascriptInterface public void toast(String text) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, text, Toast.LENGTH_SHORT).show());
+        }
+    }
+}
