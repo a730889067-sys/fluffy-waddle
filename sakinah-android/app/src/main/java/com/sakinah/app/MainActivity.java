@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowFileAccessFromFileURLs(true);
+        webView.getSettings().setAllowUniversalAccessFromFileURLs(false);
         webView.getSettings().setAllowContentAccess(false);
         webView.getSettings().setDefaultTextEncodingName("UTF-8");
         webView.setWebChromeClient(new WebChromeClient());
