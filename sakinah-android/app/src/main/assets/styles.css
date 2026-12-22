@@ -108,3 +108,7 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 .audio-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .audio-controls>*{flex:1;min-width:105px}
 .setting-heading{font-size:11px;color:var(--gold-soft);font-weight:700;margin:14px 0 5px}
+
+.focus-card{text-align:center;padding:28px 20px}
+.focus-clock{font-size:clamp(54px,16vw,86px);letter-spacing:3px;color:var(--gold-soft);font-variant-numeric:tabular-nums;font-weight:650;margin:28px 0 6px}
+.focus-caption{color:var(--muted);font-size:13px;margin:0 0 22px}
