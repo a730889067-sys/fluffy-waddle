@@ -87,3 +87,24 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 .bar-fill{width:100%;background:linear-gradient(180deg,#efd9a8,#bf9350);border-radius:8px}
 .bar-day b{font-size:9px;color:var(--text)}
 .setting-row input[type=number]{width:90px;max-width:45%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px}
+
+/* Extended appearance and accessibility */
+:root{--reader-line:2.1;--reader-letter:0px}
+.dhikr-text{line-height:var(--reader-line);letter-spacing:var(--reader-letter)}
+.reader-sans .dhikr-text{font-family:system-ui,sans-serif}
+.wallpaper-geometry .app-shell{background-image:radial-gradient(circle at 50% 15%,rgba(215,179,106,.045),transparent 36%),repeating-linear-gradient(45deg,transparent 0 38px,rgba(215,179,106,.018) 39px 40px)}
+.wallpaper-kaaba .app-shell{background-image:radial-gradient(ellipse at 50% 0%,rgba(215,179,106,.09),transparent 48%)}
+.wallpaper-nature .app-shell{background-image:radial-gradient(ellipse at 0% 15%,rgba(114,160,131,.11),transparent 45%),radial-gradient(ellipse at 100% 55%,rgba(126,153,116,.06),transparent 40%)}
+.one-handed .app-shell{max-width:520px;margin-right:0;margin-left:auto}
+.one-handed .bottom-nav{max-width:520px;margin-right:0;margin-left:auto;border-top-left-radius:18px}
+.reduce-motion *, .reduce-motion *:before, .reduce-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.welcome-mode .bottom-nav{display:none}
+.welcome-screen{min-height:calc(100vh - 130px);display:flex;flex-direction:column;justify-content:center;padding:26px 8px;text-align:center;max-width:500px;margin:auto}
+.welcome-mark{width:76px;height:76px;margin:0 auto 24px;border-radius:25px;border:1px solid var(--line);display:grid;place-items:center;font-family:serif;font-size:48px;color:var(--gold-soft);background:linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:var(--shadow)}
+.welcome-screen h1{font-family:serif;font-size:30px;font-weight:500;margin:10px 0}
+.welcome-screen p{font-size:13px;line-height:2;color:var(--muted)}
+.welcome-points{display:grid;gap:13px;text-align:right;margin:24px 0;color:var(--gold-soft);font-size:17px}
+.welcome-points span{font-size:12px;color:var(--text);margin-right:10px}
+.audio-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.audio-controls>*{flex:1;min-width:105px}
+.setting-heading{font-size:11px;color:var(--gold-soft);font-weight:700;margin:14px 0 5px}
