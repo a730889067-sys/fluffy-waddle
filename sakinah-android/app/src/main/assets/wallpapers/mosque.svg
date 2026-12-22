@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#D7B36A" stop-opacity=".02"/><stop offset="1" stop-color="#D7B36A" stop-opacity=".12"/></linearGradient></defs>
+<rect width="720" height="1280" fill="url(#s)"/>
+<g fill="#D7B36A" fill-opacity=".09">
+<path d="M95 980V680H140V980ZM80 680L117 565 155 680Z M575 980V680H620V980ZM560 680L597 565 635 680Z"/>
+<path d="M180 980V830Q180 700 360 650Q540 700 540 830V980Z"/>
+<path d="M260 980V855Q260 760 360 730Q460 760 460 855V980Z" fill="#071225" fill-opacity=".4"/>
+<path d="M330 650Q330 565 360 515Q390 565 390 650Z"/>
+<path d="M0 980H720V1050H0Z"/>
+</g>
+<g stroke="#D7B36A" stroke-opacity=".17" fill="none"><path d="M360 480V525M350 500H370M117 545V565M597 545V565"/></g>
+</svg>
