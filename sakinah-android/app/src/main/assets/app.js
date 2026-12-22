@@ -11,6 +11,7 @@
   var audioIndex = 0;
   var audioRepeat = false;
   var readingQuiet = false;
+  var immersive = false;
   var RECITERS = [
     {id:"ar.alafasy",name:"مشاري راشد العفاسي",kbps:128},
     {id:"ar.husary",name:"محمود خليل الحصري",kbps:128},
@@ -161,7 +162,10 @@
   function navActive(name) {
     document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-nav")===name);});
   }
-  function setView(next) { view=next; selectedId=null; selectedSection=null; render(); }
+  function setView(next) {
+    if(next!=="tasbih"&&immersive){immersive=false;if(window.SakinahNative)window.SakinahNative.setImmersive(false);}
+    view=next;selectedId=null;selectedSection=null;render();
+  }
   function orderedSections(){
     var map={};window.SECTIONS.forEach(function(x){map[x.id]=x;});
     var order=state.sectionOrder||["quran","protection","remembrance","rizq"];
@@ -226,7 +230,7 @@
   }
   function renderTasbih() {
     var n=state.tasbih,t=Math.max(1,state.tasbihTarget),pct=Math.min(100,Math.round(n/t*100));
-    return '<div class="section-heading"><h2>المسبحة الإلكترونية</h2><span>يُحفظ العد تلقائيًا</span></div><section class="detail-card"><div class="detail-top"><h1>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</h1><span class="pill">مسبحتك</span></div><div class="counter-box"><div class="counter-number">'+n+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="counter-meta">الهدف '+t+' · المتبقي '+Math.max(0,t-n)+'</div><button class="tap-count" data-action="tasbih-increment">اضغط للتسبيح</button><div class="actions-row"><button class="secondary-btn" data-action="tasbih-undo">تراجع</button><button class="quiet-btn" data-action="tasbih-reset">تصفير</button></div><div class="setting-row"><strong>الهدف</strong><select id="tasbih-target"><option value="33" '+(t===33?"selected":"")+'>33</option><option value="100" '+(t===100?"selected":"")+'>100</option><option value="300" '+(t===300?"selected":"")+'>300</option><option value="1000" '+(t===1000?"selected":"")+'>1000</option></select></div></div></section>';
+    return '<div class="section-heading"><h2>المسبحة الإلكترونية</h2><span>يُحفظ العد تلقائيًا</span></div><section class="detail-card"><div class="detail-top"><h1>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</h1><span class="pill">مسبحتك</span></div><div class="counter-box"><div class="counter-number">'+n+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="counter-meta">الهدف '+t+' · المتبقي '+Math.max(0,t-n)+'</div><button class="tap-count" data-action="tasbih-increment">اضغط للتسبيح</button><div class="actions-row"><button class="secondary-btn" data-action="tasbih-undo">تراجع</button><button class="quiet-btn" data-action="tasbih-reset">تصفير</button><button class="quiet-btn" data-action="tasbih-fullscreen">'+(immersive?"إنهاء ملء الشاشة":"ملء الشاشة")+'</button></div><div class="setting-row"><strong>الهدف</strong><select id="tasbih-target"><option value="33" '+(t===33?"selected":"")+'>33</option><option value="100" '+(t===100?"selected":"")+'>100</option><option value="300" '+(t===300?"selected":"")+'>300</option><option value="1000" '+(t===1000?"selected":"")+'>1000</option></select></div></div></section>';
   }
   function getDateKey(date){return date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();}
   function lastNDays(n){
@@ -571,6 +575,7 @@
     if(action==="audio-previous"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=Math.max(0,audioIndex-1);if(audioWasPlaying&&window.SakinahNative)window.SakinahNative.skipAudioPrevious();render();}return;}
     if(action==="audio-repeat"){audioRepeat=!audioRepeat;if(window.SakinahNative)window.SakinahNative.setAudioRepeat(audioRepeat);saveState();render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
     if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
+    if(action==="tasbih-fullscreen"){immersive=!immersive;if(window.SakinahNative)window.SakinahNative.setImmersive(immersive);render();return;}
     if(action==="tasbih-increment"){state.tasbih++;addDaily(1,"tasbih");if(state.vibrationEnabled&&window.SakinahNative)window.SakinahNative.vibrate(18);if(state.clickSoundEnabled&&window.SakinahNative)window.SakinahNative.beep();saveState();render();if(state.tasbih===state.tasbihTarget){toast("أكملت هدف المسبحة");if(window.SakinahNative)window.SakinahNative.postStatusNotification("أحسنت · سكينة","أكملت هدف المسبحة.");}return;}
     if(action==="tasbih-undo"){
       state.tasbih=Math.max(0,state.tasbih-1);
@@ -748,6 +753,7 @@
     }catch(e){toast("ملف النسخة غير صالح");}
   };
   window.handleBack=function(){
+    if(immersive){immersive=false;if(window.SakinahNative)window.SakinahNative.setImmersive(false);render();return;}
     if(view==="audio-manager"){view="settings";render();return;}
     if(view==="recent"){view="home";render();return;}
     if(view==="focus"){view="home";render();return;}
