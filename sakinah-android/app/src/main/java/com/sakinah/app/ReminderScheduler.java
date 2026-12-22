@@ -7,9 +7,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 
 import java.util.Calendar;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class ReminderScheduler {
     private static final String PREFS = "sakinah_native_reminders";
+    private static final String IDS = "scheduled_ids";
     private ReminderScheduler() {}
 
     static SharedPreferences prefs(Context context) {
@@ -19,7 +22,10 @@ public final class ReminderScheduler {
     static void scheduleDaily(Context context, String id, int hour, int minute,
                               String title, String body, boolean sound, boolean vibration) {
         SharedPreferences p = prefs(context);
+        Set<String> ids = new HashSet<>(p.getStringSet(IDS, new HashSet<>()));
+        ids.add(id);
         p.edit()
+            .putStringSet(IDS, ids)
             .putBoolean(id + "_enabled", true)
             .putInt(id + "_hour", hour)
             .putInt(id + "_minute", minute)
@@ -28,11 +34,14 @@ public final class ReminderScheduler {
             .putBoolean(id + "_sound", sound)
             .putBoolean(id + "_vibration", vibration)
             .apply();
-        schedule(context, id, hour, minute, title, body, sound, vibration, true);
+        schedule(context, id, hour, minute, title, body, sound, vibration);
     }
 
     static void cancelDaily(Context context, String id) {
-        prefs(context).edit().putBoolean(id + "_enabled", false).apply();
+        SharedPreferences p = prefs(context);
+        Set<String> ids = new HashSet<>(p.getStringSet(IDS, new HashSet<>()));
+        ids.remove(id);
+        p.edit().putStringSet(IDS, ids).putBoolean(id + "_enabled", false).apply();
         Intent intent = new Intent(context, ReminderReceiver.class);
         intent.setAction(ReminderReceiver.ACTION_SHOW);
         PendingIntent pi = PendingIntent.getBroadcast(context, id.hashCode(), intent,
@@ -45,8 +54,7 @@ public final class ReminderScheduler {
     }
 
     private static void schedule(Context context, String id, int hour, int minute,
-                                 String title, String body, boolean sound, boolean vibration,
-                                 boolean repeating) {
+                                 String title, String body, boolean sound, boolean vibration) {
         Calendar now = Calendar.getInstance();
         Calendar next = (Calendar) now.clone();
         next.set(Calendar.HOUR_OF_DAY, hour);
@@ -65,10 +73,8 @@ public final class ReminderScheduler {
         PendingIntent pi = PendingIntent.getBroadcast(context, id.hashCode(), intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (alarms == null) return;
-        if (repeating) alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP,
+        if (alarms != null) alarms.setInexactRepeating(AlarmManager.RTC_WAKEUP,
                 next.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
-        else alarms.set(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pi);
     }
 
     static void scheduleSnooze(Context context, String title, String body,
@@ -89,15 +95,16 @@ public final class ReminderScheduler {
 
     static void restore(Context context) {
         SharedPreferences p = prefs(context);
-        for (String id : new String[]{"morning", "evening"}) {
+        Set<String> ids = p.getStringSet(IDS, new HashSet<>());
+        for (String id : ids) {
             if (!p.getBoolean(id + "_enabled", false)) continue;
             schedule(context, id,
-                    p.getInt(id + "_hour", id.equals("morning") ? 7 : 17),
+                    p.getInt(id + "_hour", 7),
                     p.getInt(id + "_minute", 0),
                     p.getString(id + "_title", "سكينة"),
                     p.getString(id + "_body", "حان وقت وردك من الأذكار"),
                     p.getBoolean(id + "_sound", true),
-                    p.getBoolean(id + "_vibration", true), true);
+                    p.getBoolean(id + "_vibration", true));
         }
     }
 }
