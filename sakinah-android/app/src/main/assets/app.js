@@ -6,6 +6,18 @@
   var selectedId = null;
   var selectedSection = null;
   var toastTimer = null;
+  var audioIndex = 0;
+  var audioRepeat = false;
+  var RECITERS = [
+    {id:"ar.alafasy",name:"مشاري راشد العفاسي",kbps:128},
+    {id:"ar.husary",name:"محمود خليل الحصري",kbps:128},
+    {id:"ar.minshawi",name:"محمد صديق المنشاوي",kbps:128},
+    {id:"ar.sudais",name:"عبدالرحمن السديس",kbps:192},
+    {id:"ar.shuraim",name:"سعود الشريم",kbps:128},
+    {id:"ar.abdulbasit",name:"عبد الباسط عبد الصمد",kbps:192},
+    {id:"ar.ajamy",name:"أحمد بن علي العجمي",kbps:128},
+    {id:"ar.hudhaify",name:"علي الحذيفي",kbps:128}
+  ];
 
   function loadState() {
     try {
@@ -16,9 +28,9 @@
         theme: v.theme || "navy", textScale: v.textScale || 1,
         morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
-        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null
+        lastRead: v.lastRead || null, city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy"
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,theme:"navy",textScale:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",lastRead:null,city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy"}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -179,6 +191,49 @@
     html+='<section class="simple-panel"><h3>الخصوصية ومعلومات التطبيق</h3><p>لا يتطلب حسابًا، ولا يحتوي إعلانات، ولا يطلب اتصالًا بالإنترنت في الوظائف الأساسية. تُحفظ بياناتك داخل الهاتف.</p><p style="margin-top:8px">المحتوى: '+esc(window.APP_META.source)+'.</p></section>';
     return html;
   }
+  function currentReciter(){return RECITERS.find(function(r){return r.id===state.reciter;})||RECITERS[0];}
+  function getAudioTracks(x){
+    if(!x || !x.audio) return [];
+    var rec=currentReciter();
+    return x.audio.ids.map(function(n){
+      var kind=x.audio.type==="surah"?"audio-surah":"audio";
+      var url="https://cdn.islamic.network/quran/"+kind+"/"+rec.kbps+"/"+rec.id+"/"+n+".mp3";
+      return {url:url,name:rec.id+"-"+x.audio.type+"-"+n+".mp3",label:x.audio.type==="surah"?"سورة رقم "+n:"آية صوتية رقم "+n};
+    });
+  }
+  function renderAudio(){
+    var x=itemById(selectedId);
+    if(!x) return '<div class="empty-state">لم يتم اختيار ذكر.</div>';
+    var html='<div class="back-row"><button data-action="audio-back">← رجوع</button><h2>تلاوة القرآن</h2></div>';
+    if(!x.audio) return html+'<section class="simple-panel"><h3>لا يتوفر تسجيل قرآني مرتبط بهذا الدعاء</h3><p>هذا النص دعاء وليس آية قرآنية. لا نضع قراءة آلية أو تسجيلًا غير موثق بدلًا منه.</p></section>';
+    var r=currentReciter(), tracks=getAudioTracks(x);
+    html+='<section class="simple-panel"><h3>'+esc(x.title)+'</h3><p>اختر القارئ ثم استمع إلى الآيات المرتبطة بهذا القسم. المصدر: Al Quran Cloud / Islamic Network؛ والحقوق محفوظة للقارئ.</p>';
+    html+='<div class="setting-row"><strong>القارئ</strong><select id="reciter-select">'+RECITERS.map(function(q){return '<option value="'+q.id+'" '+(q.id===r.id?"selected":"")+'>'+esc(q.name)+'</option>';}).join("")+'</select></div>';
+    html+='<div class="audio-label" id="audio-current">'+esc(tracks[0].label)+' · '+esc(r.name)+'</div><audio id="quran-audio" controls preload="none" style="width:100%;margin:12px 0"></audio>';
+    html+='<div class="actions-row"><button class="secondary-btn" data-action="audio-next">التالي</button><button class="quiet-btn" data-action="audio-repeat">'+(audioRepeat?"إيقاف التكرار":"تكرار المقطع")+'</button><button class="quiet-btn" data-action="audio-download">تنزيل المقطع</button></div>';
+    html+='<div class="note">يمكن تشغيل التلاوة عبر الإنترنت أو تنزيل المقطع للاستماع دون إنترنت داخل التطبيق. التنزيل اختياري ويُحفظ في مساحة التطبيق الخاصة. المصدر: Al Quran Cloud – Islamic Network.</div></section>';
+    return html;
+  }
+  function bindAudioPlayback(){
+    var x=itemById(selectedId),audio=document.getElementById("quran-audio");
+    if(!audio || !x || !x.audio) return;
+    var tracks=getAudioTracks(x);
+    if(audioIndex>=tracks.length) audioIndex=0;
+    function applyTrack(){
+      var t=tracks[audioIndex];
+      var local="";
+      try{if(window.SakinahNative && window.SakinahNative.getAudioPath)local=window.SakinahNative.getAudioPath(t.name)||"";}catch(e){}
+      audio.src=local||t.url;
+      var label=document.getElementById("audio-current");
+      if(label) label.textContent=t.label+" · "+currentReciter().name+(local?" · محفوظ على الجهاز":" · بث عبر الإنترنت");
+      audio.load();
+    }
+    applyTrack();
+    audio.onended=function(){
+      if(audioRepeat){audio.currentTime=0;audio.play().catch(function(){});return;}
+      if(audioIndex<tracks.length-1){audioIndex++;applyTrack();audio.play().catch(function(){});}
+    };
+  }
   function render() {
     applyTheme();
     var screen=document.getElementById("screen"),html="";
@@ -188,7 +243,9 @@
     else if(view==="stats"){navActive("stats");html=renderStats();}
     else if(view==="settings"){navActive("settings");html=renderSettings()+renderSettingsMore();}
     else if(view==="favorites"){navActive("stats");html=renderFavorites();}
+    else if(view==="audio"){navActive("adhkar");html=renderAudio();}
     screen.innerHTML=html;
+    if(view==="audio") bindAudioPlayback();
   }
   function openItem(id) { selectedId=id; selectedSection=null; state.lastRead=id; saveState(); view="adhkar"; render(); window.scrollTo(0,0); }
   function increment(id) {
@@ -215,7 +272,11 @@
     if(action==="reset"){resetCounter(id);return;}
     if(action==="favorite"){var i=state.favorites.indexOf(id);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(id);saveState();render();toast(i>=0?"أزيل من المفضلة":"أضيف إلى المفضلة");return;}
     if(action==="share"){var x=itemById(id);if(x&&window.SakinahNative)window.SakinahNative.shareText(x.title,x.title+"\n\n"+x.text);else toast("المشاركة غير متاحة هنا");return;}
-    if(action==="audio"){toast("لا توجد تسجيلات بترخيص إعادة توزيع مؤكد في هذه النسخة");return;}
+    if(action==="audio"){audioIndex=0;view="audio";render();return;}
+    if(action==="audio-back"){view="adhkar";render();return;}
+    if(action==="audio-next"){var tracks=getAudioTracks(itemById(selectedId));if(tracks.length){audioIndex=(audioIndex+1)%tracks.length;render();var el=document.getElementById("quran-audio");if(el)el.play().catch(function(){});}return;}
+    if(action==="audio-repeat"){audioRepeat=!audioRepeat;render();toast(audioRepeat?"تم تفعيل التكرار":"تم إيقاف التكرار");return;}
+    if(action==="audio-download"){var xAudio=itemById(selectedId),tr=getAudioTracks(xAudio);if(tr.length&&window.SakinahNative&&window.SakinahNative.downloadAudio){window.SakinahNative.downloadAudio(tr[audioIndex].url,tr[audioIndex].name);toast("بدأ تنزيل التلاوة");}else toast("التنزيل متاح داخل التطبيق المثبت");return;}
     if(action==="tasbih-increment"){state.tasbih++;addDaily(1);saveState();render();if(state.tasbih===state.tasbihTarget)toast("أكملت هدف المسبحة");return;}
     if(action==="tasbih-undo"){state.tasbih=Math.max(0,state.tasbih-1);saveState();render();return;}
     if(action==="tasbih-reset"){if(confirm("هل تريد تصفير المسبحة؟")){state.tasbih=0;saveState();render();}return;}
@@ -239,6 +300,7 @@
   document.addEventListener("click",onClick);
   document.addEventListener("change",function(e){
     if(e.target.id==="theme-select"){state.theme=e.target.value;saveState();render();}
+    if(e.target.id==="reciter-select"){state.reciter=e.target.value;audioIndex=0;saveState();render();}
     if(e.target.id==="font-size"){state.textScale=Number(e.target.value);saveState();applyTheme();}
     if(e.target.id==="tasbih-target"){state.tasbihTarget=Number(e.target.value);saveState();render();}
     if(e.target.id==="city-select"){state.cityId=e.target.value;state.location=null;state.city=e.target.value&&CITIES[e.target.value]?CITIES[e.target.value].name:"لم يُحدد بعد";saveState();render();}
