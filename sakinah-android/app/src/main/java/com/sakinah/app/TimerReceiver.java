@@ -13,6 +13,7 @@ import android.os.Build;
 public class TimerReceiver extends BroadcastReceiver {
     private static final String CHANNEL = "sakinah_focus";
     @Override public void onReceive(Context context, Intent intent) {
+        context.getSharedPreferences("sakinah_focus_timer", Context.MODE_PRIVATE).edit().remove("end_at").apply();
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26) {
