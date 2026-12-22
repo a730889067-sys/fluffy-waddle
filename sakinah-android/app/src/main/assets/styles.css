@@ -64,3 +64,11 @@ button{cursor:pointer}
 .theme-sage{--bg:#101d1c;--panel:#182b28;--panel2:#203934;--text:#e8f0e9;--muted:#9cb5aa;--line:rgba(173,203,182,.2);--gold:#bdc99b;--gold-soft:#e0e8ca}
 .theme-sand{--bg:#241f1a;--panel:#342c23;--panel2:#42372a;--text:#f4e9d5;--muted:#c3b197;--line:rgba(225,190,135,.2);--gold:#d7b36a;--gold-soft:#f3dfb8}
 @media(min-width:600px){.app-shell{padding-left:24px;padding-right:24px}.grid-cards{grid-template-columns:repeat(4,1fr)}.section-card{min-height:145px}.hero{padding:31px 28px}}
+
+.prayer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.prayer-head h3{margin:0}.prayer-head span{font-size:11px;color:var(--gold-soft)}
+.prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prayer-time{padding:11px 5px;border-radius:13px;text-align:center;background:var(--panel2);border:1px solid var(--line)}
+.prayer-time small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.prayer-time strong{color:var(--gold-soft);font-size:15px;font-variant-numeric:tabular-nums}
+.prayer-foot{font-size:10px!important;margin-top:10px!important;color:var(--muted)!important}
