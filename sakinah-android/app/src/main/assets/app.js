@@ -5,7 +5,7 @@
     counts: {}, daily: {}, dailyGoal: 100, theme: "navy", hijriOffset: 0,
     location: null, morningReminder: false, eveningReminder: false,
     morningTime: "07:00", eveningTime: "17:00", prayerNotifications: false,
-    customAdhkar: [], targetOverrides: {}
+    customAdhkar: [], targetOverrides: {}, periodProgress: {}
   };
   function loadState() {
     try {
@@ -15,6 +15,7 @@
       s.daily = s.daily && typeof s.daily === "object" ? s.daily : {};
       s.customAdhkar = Array.isArray(s.customAdhkar) ? s.customAdhkar : [];
       s.targetOverrides = s.targetOverrides && typeof s.targetOverrides === "object" ? s.targetOverrides : {};
+      s.periodProgress = s.periodProgress && typeof s.periodProgress === "object" ? s.periodProgress : {};
       if (old.tasbih && !s.counts.tasbih) s.counts.tasbih = Number(old.tasbih) || 0;
       s.dailyGoal = Math.max(1, Number(s.dailyGoal) || 100);
       return s;
@@ -26,7 +27,7 @@
   var selectedTasbih = "tasbih", toastTimer = null;
 
   var MORNING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","morning_protection","great_dhikr"];
-  var EVENING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","satan","great_dhikr"];
+  var EVENING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","evening","tasbih","tahlil","satan","great_dhikr"];
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -49,6 +50,29 @@
   }
   function target(item) { return Math.max(1, Number(state.targetOverrides[item.id]) || Number(item.target) || 1); }
   function count(item) { return Math.max(0, Number(state.counts[item.id]) || 0); }
+  function getPeriodProgress(period) {
+    if (!period) return null;
+    var today = dayKey();
+    var progress = state.periodProgress[period];
+    if (!progress || progress.date !== today) {
+      progress = {date:today,counts:{},completed:false};
+      state.periodProgress[period] = progress;
+      save();
+    }
+    if (!progress.counts || typeof progress.counts !== "object") progress.counts = {};
+    return progress;
+  }
+  function readingCount(item) {
+    if (readingPeriod) {
+      var progress = getPeriodProgress(readingPeriod);
+      return Math.max(0, Number(progress.counts[item.id]) || 0);
+    }
+    return count(item);
+  }
+  function periodCompleted(period) {
+    var progress = getPeriodProgress(period);
+    return !!(progress && progress.completed);
+  }
   function toast(message) {
     var el = document.getElementById("toast");
     if (!el) return;
@@ -111,10 +135,45 @@
     var asrAltitude = -Math.atan(1 / (1 + Math.tan(diff))) * 180 / Math.PI;
     return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.03,asr:noon+hourAngle(asrAltitude),maghrib:sunset,isha:isha};
   }
-  function formatClock(hours) {
+  function format24Clock(hours) {
     hours = ((hours % 24) + 24) % 24;
     var h = Math.floor(hours), m = Math.round((hours-h)*60);
     if (m >= 60) { h = (h+1)%24; m = 0; }
+    return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0");
+  }
+  function formatTime12(hour, minute) {
+    var h = Number(hour) || 0, m = Number(minute) || 0;
+    var shown = h % 12 || 12;
+    var digits = new Intl.NumberFormat("ar-YE");
+    return digits.format(shown) + ":" + digits.format(m).padStart(2,"0") + " " + (h < 12 ? "ص" : "م");
+  }
+  function formatStoredTime(value) {
+    var parts = String(value || "07:00").split(":");
+    return formatTime12(Number(parts[0]) || 0, Number(parts[1]) || 0);
+  }
+  function formatClock(hours) {
+    var value = format24Clock(hours).split(":");
+    return formatTime12(Number(value[0]), Number(value[1]));
+  }
+  function timePicker(prefix, title, value) {
+    var parts = String(value || "07:00").split(":");
+    var hour24 = Number(parts[0]) || 0, minute = Number(parts[1]) || 0;
+    var hour12 = hour24 % 12 || 12, period = hour24 < 12 ? "am" : "pm";
+    var hours = "";
+    for (var h = 1; h <= 12; h++) hours += '<option value="' + h + '" ' + (h === hour12 ? "selected" : "") + '>' + new Intl.NumberFormat("ar-YE").format(h) + '</option>';
+    var minutes = "";
+    for (var m = 0; m < 60; m++) minutes += '<option value="' + m + '" ' + (m === minute ? "selected" : "") + '>' + new Intl.NumberFormat("ar-YE",{minimumIntegerDigits:2}).format(m) + '</option>';
+    return '<div class="time-setting"><div><strong>' + title + '</strong><small>الوقت: ' + formatStoredTime(value) + '</small></div>' +
+      '<div class="time-picker-row"><select id="' + prefix + '-hour" aria-label="الساعة">' + hours + '</select>' +
+      '<span>:</span><select id="' + prefix + '-minute" aria-label="الدقيقة">' + minutes + '</select>' +
+      '<select id="' + prefix + '-period" aria-label="صباحًا أو مساءً"><option value="am" ' + (period === "am" ? "selected" : "") + '>ص</option><option value="pm" ' + (period === "pm" ? "selected" : "") + '>م</option></select></div></div>';
+  }
+  function readTimePicker(prefix) {
+    var h = Number(document.getElementById(prefix + "-hour").value);
+    var m = Number(document.getElementById(prefix + "-minute").value);
+    var period = document.getElementById(prefix + "-period").value;
+    if (period === "pm" && h < 12) h += 12;
+    if (period === "am" && h === 12) h = 0;
     return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0");
   }
   function prayerRows() {
@@ -128,14 +187,25 @@
     if (!rows.length) return '<div class="empty-note">يحدد التطبيق موقعك تلقائيًا عند السماح بإذن الموقع.</div><button class="outline-button full-button" type="button" data-action="locate">تحديد موقعي تلقائيًا</button>';
     return '<div class="prayer-grid">' + rows.map(function (r) {
       return '<div class="prayer-time"><small>' + r[0] + '</small><strong>' + formatClock(r[1]) + '</strong></div>';
-    }).join("") + '</div><div class="location-line"><span>مواقيت محسوبة حسب موقع الهاتف</span><button type="button" class="quiet-button" data-action="locate">تحديث الموقع</button></div><div class="note">الأوقات حسابية تقريبية؛ قد تختلف دقائق عن تقويم المسجد المحلي.</div>';
+    }).join("") + '</div><div class="location-line"><span>مواقيت محسوبة حسب موقع الهاتف</span><button type="button" class="quiet-button" data-action="locate">تحديث الموقع</button></div>';
   }
 
+  function renderPeriodCard(period, title, mark, time) {
+    var done = periodCompleted(period);
+    return '<section class="period-card"><div class="period-card-heading"><span class="period-mark">' + mark + '</span><div><strong>' + title + '</strong><small>' +
+      (done ? 'تم إكمال ورد ' + title.replace('أذكار ','') + ' اليوم' : 'موعد الورد: ' + formatStoredTime(time)) +
+      '</small></div></div>' +
+      (done
+        ? '<button class="quiet-button full-button" type="button" data-repeat-period="' + period + '">إعادة الورد</button>'
+        : '<button class="secondary-button full-button" type="button" data-period="' + period + '">بدء الورد</button>') +
+      '</section>';
+  }
   function renderHome() {
-    return '<section class="welcome"><span class="eyebrow">سكينة • وردك اليومي</span><div class="verse">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><div class="verse-ref">سورة الرعد: 28</div><p class="welcome-note">اقرأ ذكرك بهدوء، وأكمل العدد قبل الانتقال إلى الذكر التالي.</p></section>' +
+    return '<section class="welcome"><span class="eyebrow">سكينة • وردك اليومي</span><div class="verse">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><div class="verse-ref">سورة الرعد: 28</div></section>' +
       '<div class="period-grid">' +
-      '<button class="period-card" type="button" data-period="morning"><span class="period-mark">☀</span><strong>أذكار الصباح</strong><small>التنبيه: ' + esc(state.morningTime) + '</small></button>' +
-      '<button class="period-card" type="button" data-period="evening"><span class="period-mark">☾</span><strong>أذكار المساء</strong><small>التنبيه: ' + esc(state.eveningTime) + '</small></button></div>' +
+      renderPeriodCard("morning","أذكار الصباح","☀",state.morningTime) +
+      renderPeriodCard("evening","أذكار المساء","☾",state.eveningTime) +
+      '</div>' +
       '<section class="panel"><h2 class="panel-title">مواقيت الصلاة</h2>' + prayerGrid() + '</section>' +
       '<div class="button-row"><button class="secondary-button" type="button" data-nav="adhkar">مكتبة الأذكار</button><button class="secondary-button" type="button" data-nav="tasbih">التسبيح والصلاة على النبي ﷺ</button></div>';
   }
@@ -179,41 +249,34 @@
   function currentItem() { return itemById(readIds[readIndex]); }
   function currentItemText(item) {
     if (!item) return "";
-    if (item.id === "morning") {
-      if (readingPeriod === "evening") return item.eveningText || item.text || "";
-      if (readingPeriod === "morning") return item.morningText || item.text || "";
-    }
+    if (item.id === "morning") return item.text || "";
+    if (item.id === "evening") return item.text || "";
     return item.text || "";
   }
   function fitReaderText() {
     var el = document.getElementById("reader-text");
-    var box = document.querySelector(".reader-text-wrap");
-    if (!el || !box) return;
-    var size = 23;
-    el.style.fontSize = size + "px";
-    el.style.lineHeight = "1.65";
-    while ((el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1) && size > 8) {
-      size -= 1;
-      el.style.fontSize = size + "px";
-      el.style.lineHeight = size <= 13 ? "1.2" : (size <= 16 ? "1.35" : "1.5");
+    if (el) {
+      el.style.fontSize = "";
+      el.style.lineHeight = "";
     }
   }
   function renderDetail() {
     var item = currentItem();
     if (!item) return renderAdhkar();
     var text = currentItemText(item);
-    var displayTitle = item.id === "morning" && readingPeriod === "evening"
-      ? "أمسينا وأمسى الملك لله"
-      : (item.id === "morning" && readingPeriod === "morning" ? "أصبحنا وأصبح الملك لله" : item.title);
-    var n = count(item), t = target(item);
+    var displayTitle = item.id === "morning" ? "أصبحنا وأصبح الملك لله"
+      : (item.id === "evening" ? "أمسينا وأمسى الملك لله" : item.title);
+    var n = readingCount(item), t = target(item);
     var done = n >= t;
     var pct = Math.min(100,Math.round(n/t*100));
+    var finalItem = readIndex === readIds.length - 1;
+    var nextLabel = finalItem && readingPeriod ? "إنهاء الورد" : "الذكر التالي";
     var footer = '<div class="reader-footer"><strong>دعاء لأهل غزة:</strong> اللهم احفظ أهل غزة، وارحم شهداءهم، واشف جرحاهم، وفك كربهم، وأطعم جائعهم، وآمِن خائفهم، واجبر قلوبهم.<br><strong>' + esc(window.APP_META.closingNote || "لا تنسونا من خالص دعائكم") + '</strong></div>';
     return '<section class="reader-card"><div class="reader-top"><strong>' + esc(displayTitle) + '</strong><small>' + esc(item.time || "ذكر") + '</small></div>' +
       '<div class="reader-meta"><span>' + esc(readTitle) + '</span><span>' + n + ' / ' + t + '</span></div><div class="reader-progress"><span style="width:' + pct + '%"></span></div>' +
       '<div class="reader-text-wrap"><div id="reader-text" class="reader-text">' + esc(text) + '</div></div>' +
       footer +
-      '<div class="reader-controls"><button class="primary-button" type="button" data-action="complete-read">سجّلت الذكر</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>الذكر التالي</button></div></section>';
+      '<div class="reader-controls"><button class="primary-button" type="button" data-action="complete-read">سجّلت الذكر</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>' + nextLabel + '</button></div></section>';
   }
   function openList(items,title,backTo,period) {
     readIds = items.map(function (x) { return typeof x === "string" ? x : x.id; });
@@ -226,7 +289,15 @@
     addOpen = false;
     render();
   }
-  function startPeriod(period) {
+  function startPeriod(period, repeat) {
+    if (!repeat && periodCompleted(period)) {
+      toast("اكتمل هذا الورد اليوم. اضغط «إعادة الورد» لقراءته من جديد.");
+      return;
+    }
+    if (repeat) {
+      state.periodProgress[period] = {date:dayKey(),counts:{},completed:false};
+      save();
+    }
     var ids = period === "morning" ? MORNING_IDS : EVENING_IDS;
     var custom = state.customAdhkar.filter(function (x) { return x.period === period || x.period === "both"; }).map(function (x) { return x.id; });
     var list = ids.concat(custom).filter(function (id,index,a) { return a.indexOf(id) === index && itemById(id); });
@@ -236,28 +307,41 @@
   function completeRead() {
     var item = currentItem();
     if (!item) return;
-    var n = count(item), t = target(item);
+    var n = readingCount(item), t = target(item);
     if (n < t) {
-      state.counts[item.id] = n + 1;
+      if (readingPeriod) {
+        var progress = getPeriodProgress(readingPeriod);
+        progress.counts[item.id] = n + 1;
+      }
+      state.counts[item.id] = count(item) + 1;
       var key = dayKey();
       state.daily[key] = (Number(state.daily[key]) || 0) + 1;
       save();
-      if (state.counts[item.id] >= t) toast("اكتمل العدد. اضغط «الذكر التالي».");
+      if (n + 1 >= t) toast("اكتمل العدد. اضغط «الذكر التالي».");
       else toast("تم تسجيل العدد. أكمل الذكر.");
     } else toast("اكتمل العدد بالفعل.");
     render();
   }
   function nextItem() {
     var item = currentItem();
-    if (!item || count(item) < target(item)) return;
+    if (!item || readingCount(item) < target(item)) return;
     if (readIndex < readIds.length - 1) {
       readIndex++;
       render();
     } else {
+      if (readingPeriod) {
+        var progress = getPeriodProgress(readingPeriod);
+        progress.completed = true;
+        save();
+      }
+      var completedPeriod = readingPeriod;
       view = returnView;
-      sectionId = null;
+      sectionId = completedPeriod === "sleep" ? "sleep" : null;
+      readingPeriod = null;
       render();
-      toast("اكتمل هذا الورد");
+      toast(completedPeriod === "morning" ? "تم إكمال أذكار الصباح" :
+            completedPeriod === "evening" ? "تم إكمال أذكار المساء" :
+            completedPeriod === "sleep" ? "اكتمل ورد النوم" : "اكتمل هذا الورد");
     }
   }
 
@@ -315,9 +399,9 @@
       '<section class="settings-panel"><h3>مواقيت الصلاة والموقع</h3>' + times + '<div class="location-line"><span>تحديد تلقائي عبر GPS والشبكة</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
       '<div class="setting-line"><div><strong>تنبيهات الصلوات الخمس</strong><small>تصل في المواعيد المحسوبة لموقعك</small></div><input id="prayer-alerts" type="checkbox" ' + (state.prayerNotifications ? "checked" : "") + '></div></section>' +
       '<section class="settings-panel"><h3>مواعيد أذكار الصباح والمساء</h3>' +
-      '<div class="time-setting"><div><strong>تنبيه أذكار الصباح</strong><small>موعد يومي</small></div><input id="morning-time" type="time" value="' + esc(state.morningTime) + '"></div>' +
+      timePicker("morning","تنبيه أذكار الصباح",state.morningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه الصباح</strong><input id="morning-enabled" type="checkbox" ' + (state.morningReminder ? "checked" : "") + '></div>' +
-      '<div class="time-setting"><div><strong>تنبيه أذكار المساء</strong><small>موعد يومي</small></div><input id="evening-time" type="time" value="' + esc(state.eveningTime) + '"></div>' +
+      timePicker("evening","تنبيه أذكار المساء",state.eveningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه المساء</strong><input id="evening-enabled" type="checkbox" ' + (state.eveningReminder ? "checked" : "") + '></div>' +
       '<button class="primary-button full-button" type="button" data-action="save-reminders">حفظ المواعيد</button></section>';
   }
@@ -362,11 +446,11 @@
     if (!window.SakinahNative) return;
     if (state.morningReminder) {
       var m = String(state.morningTime || "07:00").split(":");
-      window.SakinahNative.scheduleDailyReminder("morning",Number(m[0]),Number(m[1]),"سكينة • أذكار الصباح","حان وقت ورد الصباح. ابدأ بذكر الله واطمئن قلبك.",true,true);
+      window.SakinahNative.scheduleDailyReminder("morning",Number(m[0]),Number(m[1]),"موعد أذكار الصباح","حان الآن موعد أذكار الصباح (" + formatStoredTime(state.morningTime) + "). اضغط لفتح الورد.",true,true);
     } else window.SakinahNative.cancelReminder("morning");
     if (state.eveningReminder) {
       var e = String(state.eveningTime || "17:00").split(":");
-      window.SakinahNative.scheduleDailyReminder("evening",Number(e[0]),Number(e[1]),"سكينة • أذكار المساء","حان وقت ورد المساء. لا تنسَ أذكارك.",true,true);
+      window.SakinahNative.scheduleDailyReminder("evening",Number(e[0]),Number(e[1]),"موعد أذكار المساء","حان الآن موعد أذكار المساء (" + formatStoredTime(state.eveningTime) + "). اضغط لفتح الورد.",true,true);
     } else window.SakinahNative.cancelReminder("evening");
   }
   function syncPrayerReminders() {
@@ -380,15 +464,14 @@
     var p = prayerHours(new Date(),loc);
     var prayers = [["fajr","الفجر",p.fajr],["dhuhr","الظهر",p.dhuhr],["asr","العصر",p.asr],["maghrib","المغرب",p.maghrib],["isha","العشاء",p.isha]];
     prayers.forEach(function (r) {
-      var hm = formatClock(r[2]).split(":");
+      var hm = format24Clock(r[2]).split(":");
       window.SakinahNative.scheduleDailyReminder("prayer-" + r[0],Number(hm[0]),Number(hm[1]),"سكينة • حان وقت صلاة " + r[1],"دخل وقت صلاة " + r[1] + ". جعلها الله صلاة طمأنينة وقرب.",true,true);
     });
   }
   function saveReminders() {
-    var mt = document.getElementById("morning-time"), et = document.getElementById("evening-time");
     var me = document.getElementById("morning-enabled"), ee = document.getElementById("evening-enabled");
-    if (mt) state.morningTime = mt.value || "07:00";
-    if (et) state.eveningTime = et.value || "17:00";
+    state.morningTime = readTimePicker("morning");
+    state.eveningTime = readTimePicker("evening");
     if (me) state.morningReminder = me.checked;
     if (ee) state.eveningReminder = ee.checked;
     save();
@@ -417,14 +500,16 @@
     if (nav) { view = nav.getAttribute("data-nav"); sectionId = null; addOpen = false; render(); return; }
     var section = event.target.closest("[data-section]");
     if (section) { sectionId = section.getAttribute("data-section"); view = "adhkar"; addOpen = false; render(); return; }
+    var repeatPeriod = event.target.closest("[data-repeat-period]");
+    if (repeatPeriod) { startPeriod(repeatPeriod.getAttribute("data-repeat-period"),true); return; }
     var period = event.target.closest("[data-period]");
-    if (period) { startPeriod(period.getAttribute("data-period")); return; }
+    if (period) { startPeriod(period.getAttribute("data-period"),false); return; }
     var itemButton = event.target.closest("[data-item]");
     if (itemButton) {
       var item = itemById(itemButton.getAttribute("data-item"));
       if (!item) return;
       var items = sectionId ? sectionItems(sectionId) : (window.ADHKAR || []);
-      openList(items,sectionId ? "أذكار القسم" : "كل الأذكار","adhkar");
+      openList(items,sectionId ? "أذكار القسم" : "كل الأذكار","adhkar",sectionId === "sleep" ? "sleep" : null);
       readIndex = Math.max(0,readIds.indexOf(item.id));
       render();
       return;

@@ -15,8 +15,10 @@ function fail(message) {
   process.exit(1);
 }
 if (!APP_META || !APP_META.title) fail("Missing app metadata");
-if (!Array.isArray(SECTIONS) || SECTIONS.length !== 4) fail("Expected 4 content sections");
-if (!Array.isArray(ADHKAR) || ADHKAR.length !== 20) fail("Expected exactly 20 source adhkar entries");
+if (!Array.isArray(SECTIONS) || SECTIONS.length !== 5) fail("Expected 4 content sections");
+if (!Array.isArray(ADHKAR) || ADHKAR.length !== 31) fail("Expected 20 source entries plus 11 bedtime adhkar");
+const sleepItems = ADHKAR.filter(x => x.section === "sleep");
+if (sleepItems.length !== 11) fail("Expected 11 bedtime adhkar entries");
 
 const sectionIds = new Set(SECTIONS.map(x => x.id));
 const itemIds = new Set();
@@ -26,7 +28,8 @@ for (const item of ADHKAR) {
   if (!sectionIds.has(item.section)) fail("Unknown section on " + item.id);
   if (!item.title || !item.text || !item.text.trim()) fail("Missing title or text on " + item.id);
   if (!Number.isFinite(Number(item.target)) || Number(item.target) < 1) fail("Invalid target on " + item.id);
-  if (!Number.isInteger(Number(item.page)) || Number(item.page) < 2 || Number(item.page) > 8) fail("Invalid source page on " + item.id);
+  if (item.sourceType !== "sleep_sunnah" &&
+      (!Number.isInteger(Number(item.page)) || Number(item.page) < 2 || Number(item.page) > 8)) fail("Invalid source page on " + item.id);
   if (item.audio && (!Array.isArray(item.audio.ids) || !item.audio.ids.length ||
       !["ayah", "surah"].includes(item.audio.type))) fail("Invalid audio mapping on " + item.id);
 }
@@ -49,4 +52,11 @@ for (const bridge of ["playAudioQueue", "setAudioVolume", "scheduleFocusTimer", 
 }
 
 console.log("SAKINAH VERIFY OK");
-console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Offline wallpapers: 4");
+const morning = ADHKAR.find(x => x.id === "morning");
+const evening = ADHKAR.find(x => x.id === "evening");
+if (!morning || !morning.text.startsWith("أصبحنا وأصبح الملك لله")) fail("Morning form is incomplete");
+if (!evening || !evening.text.startsWith("أمسينا وأمسى الملك لله") || /…|\.\.\./.test(evening.text)) fail("Evening form must be complete and contain no ellipses");
+const appJs = fs.readFileSync(path.join(assets, "app.js"), "utf8");
+if (!appJs.includes("periodProgress") || !appJs.includes("data-repeat-period")) fail("Missing separate morning/evening completion state");
+if (!appJs.includes("function formatTime12") || !appJs.includes("function timePicker")) fail("Missing 12-hour time display");
+console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
