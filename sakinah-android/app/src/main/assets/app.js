@@ -34,7 +34,7 @@
         oneHand: !!v.oneHand, reducedMotion: !!v.reducedMotion,
         vibrationEnabled: v.vibrationEnabled !== false, clickSoundEnabled: !!v.clickSoundEnabled,
         hijriOffset: Number(v.hijriOffset || 0), prayerMethod: v.prayerMethod || "mwl", asrFactor: Number(v.asrFactor || 1),
-        morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false,
+        morningReminder: v.morningReminder || false, eveningReminder: v.eveningReminder || false, remindersPaused: !!v.remindersPaused,
         morningTime: v.morningTime || "07:00", eveningTime: v.eveningTime || "17:00",
         reminderSound: v.reminderSound !== false, reminderVibration: v.reminderVibration !== false,
         prayerNotifications: !!v.prayerNotifications,
@@ -45,7 +45,7 @@
         focusRemainingMs: Number(v.focusRemainingMs || 0), focusRunning: !!v.focusRunning,
         lastRead: v.lastRead || null, recentReads: Array.isArray(v.recentReads)?v.recentReads:[], sectionOrder: Array.isArray(v.sectionOrder)?v.sectionOrder:["quran","protection","remembrance","rizq"], city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,recentReads:[],sectionOrder:["quran","protection","remembrance","rizq"],city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,remindersPaused:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,recentReads:[],sectionOrder:["quran","protection","remembrance","rizq"],city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -325,6 +325,7 @@
     html+='<div class="setting-row"><div><strong>تذكير الصباح</strong><small>إشعار محلي دون إنترنت</small></div><input id="morning-toggle" type="checkbox" '+(state.morningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت الصباح</strong></div><input id="morning-time" type="time" value="'+state.morningTime+'"></div>';
     html+='<div class="setting-row"><div><strong>تذكير المساء</strong></div><input id="evening-toggle" type="checkbox" '+(state.eveningReminder?"checked":"")+'></div><div class="setting-row"><div><strong>وقت المساء</strong></div><input id="evening-time" type="time" value="'+state.eveningTime+'"></div>';
     html+='<div class="setting-row"><div><strong>صوت الإشعار</strong></div><input id="reminder-sound" type="checkbox" '+(state.reminderSound?"checked":"")+'></div><div class="setting-row"><div><strong>اهتزاز الإشعار</strong></div><input id="reminder-vibration" type="checkbox" '+(state.reminderVibration?"checked":"")+'></div>';
+    html+='<div class="setting-row"><div><strong>إيقاف جميع التذكيرات مؤقتًا</strong><small>يحتفظ بالمواعيد ويوقفها حتى إعادة التفعيل</small></div><input id="reminders-paused" type="checkbox" '+(state.remindersPaused?"checked":"")+'></div>';
     html+='<div class="setting-row"><div><strong>تنبيه عند دخول أوقات الصلاة</strong><small>يُحسب حسب المدينة وطريقة الحساب المختارة</small></div><input id="prayer-notifications" type="checkbox" '+(state.prayerNotifications?"checked":"")+'></div>';
     html+='<div class="setting-row"><div><strong>عدم الإزعاج</strong><small>إخفاء تذكيرات سكينة ضمن الفترة</small></div><input id="quiet-toggle" type="checkbox" '+(state.quietEnabled?"checked":"")+'></div><div class="setting-row"><div><strong>من</strong></div><input id="quiet-start" type="time" value="'+state.quietStart+'"></div><div class="setting-row"><div><strong>إلى</strong></div><input id="quiet-end" type="time" value="'+state.quietEnd+'"></div>';
     html+='<div class="setting-heading">الأقسام التي تذكّرك بها الإشعارات</div>'+window.SECTIONS.map(function(x){return '<div class="setting-row"><strong>'+esc(x.title)+'</strong><input type="checkbox" id="section-reminder-'+x.id+'" '+(state.sectionReminders[x.id]!==false?"checked":"")+'></div>';}).join("");
@@ -608,9 +609,16 @@
     state.morningTime=mt;state.eveningTime=et;state.morningReminder=m;state.eveningReminder=e;
     state.reminderSound=document.getElementById("reminder-sound").checked;
     state.reminderVibration=document.getElementById("reminder-vibration").checked;
+    state.remindersPaused=document.getElementById("reminders-paused").checked;
     saveState();
     if(!window.SakinahNative){toast("تم حفظ الإعدادات");return;}
     window.SakinahNative.requestNotifications();
+    if(state.remindersPaused){
+      ["morning","evening","prayer-fajr","prayer-dhuhr","prayer-asr","prayer-maghrib","prayer-isha"].forEach(function(id){window.SakinahNative.cancelReminder(id);});
+      saveQuietHours();
+      toast("تم إيقاف التذكيرات مؤقتًا");
+      return;
+    }
     var sections=selectedReminderSections()||"الأذكار التي تختارها من المكتبة";
     if(m){var p=mt.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(p[0]),Number(p[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+sections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("morning");
     if(e){var q=et.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(q[0]),Number(q[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+sections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}else window.SakinahNative.cancelReminder("evening");
@@ -621,6 +629,7 @@
   function syncPrayerReminders(){
     if(!window.SakinahNative)return;
     var ids=["fajr","dhuhr","asr","maghrib","isha"];
+    if(state.remindersPaused){ids.forEach(function(id){window.SakinahNative.cancelReminder("prayer-"+id);});return;}
     if(!state.prayerNotifications){ids.forEach(function(id){window.SakinahNative.cancelReminder("prayer-"+id);});return;}
     var loc=getCoordinates();
     if(!loc){toast("حدد المدينة أو الموقع أولًا لتفعيل تنبيهات الصلاة");return;}
@@ -638,15 +647,7 @@
     state.quietStart=document.getElementById("quiet-start").value||"22:00";
     state.quietEnd=document.getElementById("quiet-end").value||"07:00";
     saveState();
-    if(window.SakinahNative){
-    window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
-    var savedSections=selectedReminderSections();
-    if(state.morningReminder){var sm=state.morningTime.split(":");window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),"سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}
-    else window.SakinahNative.cancelReminder("morning");
-    if(state.eveningReminder){var se=state.eveningTime.split(":");window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),"سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);}
-    else window.SakinahNative.cancelReminder("evening");
-    if(state.prayerNotifications)syncPrayerReminders();
-  }
+    if(window.SakinahNative)window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
     toast(state.quietEnabled?"تم تفعيل عدم الإزعاج":"تم إيقاف عدم الإزعاج");
   }
   function exportReport(){
@@ -760,18 +761,22 @@
   if(!state.welcomeSeen)view="welcome";
   if(window.SakinahNative){
     window.SakinahNative.setQuietHours(state.quietEnabled,state.quietStart,state.quietEnd);
-    var savedSections=selectedReminderSections()||"الأذكار اليومية";
-    if(state.morningReminder){
-      var sm=state.morningTime.split(":");
-      window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),
-        "سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);
-    } else window.SakinahNative.cancelReminder("morning");
-    if(state.eveningReminder){
-      var se=state.eveningTime.split(":");
-      window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),
-        "سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections,state.reminderSound,state.reminderVibration);
-    } else window.SakinahNative.cancelReminder("evening");
-    if(state.prayerNotifications)syncPrayerReminders();
+    if(state.remindersPaused){
+      ["morning","evening","prayer-fajr","prayer-dhuhr","prayer-asr","prayer-maghrib","prayer-isha"].forEach(function(id){window.SakinahNative.cancelReminder(id);});
+    }else{
+      var savedSections=selectedReminderSections()||"الأذكار اليومية";
+      if(state.morningReminder){
+        var sm=state.morningTime.split(":");
+        window.SakinahNative.scheduleDailyReminder("morning",Number(sm[0]),Number(sm[1]),
+          "سكينة – أذكار الصباح","حان وقت ورد الصباح. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);
+      } else window.SakinahNative.cancelReminder("morning");
+      if(state.eveningReminder){
+        var se=state.eveningTime.split(":");
+        window.SakinahNative.scheduleDailyReminder("evening",Number(se[0]),Number(se[1]),
+          "سكينة – أذكار المساء","حان وقت ورد المساء. أقسام وردك: "+savedSections+"."+resumeReminderText(),state.reminderSound,state.reminderVibration);
+      } else window.SakinahNative.cancelReminder("evening");
+      if(state.prayerNotifications)syncPrayerReminders();
+    }
   }
   updateDates();setInterval(updateDates,60000);setInterval(tickFocus,1000);render();
 })();
