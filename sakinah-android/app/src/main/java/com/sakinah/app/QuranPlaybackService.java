@@ -21,6 +21,7 @@ public class QuranPlaybackService extends Service {
     public static final String ACTION_RESUME = "com.sakinah.app.RESUME";
     public static final String ACTION_TOGGLE = "com.sakinah.app.TOGGLE";
     public static final String ACTION_STOP = "com.sakinah.app.STOP";
+    public static final String ACTION_REPEAT = "com.sakinah.app.REPEAT";
     private static final String CHANNEL = "sakinah_audio";
     private static final int NOTIFICATION_ID = 902;
 
@@ -64,6 +65,10 @@ public class QuranPlaybackService extends Service {
         } else if (ACTION_TOGGLE.equals(action)) {
             startForeground(NOTIFICATION_ID, buildNotification());
             if (player != null && player.isPlaying()) pausePlayback(); else resumePlayback();
+        } else if (ACTION_REPEAT.equals(action)) {
+            repeat = intent.getBooleanExtra("repeat", false);
+            if (player != null) player.setLooping(repeat);
+            updateNotification();
         } else if (ACTION_STOP.equals(action)) {
             stopPlayback(true);
         }
