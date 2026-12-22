@@ -10,6 +10,7 @@
   var toastTimer = null;
   var audioIndex = 0;
   var audioRepeat = false;
+  var readingQuiet = false;
   var RECITERS = [
     {id:"ar.alafasy",name:"مشاري راشد العفاسي",kbps:128},
     {id:"ar.husary",name:"محمود خليل الحصري",kbps:128},
@@ -42,9 +43,9 @@
         sectionReminders: v.sectionReminders || {quran:true,protection:true,remembrance:true,rizq:true},
         focusMinutes: Number(v.focusMinutes || 25), focusEndAt: Number(v.focusEndAt || 0),
         focusRemainingMs: Number(v.focusRemainingMs || 0), focusRunning: !!v.focusRunning,
-        lastRead: v.lastRead || null, recentReads: Array.isArray(v.recentReads)?v.recentReads:[], city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
+        lastRead: v.lastRead || null, recentReads: Array.isArray(v.recentReads)?v.recentReads:[], sectionOrder: Array.isArray(v.sectionOrder)?v.sectionOrder:["quran","protection","remembrance","rizq"], city: v.city || "لم يُحدد بعد", cityId: v.cityId || "", location: v.location || null, reciter: v.reciter || "ar.alafasy", audioVolume: Number(v.audioVolume == null ? 1 : v.audioVolume)
       };
-    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,recentReads:[],city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
+    } catch (e) { return {counts:{},favorites:[],daily:{},tasbih:0,tasbihTarget:100,dailyGoal:100,weeklyGoal:500,theme:"navy",textScale:1,wallpaper:"geometry",fontFamily:"naskh",lineSpacing:2.1,letterSpacing:0,oneHand:false,reducedMotion:false,vibrationEnabled:true,clickSoundEnabled:false,hijriOffset:0,prayerMethod:"mwl",asrFactor:1,morningReminder:false,eveningReminder:false,morningTime:"07:00",eveningTime:"17:00",reminderSound:true,reminderVibration:true,prayerNotifications:false,quietEnabled:false,quietStart:"22:00",quietEnd:"07:00",welcomeSeen:false,sectionReminders:{quran:true,protection:true,remembrance:true,rizq:true},focusMinutes:25,focusEndAt:0,focusRemainingMs:0,focusRunning:false,lastRead:null,recentReads:[],sectionOrder:["quran","protection","remembrance","rizq"],city:"لم يُحدد بعد",cityId:"",location:null,reciter:"ar.alafasy",audioVolume:1}; }
   }
   function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -161,6 +162,20 @@
     document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-nav")===name);});
   }
   function setView(next) { view=next; selectedId=null; selectedSection=null; render(); }
+  function orderedSections(){
+    var map={};window.SECTIONS.forEach(function(x){map[x.id]=x;});
+    var order=state.sectionOrder||["quran","protection","remembrance","rizq"];
+    var out=order.map(function(id){return map[id];}).filter(Boolean);
+    window.SECTIONS.forEach(function(x){if(out.indexOf(x)<0)out.push(x);});
+    return out;
+  }
+  function moveSection(id,delta){
+    var order=orderedSections().map(function(x){return x.id;});
+    var i=order.indexOf(id),j=i+delta;
+    if(i<0||j<0||j>=order.length)return;
+    var t=order[i];order[i]=order[j];order[j]=t;
+    state.sectionOrder=order;saveState();render();toast("تم تحديث ترتيب الأقسام");
+  }
   function sectionCard(s) {
     return '<button class="section-card" data-section="'+s.id+'"><span class="symbol">'+s.icon+'</span><strong>'+esc(s.title)+'</strong><small>'+esc(s.subtitle)+'</small></button>';
   }
@@ -171,7 +186,7 @@
   function renderHome() {
     var today=state.daily[todayKey()]||0;
     var html='<section class="hero"><span class="eyebrow">مساحتك اليومية للذكر</span><h1>'+esc(window.APP_META.openingVerse)+'</h1><p>'+esc(window.APP_META.openingReference)+' · لحظات هادئة مع الأذكار والتحصين، واحفظ وردك وعددك لتعود إليه في أي وقت.</p><button class="primary-btn" data-nav="adhkar">ابدأ الأذكار ←</button></section>';
-    html+='<div class="section-heading"><h2>أقسام الأذكار</h2><span>المحتوى من ملفك الأصلي</span></div><div class="grid-cards">'+window.SECTIONS.map(sectionCard).join("")+'</div>';
+    html+='<div class="section-heading"><h2>أقسام الأذكار</h2><span>المحتوى من ملفك الأصلي</span></div><div class="grid-cards">'+orderedSections().map(sectionCard).join("")+'</div>';
     html+=prayerCard();
     html+='<div class="section-heading"><h2>إنجاز اليوم</h2><span>محفوظ على جهازك</span></div><div class="stat-grid"><div class="stat-card"><strong>'+today+'</strong><span>مرات الذكر اليوم</span></div><div class="stat-card"><strong>'+state.favorites.length+'</strong><span>الأذكار المفضلة</span></div></div>';
     html+='<div class="section-heading"><h2>جلسة تركيز</h2><span>15–60 دقيقة</span></div><button class="adhkar-row" data-action="open-focus"><span class="adhkar-index">◷</span><span class="adhkar-info"><strong>ابدأ جلسة هادئة</strong><small>مؤقّت مع إشعار عند الانتهاء</small></span><span class="arrow">‹</span></button>';
@@ -195,7 +210,7 @@
     var x=itemById(selectedId); if(!x){view="adhkar";return renderAdhkar();}
     var count=countFor(x.id), target=Math.max(1,Number(x.target)||1), progress=progressFor(x);
     var fav=state.favorites.indexOf(x.id)>=0;
-    var html='<div class="back-row"><button data-action="back">← رجوع</button><h2>قراءة الذكر</h2></div>';
+    var html='<div class="back-row"><button data-action="back">← رجوع</button><h2>قراءة الذكر</h2><button class="quiet-btn" data-action="reading-mode">'+(readingQuiet?"إنهاء القراءة الهادئة":"قراءة هادئة")+'</button></div>';
     html+='<section class="detail-card"><div class="detail-top"><h1>'+esc(x.title)+'</h1><span class="pill">'+esc(x.time)+'</span></div>';
     html+='<div class="dhikr-text">'+esc(x.text)+'</div>';
     if(x.reference) html+='<div class="reference">'+esc(x.reference)+'</div>';
@@ -283,6 +298,7 @@
     return '<div class="back-row"><button data-action="back">← رجوع</button><h2>الأذكار المفضلة</h2></div>'+(a.length?'<div class="list-stack">'+a.map(rowCard).join("")+'</div>':'<div class="empty-state">لم تضف أي ذكر إلى المفضلة بعد.</div>');
   }
   function renderSettings() {
+    html+='<section class="simple-panel"><h3>ترتيب أقسام الأذكار</h3>'+orderedSections().map(function(x,i){return '<div class="setting-row"><div><strong>'+esc(x.title)+'</strong><small>الترتيب '+(i+1)+'</small></div><div class="reorder-actions"><button class="quiet-btn" data-action="section-up" data-id="'+x.id+'" '+(i===0?'disabled':'')+'>↑</button><button class="quiet-btn" data-action="section-down" data-id="'+x.id+'" '+(i===orderedSections().length-1?'disabled':'')+'>↓</button></div></div>';}).join("")+'</section>';
     var html='<div class="section-heading"><h2>الإعدادات</h2><span>تخصيص سكينة</span></div>';
     html+='<section class="simple-panel"><h3>المظهر والقراءة</h3>';
     html+='<div class="setting-row"><div><strong>ألوان التطبيق</strong><small>هوية كحلية وذهبية مع خيارات مريحة</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option><option value="auto" '+(state.theme==="auto"?"selected":"")+'>حسب مظهر الهاتف تلقائيًا</option></select></div>';
@@ -442,6 +458,7 @@
   function render() {
     applyTheme();
     document.body.classList.toggle("welcome-mode",view==="welcome");
+    document.body.classList.toggle("reading-quiet",readingQuiet&&view==="adhkar"&&!!selectedId);
     var screen=document.getElementById("screen"),html="";
     if(view==="welcome"){html=renderWelcome();}
     else if(view==="home"){navActive("home");html=renderHome();}
@@ -503,6 +520,9 @@
     var a=e.target.closest("[data-action]");if(!a)return;
     var action=a.dataset.action,id=a.dataset.id;
     if(action==="open-settings"){setView("settings");return;}
+    if(action==="section-up"){moveSection(id,-1);return;}
+    if(action==="section-down"){moveSection(id,1);return;}
+    if(action==="reading-mode"){readingQuiet=!readingQuiet;render();return;}
     if(action==="open-focus"){view="focus";render();return;}
     if(action==="focus-start"){startFocus();return;}
     if(action==="focus-pause"){pauseFocus();return;}
@@ -721,6 +741,7 @@
   };
   window.handleBack=function(){
     if(view==="audio-manager"){view="settings";render();return;}
+    if(view==="recent"){view="home";render();return;}
     if(view==="focus"){view="home";render();return;}
     if(view==="recent"){view="home";render();return;}
     if(view==="audio"){if(window.SakinahNative)window.SakinahNative.stopAudio();view="adhkar";render();return;}
