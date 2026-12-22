@@ -22,6 +22,9 @@ public class QuranPlaybackService extends Service {
     public static final String ACTION_TOGGLE = "com.sakinah.app.TOGGLE";
     public static final String ACTION_STOP = "com.sakinah.app.STOP";
     public static final String ACTION_REPEAT = "com.sakinah.app.REPEAT";
+    public static final String ACTION_NEXT = "com.sakinah.app.NEXT";
+    public static final String ACTION_PREVIOUS = "com.sakinah.app.PREVIOUS";
+    public static final String ACTION_VOLUME = "com.sakinah.app.VOLUME";
     private static final String CHANNEL = "sakinah_audio";
     private static final int NOTIFICATION_ID = 902;
 
@@ -30,6 +33,10 @@ public class QuranPlaybackService extends Service {
     private String title = "تلاوة قرآنية";
     private String artist = "سكينة";
     private String source = "";
+    private java.util.ArrayList<String> queueUrls = new java.util.ArrayList<>();
+    private java.util.ArrayList<String> queueTitles = new java.util.ArrayList<>();
+    private int queueIndex = 0;
+    private float volume = 1.0f;
     private boolean repeat = false;
     private boolean prepared = false;
 
@@ -43,6 +50,8 @@ public class QuranPlaybackService extends Service {
             @Override public void onPlay() { resumePlayback(); }
             @Override public void onPause() { pausePlayback(); }
             @Override public void onStop() { stopPlayback(true); }
+            @Override public void onSkipToNext() { skipTo(queueIndex + 1); }
+            @Override public void onSkipToPrevious() { skipTo(queueIndex - 1); }
         });
         session.setActive(true);
     }
@@ -53,7 +62,18 @@ public class QuranPlaybackService extends Service {
         if (ACTION_PLAY.equals(action)) {
             title = intent.getStringExtra("title") == null ? "تلاوة قرآنية" : intent.getStringExtra("title");
             artist = intent.getStringExtra("artist") == null ? "سكينة" : intent.getStringExtra("artist");
-            source = intent.getStringExtra("url") == null ? "" : intent.getStringExtra("url");
+            queueUrls = intent.getStringArrayListExtra("queueUrls");
+            queueTitles = intent.getStringArrayListExtra("queueTitles");
+            if (queueUrls == null) queueUrls = new java.util.ArrayList<>();
+            if (queueTitles == null) queueTitles = new java.util.ArrayList<>();
+            queueIndex = intent.getIntExtra("queueIndex", 0);
+            if (!queueUrls.isEmpty()) {
+                queueIndex = Math.max(0, Math.min(queueIndex, queueUrls.size() - 1));
+                source = queueUrls.get(queueIndex);
+                if (queueIndex < queueTitles.size()) title = queueTitles.get(queueIndex);
+            } else {
+                source = intent.getStringExtra("url") == null ? "" : intent.getStringExtra("url");
+            }
             startForeground(NOTIFICATION_ID, buildNotification());
             preparePlayback();
         } else if (ACTION_PAUSE.equals(action)) {
@@ -69,6 +89,13 @@ public class QuranPlaybackService extends Service {
             repeat = intent.getBooleanExtra("repeat", false);
             if (player != null) player.setLooping(repeat);
             updateNotification();
+        } else if (ACTION_NEXT.equals(action)) {
+            skipTo(queueIndex + 1);
+        } else if (ACTION_PREVIOUS.equals(action)) {
+            skipTo(queueIndex - 1);
+        } else if (ACTION_VOLUME.equals(action)) {
+            volume = Math.max(0f, Math.min(1f, intent.getFloatExtra("volume", 1f)));
+            applyVolume();
         } else if (ACTION_STOP.equals(action)) {
             stopPlayback(true);
         }
@@ -85,6 +112,7 @@ public class QuranPlaybackService extends Service {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             player.setWakeMode(getApplicationContext(), android.os.PowerManager.PARTIAL_WAKE_LOCK);
             player.setLooping(repeat);
+            player.setVolume(volume, volume);
             player.setOnPreparedListener(mp -> {
                 prepared = true;
                 mp.start();
@@ -92,8 +120,13 @@ public class QuranPlaybackService extends Service {
                 updateNotification();
             });
             player.setOnCompletionListener(mp -> {
-                updateState(PlaybackState.STATE_STOPPED);
-                if (!repeat) {
+                if (!repeat && queueIndex + 1 < queueUrls.size()) {
+                    queueIndex++;
+                    source = queueUrls.get(queueIndex);
+                    if (queueIndex < queueTitles.size()) title = queueTitles.get(queueIndex);
+                    preparePlayback();
+                } else {
+                    updateState(PlaybackState.STATE_STOPPED);
                     stopForeground(true);
                     stopSelf();
                 }
@@ -111,6 +144,22 @@ public class QuranPlaybackService extends Service {
         } catch (Exception e) {
             stopForeground(true);
             stopSelf();
+        }
+    }
+
+    private void skipTo(int index) {
+        if (queueUrls == null || queueUrls.isEmpty()) return;
+        if (index < 0 || index >= queueUrls.size()) return;
+        queueIndex = index;
+        source = queueUrls.get(queueIndex);
+        if (queueIndex < queueTitles.size()) title = queueTitles.get(queueIndex);
+        startForeground(NOTIFICATION_ID, buildNotification());
+        preparePlayback();
+    }
+
+    private void applyVolume() {
+        if (player != null) {
+            try { player.setVolume(volume, volume); } catch (Exception ignored) { }
         }
     }
 
@@ -152,7 +201,8 @@ public class QuranPlaybackService extends Service {
             try { position = player.getCurrentPosition(); } catch (Exception ignored) { }
         }
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
-                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
+                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP
+                | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions)
                 .setState(state, position, state == PlaybackState.STATE_PLAYING ? 1f : 0f,
@@ -199,12 +249,15 @@ public class QuranPlaybackService extends Service {
                         playing ? "إيقاف مؤقت" : "استئناف",
                         serviceIntent(ACTION_TOGGLE, 904)).build())
                 .addAction(new Notification.Action.Builder(
+                        android.R.drawable.ic_media_next, "التالي",
+                        serviceIntent(ACTION_NEXT, 906)).build())
+                .addAction(new Notification.Action.Builder(
                         android.R.drawable.ic_menu_close_clear_cancel, "إيقاف",
                         serviceIntent(ACTION_STOP, 905)).build());
         if (Build.VERSION.SDK_INT >= 21) {
             b.setStyle(new Notification.MediaStyle()
                     .setMediaSession(session.getSessionToken())
-                    .setShowActionsInCompactView(0, 1));
+                    .setShowActionsInCompactView(0, 1, 2));
         }
         return b.build();
     }
