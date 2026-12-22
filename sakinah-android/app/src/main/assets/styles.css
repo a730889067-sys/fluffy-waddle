@@ -129,3 +129,14 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 
 .adhkar-row.is-complete{border-color:rgba(140,198,166,.38);background:linear-gradient(120deg,rgba(140,198,166,.08),var(--panel))}
 .adhkar-row.is-complete .adhkar-index{background:rgba(140,198,166,.16);color:var(--good)}
+
+.reorder-actions{display:flex;gap:6px}
+.reorder-actions .quiet-btn{padding:6px 12px;min-width:38px}
+.reorder-actions .quiet-btn:disabled{opacity:.28}
+.reading-quiet .topbar,.reading-quiet .date-strip,.reading-quiet .bottom-nav{display:none}
+.reading-quiet .app-shell{padding-top:8px;padding-bottom:18px;max-width:720px}
+.reading-quiet .detail-card .reference,.reading-quiet .detail-card .note,
+.reading-quiet .detail-card .counter-box,.reading-quiet .detail-card .actions-row{display:none}
+.reading-quiet .detail-card{border:0;background:transparent;box-shadow:none;padding:18px 8px}
+.reading-quiet .dhikr-text{font-size:calc(25px * var(--text-scale,1));line-height:2.25;padding:35px 10px}
+.reading-quiet .back-row{justify-content:space-between}
