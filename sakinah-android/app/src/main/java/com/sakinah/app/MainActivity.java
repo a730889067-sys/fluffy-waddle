@@ -214,6 +214,35 @@ public class MainActivity extends Activity {
             intent.putExtra("vibration", false);
             sendBroadcast(intent);
         }
+        @JavascriptInterface public void playAudioQueue(String urlsJson, String titlesJson, int startIndex, String artist) {
+            runOnUiThread(() -> {
+                try {
+                    org.json.JSONArray urls = new org.json.JSONArray(urlsJson);
+                    org.json.JSONArray titles = new org.json.JSONArray(titlesJson);
+                    java.util.ArrayList<String> queueUrls = new java.util.ArrayList<>();
+                    java.util.ArrayList<String> queueTitles = new java.util.ArrayList<>();
+                    for (int i = 0; i < urls.length(); i++) queueUrls.add(urls.getString(i));
+                    for (int i = 0; i < titles.length(); i++) queueTitles.add(titles.getString(i));
+                    if (queueUrls.isEmpty()) return;
+                    Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class);
+                    intent.setAction(QuranPlaybackService.ACTION_PLAY);
+                    intent.putStringArrayListExtra("queueUrls", queueUrls);
+                    intent.putStringArrayListExtra("queueTitles", queueTitles);
+                    intent.putExtra("queueIndex", Math.max(0, Math.min(startIndex, queueUrls.size() - 1)));
+                    intent.putExtra("artist", artist);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                    else startService(intent);
+                } catch (Exception e) {
+                    callJs("window.onAudioPlaybackError && window.onAudioPlaybackError()");
+                }
+            });
+        }
+        @JavascriptInterface public void setAudioVolume(float volume) {
+            Intent intent = new Intent(MainActivity.this, QuranPlaybackService.class);
+            intent.setAction(QuranPlaybackService.ACTION_VOLUME);
+            intent.putExtra("volume", Math.max(0f, Math.min(1f, volume)));
+            startService(intent);
+        }
         @JavascriptInterface public void playAudio(String url, String title, String artist) {
             runOnUiThread(() -> {
                 try {
