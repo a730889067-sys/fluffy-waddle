@@ -424,9 +424,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void clearReminders() {
-            ReminderScheduler.cancelDaily(MainActivity.this, "morning");
-            ReminderScheduler.cancelDaily(MainActivity.this, "evening");
-            ReminderScheduler.prefs(MainActivity.this).edit().clear().apply();
+            ReminderScheduler.cancelAll(MainActivity.this);
         }
         @JavascriptInterface public int clearAudioFiles() {
             try {
