@@ -22,7 +22,7 @@
   }
   var state = loadState();
   var view = "home", sectionId = null, addOpen = false;
-  var readIds = [], readIndex = 0, readPart = 0, readTitle = "الأذكار", returnView = "adhkar";
+  var readIds = [], readIndex = 0, readingPeriod = null, readTitle = "الأذكار", returnView = "adhkar";
   var selectedTasbih = "tasbih", toastTimer = null;
 
   var MORNING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","morning_protection","great_dhikr"];
@@ -176,56 +176,50 @@
     return html;
   }
 
-  function getTextPages(text) {
-    var paragraphs = String(text || "").split(/\n+/);
-    var pages = [], current = "";
-    paragraphs.forEach(function (paragraph) {
-      var words = paragraph.trim().split(/\s+/).filter(Boolean);
-      words.forEach(function (word) {
-        if (!current) current = word;
-        else if ((current + " " + word).length > 225) { pages.push(current); current = word; }
-        else current += " " + word;
-      });
-      if (current && paragraph !== paragraphs[paragraphs.length-1]) { pages.push(current); current = ""; }
-    });
-    if (current) pages.push(current);
-    return pages.length ? pages : [""];
-  }
   function currentItem() { return itemById(readIds[readIndex]); }
+  function currentItemText(item) {
+    if (!item) return "";
+    if (item.id === "morning") {
+      if (readingPeriod === "evening") return item.eveningText || item.text || "";
+      if (readingPeriod === "morning") return item.morningText || item.text || "";
+    }
+    return item.text || "";
+  }
   function fitReaderText() {
     var el = document.getElementById("reader-text");
     var box = document.querySelector(".reader-text-wrap");
     if (!el || !box) return;
     var size = 23;
     el.style.fontSize = size + "px";
-    while ((el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1) && size > 13) {
+    el.style.lineHeight = "1.65";
+    while ((el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1) && size > 8) {
       size -= 1;
       el.style.fontSize = size + "px";
+      el.style.lineHeight = size <= 13 ? "1.2" : (size <= 16 ? "1.35" : "1.5");
     }
   }
   function renderDetail() {
     var item = currentItem();
     if (!item) return renderAdhkar();
-    var pages = getTextPages(item.text);
-    if (readPart >= pages.length) readPart = 0;
+    var text = currentItemText(item);
+    var displayTitle = item.id === "morning" && readingPeriod === "evening"
+      ? "أمسينا وأمسى الملك لله"
+      : (item.id === "morning" && readingPeriod === "morning" ? "أصبحنا وأصبح الملك لله" : item.title);
     var n = count(item), t = target(item);
     var done = n >= t;
     var pct = Math.min(100,Math.round(n/t*100));
     var footer = '<div class="reader-footer"><strong>دعاء لأهل غزة:</strong> اللهم احفظ أهل غزة، وارحم شهداءهم، واشف جرحاهم، وفك كربهم، وأطعم جائعهم، وآمِن خائفهم، واجبر قلوبهم.<br><strong>' + esc(window.APP_META.closingNote || "لا تنسونا من خالص دعائكم") + '</strong></div>';
-    var action = readPart < pages.length - 1 ? "reader-page-next" : "complete-read";
-    var label = readPart < pages.length - 1 ? "متابعة النص" : "سجّلت الذكر";
-    return '<section class="reader-card"><div class="reader-top"><strong>' + esc(item.title) + '</strong><small>' + esc(item.time || "ذكر") + '</small></div>' +
+    return '<section class="reader-card"><div class="reader-top"><strong>' + esc(displayTitle) + '</strong><small>' + esc(item.time || "ذكر") + '</small></div>' +
       '<div class="reader-meta"><span>' + esc(readTitle) + '</span><span>' + n + ' / ' + t + '</span></div><div class="reader-progress"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="reader-text-wrap"><div id="reader-text" class="reader-text">' + esc(pages[readPart]) + '</div></div>' +
-      (pages.length > 1 ? '<div class="reader-part">الجزء ' + (readPart+1) + ' من ' + pages.length + '</div>' : '') +
+      '<div class="reader-text-wrap"><div id="reader-text" class="reader-text">' + esc(text) + '</div></div>' +
       footer +
-      '<div class="reader-controls"><button class="primary-button" type="button" data-action="' + action + '">' + label + '</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>الذكر التالي</button></div></section>';
+      '<div class="reader-controls"><button class="primary-button" type="button" data-action="complete-read">سجّلت الذكر</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>الذكر التالي</button></div></section>';
   }
-  function openList(items,title,backTo) {
+  function openList(items,title,backTo,period) {
     readIds = items.map(function (x) { return typeof x === "string" ? x : x.id; });
     readIds = readIds.filter(function (id) { return !!itemById(id); });
     readIndex = 0;
-    readPart = 0;
+    readingPeriod = period || null;
     readTitle = title || "الأذكار";
     returnView = backTo || "adhkar";
     view = "detail";
@@ -237,13 +231,11 @@
     var custom = state.customAdhkar.filter(function (x) { return x.period === period || x.period === "both"; }).map(function (x) { return x.id; });
     var list = ids.concat(custom).filter(function (id,index,a) { return a.indexOf(id) === index && itemById(id); });
     if (!list.length) { toast("لا توجد أذكار لهذا الورد"); return; }
-    openList(list,period === "morning" ? "ورد الصباح" : "ورد المساء","home");
+    openList(list,period === "morning" ? "ورد الصباح" : "ورد المساء","home",period);
   }
   function completeRead() {
     var item = currentItem();
     if (!item) return;
-    var pages = getTextPages(item.text);
-    if (readPart < pages.length - 1) { readPart++; render(); return; }
     var n = count(item), t = target(item);
     if (n < t) {
       state.counts[item.id] = n + 1;
@@ -253,7 +245,6 @@
       if (state.counts[item.id] >= t) toast("اكتمل العدد. اضغط «الذكر التالي».");
       else toast("تم تسجيل العدد. أكمل الذكر.");
     } else toast("اكتمل العدد بالفعل.");
-    readPart = 0;
     render();
   }
   function nextItem() {
@@ -261,7 +252,6 @@
     if (!item || count(item) < target(item)) return;
     if (readIndex < readIds.length - 1) {
       readIndex++;
-      readPart = 0;
       render();
     } else {
       view = returnView;
@@ -454,7 +444,6 @@
     if (action === "toggle-add") { addOpen = !addOpen; render(); return; }
     if (action === "close-add") { addOpen = false; render(); return; }
     if (action === "locate") { locate(); return; }
-    if (action === "reader-page-next") { readPart++; render(); return; }
     if (action === "complete-read") { completeRead(); return; }
     if (action === "next-item") { nextItem(); return; }
     if (action === "tasbih-select") { selectedTasbih = button.getAttribute("data-id"); render(); return; }
