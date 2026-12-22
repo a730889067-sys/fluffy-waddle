@@ -249,6 +249,9 @@ public class QuranPlaybackService extends Service {
                         playing ? "إيقاف مؤقت" : "استئناف",
                         serviceIntent(ACTION_TOGGLE, 904)).build())
                 .addAction(new Notification.Action.Builder(
+                        android.R.drawable.ic_media_previous, "السابق",
+                        serviceIntent(ACTION_PREVIOUS, 907)).build())
+                .addAction(new Notification.Action.Builder(
                         android.R.drawable.ic_media_next, "التالي",
                         serviceIntent(ACTION_NEXT, 906)).build())
                 .addAction(new Notification.Action.Builder(
