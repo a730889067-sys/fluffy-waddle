@@ -79,3 +79,11 @@ audio{accent-color:var(--gold);background:var(--panel2);border-radius:12px}
 .search-input{width:100%;margin:0 0 12px;padding:13px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);outline:none;font-size:13px}
 .search-input::placeholder{color:var(--muted)}
 .search-input:focus{border-color:var(--gold)}
+
+.goal-line{display:flex;justify-content:space-between;align-items:center;color:var(--gold-soft);font-size:12px;margin:9px 0 5px}
+.week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;align-items:end;height:116px;padding-top:8px}
+.bar-day{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;font-size:9px;color:var(--muted)}
+.bar-track{height:72px;width:100%;max-width:24px;background:var(--panel2);border-radius:8px;display:flex;align-items:end;overflow:hidden}
+.bar-fill{width:100%;background:linear-gradient(180deg,#efd9a8,#bf9350);border-radius:8px}
+.bar-day b{font-size:9px;color:var(--text)}
+.setting-row input[type=number]{width:90px;max-width:45%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px}
