@@ -6,6 +6,8 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -204,6 +206,17 @@ public class MainActivity extends Activity {
                     else v.vibrate(Math.max(10, Math.min(ms, 150)));
                 }
             } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void copyText(String text) {
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("ذكر من سكينة", text));
+                    Toast.makeText(MainActivity.this, "تم نسخ النص", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر نسخ النص", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
         @JavascriptInterface public void shareText(String title, String text) {
             runOnUiThread(() -> {
