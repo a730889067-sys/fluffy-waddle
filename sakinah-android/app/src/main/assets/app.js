@@ -131,7 +131,7 @@
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove("show");},2200);
   }
   function applyTheme() {
-    document.body.classList.remove("theme-light","theme-sage","theme-sand","wallpaper-geometry","wallpaper-kaaba","wallpaper-nature","reader-sans","one-handed","reduce-motion","welcome-mode");
+    document.body.classList.remove("theme-light","theme-sage","theme-sand","wallpaper-geometry","wallpaper-kaaba","wallpaper-mosque","wallpaper-nature","reader-sans","one-handed","reduce-motion","welcome-mode");
     if(state.theme==="light") document.body.classList.add("theme-light");
     if(state.theme==="sage") document.body.classList.add("theme-sage");
     if(state.theme==="sand") document.body.classList.add("theme-sand");
@@ -278,7 +278,7 @@
     var html='<div class="section-heading"><h2>الإعدادات</h2><span>تخصيص سكينة</span></div>';
     html+='<section class="simple-panel"><h3>المظهر والقراءة</h3>';
     html+='<div class="setting-row"><div><strong>ألوان التطبيق</strong><small>هوية كحلية وذهبية مع خيارات مريحة</small></div><select id="theme-select"><option value="navy" '+(state.theme==="navy"?"selected":"")+'>كحلي وذهبي</option><option value="light" '+(state.theme==="light"?"selected":"")+'>فاتح وعاجي</option><option value="sage" '+(state.theme==="sage"?"selected":"")+'>أخضر هادئ</option><option value="sand" '+(state.theme==="sand"?"selected":"")+'>رملي</option></select></div>';
-    html+='<div class="setting-row"><div><strong>خلفية الشاشة</strong><small>زخرفة هندسية أو ألوان هادئة</small></div><select id="wallpaper-select"><option value="geometry" '+(state.wallpaper==="geometry"?"selected":"")+'>هندسية إسلامية</option><option value="kaaba" '+(state.wallpaper==="kaaba"?"selected":"")+'>كحلي وذهبي هادئ</option><option value="nature" '+(state.wallpaper==="nature"?"selected":"")+'>طبيعة هادئة</option></select></div>';
+    html+='<div class="setting-row"><div><strong>خلفية الشاشة</strong><small>زخرفة هندسية أو ألوان هادئة</small></div><select id="wallpaper-select"><option value="geometry" '+(state.wallpaper==="geometry"?"selected":"")+'>هندسية إسلامية</option><option value="kaaba" '+(state.wallpaper==="kaaba"?"selected":"")+'>الكعبة</option><option value="mosque" '+(state.wallpaper==="mosque"?"selected":"")+'>المسجد</option><option value="nature" '+(state.wallpaper==="nature"?"selected":"")+'>طبيعة هادئة</option></select></div>';
     html+='<div class="setting-row"><div><strong>الخط العربي</strong></div><select id="font-family"><option value="naskh" '+(state.fontFamily==="naskh"?"selected":"")+'>نسخي</option><option value="sans" '+(state.fontFamily==="sans"?"selected":"")+'>واضح مبسط</option></select></div>';
     html+='<div class="setting-row"><div><strong>حجم خط الذكر</strong></div><input id="font-size" type="range" min="0.85" max="1.5" step="0.05" value="'+state.textScale+'"></div>';
     html+='<div class="setting-row"><div><strong>تباعد الأسطر</strong></div><input id="line-spacing" type="range" min="1.7" max="2.8" step="0.1" value="'+state.lineSpacing+'"></div>';
