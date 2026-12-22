@@ -39,8 +39,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core
-          python -m pip install --quiet pillow arabic-reshaper python-bidi
-          python sakinah-android/tools/create_icon.py
+          python -m venv /tmp/icon-env
+          /tmp/icon-env/bin/pip install --quiet pillow arabic-reshaper python-bidi
+          /tmp/icon-env/bin/python sakinah-android/tools/create_icon.py
 
       - name: Build debug APK
         working-directory: sakinah-android
