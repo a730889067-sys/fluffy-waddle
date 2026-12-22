@@ -180,23 +180,13 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void scheduleFocusTimer(long delayMs) {
             try {
-                Intent intent = new Intent(MainActivity.this, TimerReceiver.class);
-                PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, 992, intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
-                if (alarms != null) alarms.set(AlarmManager.RTC_WAKEUP,
-                        System.currentTimeMillis() + Math.max(1000L, delayMs), pi);
-            } catch (Exception e) { callJs("window.onTimerError && window.onTimerError()"); }
+                FocusTimerScheduler.schedule(MainActivity.this, delayMs);
+            } catch (Exception e) {
+                callJs("window.onTimerError && window.onTimerError()");
+            }
         }
         @JavascriptInterface public void cancelFocusTimer() {
-            Intent intent = new Intent(MainActivity.this, TimerReceiver.class);
-            PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this, 992, intent,
-                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
-            if (pi != null) {
-                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
-                if (alarms != null) alarms.cancel(pi);
-                pi.cancel();
-            }
+            FocusTimerScheduler.cancel(MainActivity.this);
         }
         @JavascriptInterface public void setQuietHours(boolean enabled, String start, String end) {
             getSharedPreferences("sakinah_native_reminders", MODE_PRIVATE).edit()
