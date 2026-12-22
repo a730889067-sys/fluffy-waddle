@@ -413,7 +413,7 @@ public class MainActivity extends Activity {
             try {
                 android.content.SharedPreferences downloads = getSharedPreferences("sakinah_audio_downloads", MODE_PRIVATE);
                 DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                for (Long id : downloads.getAll().values()) if (manager != null && id != null) manager.remove(id);
+                for (Object value : downloads.getAll().values()) if (manager != null && value instanceof Long) manager.remove((Long) value);
                 downloads.edit().clear().apply();
                 File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
                 if (dir == null || !dir.exists()) return 0;
