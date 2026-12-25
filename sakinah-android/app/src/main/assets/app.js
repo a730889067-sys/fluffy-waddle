@@ -5,7 +5,7 @@
     counts: {}, daily: {}, dailyGoal: 100, theme: "navy",
     location: null, morningReminder: false, eveningReminder: false,
     morningTime: "07:00", eveningTime: "17:00", adhanEnabled: true,
-    customAdhkar: [], targetOverrides: {}, periodProgress: {}
+    customAdhkar: [], targetOverrides: {}, periodProgress: {}, readerSessions: {}
   };
   function loadState() {
     try {
@@ -16,6 +16,7 @@
       s.customAdhkar = Array.isArray(s.customAdhkar) ? s.customAdhkar : [];
       s.targetOverrides = s.targetOverrides && typeof s.targetOverrides === "object" ? s.targetOverrides : {};
       s.periodProgress = s.periodProgress && typeof s.periodProgress === "object" ? s.periodProgress : {};
+      s.readerSessions = s.readerSessions && typeof s.readerSessions === "object" ? s.readerSessions : {};
       if (old.tasbih && !s.counts.tasbih) s.counts.tasbih = Number(old.tasbih) || 0;
       s.dailyGoal = Math.max(1, Number(s.dailyGoal) || 100);
       s.adhanEnabled = typeof s.adhanEnabled === "boolean" ? s.adhanEnabled : true;
@@ -25,7 +26,7 @@
   var state = loadState();
   var view = "home", sectionId = null, addOpen = false;
   var readIds = [], readIndex = 0, readingPeriod = null, readTitle = "الأذكار", returnView = "adhkar";
-  var selectedTasbih = "tasbih", toastTimer = null;
+  var selectedTasbih = "tasbih", toastTimer = null, readingSessionKey = null;
 
   var MORNING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","morning_protection","great_dhikr"];
   var EVENING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","evening","tasbih","tahlil","satan","great_dhikr"];
@@ -67,6 +68,16 @@
   function dayKey(date) {
     var d = date || new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function persistReaderSession() {
+    if (!readingSessionKey || view !== "detail" || !readIds.length) return;
+    if (!state.readerSessions || typeof state.readerSessions !== "object") state.readerSessions = {};
+    state.readerSessions[readingSessionKey] = {
+      ids: readIds.slice(),
+      index: readIndex,
+      date: readingPeriod ? dayKey() : null
+    };
+    save();
   }
   function target(item) { return Math.max(1, Number(state.targetOverrides[item.id]) || Number(item.target) || 1); }
   function count(item) { return Math.max(0, Number(state.counts[item.id]) || 0); }
@@ -304,12 +315,22 @@
   function openList(items,title,backTo,period) {
     readIds = items.map(function (x) { return typeof x === "string" ? x : x.id; });
     readIds = readIds.filter(function (id) { return !!itemById(id); });
-    readIndex = 0;
     readingPeriod = period || null;
     readTitle = title || "الأذكار";
     returnView = backTo || "adhkar";
+    readingSessionKey = readingPeriod ? ("period:" + readingPeriod) :
+      (sectionId ? ("section:" + sectionId) : "list:all");
+    var saved = state.readerSessions && state.readerSessions[readingSessionKey];
+    var sameList = saved && Array.isArray(saved.ids) && saved.ids.join("\u001f") === readIds.join("\u001f");
+    var sameDay = !readingPeriod || (saved && saved.date === dayKey());
+    readIndex = sameList && sameDay && Number.isInteger(Number(saved.index)) &&
+      Number(saved.index) >= 0 && Number(saved.index) < readIds.length ? Number(saved.index) : 0;
+    if (!sameList || !sameDay) {
+      if (state.readerSessions) delete state.readerSessions[readingSessionKey];
+    }
     view = "detail";
     addOpen = false;
+    persistReaderSession();
     render();
   }
   function startPeriod(period, repeat) {
@@ -319,6 +340,7 @@
     }
     if (repeat) {
       state.periodProgress[period] = {date:dayKey(),counts:{},completed:false};
+      if (state.readerSessions) delete state.readerSessions["period:" + period];
       save();
     }
     var ids = period === "morning" ? MORNING_IDS : EVENING_IDS;
@@ -343,6 +365,7 @@
       if (n + 1 >= t) toast("اكتمل العدد. اضغط «الذكر التالي».");
       else toast("تم تسجيل العدد. أكمل الذكر.");
     } else toast("اكتمل العدد بالفعل.");
+    persistReaderSession();
     render();
   }
   function nextItem() {
@@ -350,6 +373,7 @@
     if (!item || readingCount(item) < target(item)) return;
     if (readIndex < readIds.length - 1) {
       readIndex++;
+      persistReaderSession();
       render();
     } else {
       if (readingPeriod) {
@@ -358,6 +382,11 @@
         save();
       }
       var completedPeriod = readingPeriod;
+      if (readingSessionKey && state.readerSessions) {
+        delete state.readerSessions[readingSessionKey];
+        save();
+      }
+      readingSessionKey = null;
       view = returnView;
       sectionId = completedPeriod === "sleep" ? "sleep" : null;
       readingPeriod = null;
@@ -399,6 +428,7 @@
   function renderNames() {
     var names = window.ASMA_ALHUSNA || [];
     return '<div class="page-heading"><h2>أسماء الله الحسنى</h2><span class="subtle">٩٩ اسمًا</span></div>' +
+      '<p class="names-note">' + esc(window.APP_META.namesOrderNote || "التسلسل المعروض هو الأشهر تداولًا، وليس ترتيبًا لازمًا.") + '</p>' +
       '<div class="names-grid">' + names.map(function (name,index) {
         return '<div class="name-card"><span>' + formatNumber(index+1,2) + '</span><strong>' + esc(name) + '</strong></div>';
       }).join("") + '</div>';
@@ -428,9 +458,10 @@
     return '<div class="page-heading"><h2>الإعدادات</h2></div>' +
       '<section class="settings-panel"><h3>مواقيت الصلاة والأذان</h3>' + times +
       '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
-      '<div class="setting-line"><div><strong>تشغيل الأذان للصلوات الخمس</strong><small>صوت واحد، ويعمل دون إنترنت بعد حفظ الملف</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
+      '<div class="setting-line"><div><strong>الأذان والتنبيه للصلوات الخمس</strong><small>إشعار عند دخول الوقت، مع زر لتخطي صوت الأذان</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
       '<div class="setting-line"><div><strong>صوت المؤذن</strong><small>مشاري العفاسي · مدمج داخل التطبيق ويعمل دون إنترنت</small></div></div>' +
       '<button class="secondary-button full-button" type="button" data-action="test-adhan">تجربة الأذان</button>' +
+      '<button class="quiet-button full-button" style="margin-top:8px" type="button" data-action="skip-adhan">تخطي / إيقاف الأذان الحالي</button>' +
       (!exact ? '<button class="outline-button full-button" style="margin-top:9px" type="button" data-action="exact-alarms">السماح بالتنبيهات الدقيقة</button>' : '') +
       '</section>' +
       '<section class="settings-panel"><h3>مواعيد أذكار الصباح والمساء</h3>' +
@@ -439,7 +470,10 @@
       timePicker("evening","تنبيه أذكار المساء",state.eveningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه المساء</strong><input id="evening-enabled" type="checkbox" ' + (state.eveningReminder ? "checked" : "") + '></div>' +
       '<button class="primary-button full-button" type="button" data-action="save-reminders">حفظ المواعيد</button></section>' +
-      '<section class="settings-panel"><h3>الدعم</h3><button class="outline-button full-button" type="button" data-action="whatsapp">دعم التطبيق عبر واتساب</button></section>';
+      '<section class="settings-panel support-panel"><h3>الدعم والمساعدة</h3>' +
+      '<button class="support-button" type="button" data-action="whatsapp"><span class="support-icon" aria-hidden="true">✆</span>' +
+      '<span class="support-copy"><strong>تواصل مع الدعم</strong><small>اقتراح أو ملاحظة أو الإبلاغ عن مشكلة عبر واتساب</small></span>' +
+      '<span class="support-arrow" aria-hidden="true">‹</span></button></section>';
   }
 
   function renderAudio() { return ""; }
@@ -543,6 +577,7 @@
       var items = sectionId ? sectionItems(sectionId) : (window.ADHKAR || []);
       openList(items,sectionId ? "أذكار القسم" : "كل الأذكار","adhkar",sectionId === "sleep" ? "sleep" : null);
       readIndex = Math.max(0,readIds.indexOf(item.id));
+       persistReaderSession();
       render();
       return;
     }
@@ -562,6 +597,7 @@
     if (action === "close-add") { addOpen = false; render(); return; }
     if (action === "locate") { locate(); return; }
     if (action === "test-adhan") { if (window.SakinahNative && window.SakinahNative.playAdhanTest) window.SakinahNative.playAdhanTest(); return; }
+     if (action === "skip-adhan") { if (window.SakinahNative && window.SakinahNative.skipAdhan) window.SakinahNative.skipAdhan(); else toast("إيقاف الأذان متاح داخل تطبيق أندرويد."); return; }
     if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
     if (action === "whatsapp") { if (window.SakinahNative && window.SakinahNative.openWhatsAppSupport) window.SakinahNative.openWhatsAppSupport(); return; }
     if (action === "complete-read") { completeRead(); return; }
