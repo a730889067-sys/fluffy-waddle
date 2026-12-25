@@ -14,7 +14,7 @@ import android.os.IBinder;
 
 public class AdhanPlaybackService extends Service {
     static final String ACTION_PLAY = "com.sakinah.app.PLAY_ADHAN";
-    private static final String CHANNEL = "sakinah_adhan";
+    private static final String CHANNEL = "sakinah_adhan_v2";
     private static final int NOTIFICATION_ID = 930;
     private MediaPlayer player;
 
@@ -24,7 +24,11 @@ public class AdhanPlaybackService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(NOTIFICATION_ID, notification("الأذان", "سكينة • حان وقت الصلاة", true));
+        String prayerName = intent == null ? null : intent.getStringExtra("prayerName");
+        String title = prayerName == null || prayerName.trim().isEmpty()
+                ? "تجربة الأذان" : "حان الآن موعد صلاة " + prayerName;
+        startForeground(NOTIFICATION_ID,
+                notification(title, "اضغط «تخطي الأذان» لإيقاف الصوت", true));
         playBundledAdhan();
         return START_NOT_STICKY;
     }
@@ -74,8 +78,8 @@ public class AdhanPlaybackService extends Service {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) {
                 NotificationChannel ch = new NotificationChannel(CHANNEL, "أذان سكينة",
-                        NotificationManager.IMPORTANCE_LOW);
-                ch.setDescription("تشغيل الأذان المضمّن عند دخول وقت الصلاة");
+                        NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("إشعار وقت الصلاة مع زر تخطي الأذان");
                 ch.setSound(null, null);
                 ch.enableVibration(false);
                 nm.createNotificationChannel(ch);
@@ -89,9 +93,17 @@ public class AdhanPlaybackService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        return b.setSmallIcon(R.drawable.ic_notification).setContentTitle(title)
+        b.setSmallIcon(R.drawable.ic_notification).setContentTitle(title)
                 .setContentText(body).setColor(0xFFD7B36A).setContentIntent(pi)
-                .setOngoing(ongoing).setOnlyAlertOnce(true).build();
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setOngoing(ongoing).setOnlyAlertOnce(true);
+        if (ongoing) {
+            Intent skip = new Intent(this, AdhanStopReceiver.class);
+            PendingIntent skipIntent = PendingIntent.getBroadcast(this, 934, skip,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(android.R.drawable.ic_media_pause, "تخطي الأذان", skipIntent);
+        }
+        return b.build();
     }
 
     private void showPlaybackError() {
@@ -109,6 +121,7 @@ public class AdhanPlaybackService extends Service {
 
     @Override public void onDestroy() {
         releasePlayer();
+        stopForeground(true);
         super.onDestroy();
     }
 
