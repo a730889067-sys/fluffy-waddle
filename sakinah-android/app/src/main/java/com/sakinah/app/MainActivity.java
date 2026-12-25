@@ -169,6 +169,12 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(MainActivity.this, AdhanPlaybackService.class).setAction(AdhanPlaybackService.ACTION_PLAY);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent); else startService(intent);
         }
+        @JavascriptInterface public void skipAdhan() {
+            runOnUiThread(() -> {
+                boolean stopped = stopService(new Intent(MainActivity.this, AdhanPlaybackService.class));
+                Toast.makeText(MainActivity.this, stopped ? "تم تخطي الأذان" : "لا يوجد أذان يعمل الآن", Toast.LENGTH_SHORT).show();
+            });
+        }
         @JavascriptInterface public boolean canScheduleExactPrayerAlarms() {
             if (Build.VERSION.SDK_INT < 31) return true;
             AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
