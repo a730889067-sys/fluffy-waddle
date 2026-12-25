@@ -44,31 +44,33 @@ jobs:
           /tmp/icon-env/bin/pip install --quiet pillow
           /tmp/icon-env/bin/python sakinah-android/tools/create_icon.py
 
+      - name: Download bundled Adhan
+        run: |
+          mkdir -p sakinah-android/app/src/main/res/raw
+          curl --fail --location --retry 3 --connect-timeout 30 \
+            "https://download.tvquran.com/download/TvQuran.com__Athan/TvQuran.com__04.athan.mp3" \
+            --output sakinah-android/app/src/main/res/raw/adhan.mp3
+          test "$(stat -c%s sakinah-android/app/src/main/res/raw/adhan.mp3)" -gt 1000000
+          file sakinah-android/app/src/main/res/raw/adhan.mp3
+
       - name: Build debug APK
         working-directory: sakinah-android
         run: gradle :app:assembleDebug --no-daemon
 
+      - name: Verify bundled Adhan in APK
+        run: |
+          unzip -l sakinah-android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'res/raw/adhan.mp3'
+          test "$(unzip -p sakinah-android/app/build/outputs/apk/debug/app-debug.apk res/raw/adhan.mp3 | wc -c)" -gt 1000000
+
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.1.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.2.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-v1.4.1-apk
-          path: dist/sakinah-1.4.1.apk
+          name: sakinah-v1.4.2-apk
+          path: dist/sakinah-1.4.2.apk
           if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish APK release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: sakinah-v1.4.1
-          target_commitish: ${{ github.sha }}
-          name: SAKINAH 1.4.1
-          body: |
-            سكينة 1.4.1: توحيد عرض الأرقام العربية في الواجهة والعدادات وحقول الأهداف، مع ميزات الإصدار السابق.
-            هذه نسخة Debug للاختبار وليست موقعة كتطبيق إنتاج على المتجر.
-          files: dist/sakinah-1.4.1.apk
-          make_latest: true
+          retention-days: 1

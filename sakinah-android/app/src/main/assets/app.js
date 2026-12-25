@@ -424,15 +424,13 @@
   function renderSettings() {
     var rows = prayerRows();
     var times = rows.length ? '<div class="prayer-grid">' + rows.map(function (r) { return '<div class="prayer-time"><small>' + r[0] + '</small><strong>' + formatClock(r[1]) + '</strong></div>'; }).join("") + '</div>' : '<div class="empty-note">لم يتم تحديد موقع الهاتف بعد.</div>';
-    var hasAudio = window.SakinahNative && window.SakinahNative.hasAdhanAudio && window.SakinahNative.hasAdhanAudio();
-    var audioStatus = hasAudio ? 'ملف الأذان محفوظ على الجهاز ويعمل دون إنترنت.' : 'اختر ملف الأذان مرة واحدة ليعمل دون إنترنت.';
     var exact = window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms && window.SakinahNative.canScheduleExactPrayerAlarms();
     return '<div class="page-heading"><h2>الإعدادات</h2></div>' +
       '<section class="settings-panel"><h3>مواقيت الصلاة والأذان</h3>' + times +
       '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
       '<div class="setting-line"><div><strong>تشغيل الأذان للصلوات الخمس</strong><small>صوت واحد، ويعمل دون إنترنت بعد حفظ الملف</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
-      '<div class="setting-line"><div><strong>صوت الأذان</strong><small>' + audioStatus + '</small></div></div>' +
-      '<div class="button-row"><button class="secondary-button" type="button" data-action="import-adhan">اختيار ملف الأذان</button><button class="quiet-button" type="button" data-action="test-adhan" ' + (hasAudio ? "" : "disabled") + '>تجربة الصوت</button></div>' +
+      '<div class="setting-line"><div><strong>صوت المؤذن</strong><small>مشاري العفاسي · مدمج داخل التطبيق ويعمل دون إنترنت</small></div></div>' +
+      '<button class="secondary-button full-button" type="button" data-action="test-adhan">تجربة الأذان</button>' +
       (!exact ? '<button class="outline-button full-button" style="margin-top:9px" type="button" data-action="exact-alarms">السماح بالتنبيهات الدقيقة</button>' : '') +
       '</section>' +
       '<section class="settings-panel"><h3>مواعيد أذكار الصباح والمساء</h3>' +
@@ -563,7 +561,6 @@
     if (action === "toggle-add") { addOpen = !addOpen; render(); return; }
     if (action === "close-add") { addOpen = false; render(); return; }
     if (action === "locate") { locate(); return; }
-    if (action === "import-adhan") { if (window.SakinahNative && window.SakinahNative.importAdhanAudio) window.SakinahNative.importAdhanAudio(); return; }
     if (action === "test-adhan") { if (window.SakinahNative && window.SakinahNative.playAdhanTest) window.SakinahNative.playAdhanTest(); return; }
     if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
     if (action === "whatsapp") { if (window.SakinahNative && window.SakinahNative.openWhatsAppSupport) window.SakinahNative.openWhatsAppSupport(); return; }
@@ -619,7 +616,6 @@
     toast("تم تحديد موقعك تلقائيًا");
   };
   window.onNativeLocationError = function () { toast("تعذر تحديد الموقع. فعّل خدمة الموقع وإذن التطبيق ثم أعد المحاولة."); };
-  window.onAdhanImported = function (ok) { render(); toast(ok ? "تم حفظ ملف الأذان على الجهاز" : "تعذر حفظ ملف الأذان"); };
   window.onNativePermissionResult = function (granted) {
     if (!granted) toast("لم يتم السماح بالإشعارات. فعّلها من إعدادات الهاتف.");
     else { syncPeriodReminders(); syncPrayerReminders(); }
