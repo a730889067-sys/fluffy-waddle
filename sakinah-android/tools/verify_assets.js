@@ -82,6 +82,6 @@ if (!appJs.includes('data-action="skip-adhan"')) fail("Missing in-app Adhan skip
 const serviceJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
 const stopReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanStopReceiver.java"), "utf8");
 if (!serviceJava.includes("تخطي الأذان") || !stopReceiver.includes("stopService")) fail("Missing notification skip action");
-if (!appJs.includes("syncPrayerReminders") || !appJs.includes("requestNotifications")) fail("Missing prayer-time notification wiring");
+if (!appJs.includes("syncPrayerReminders") || !appJs.includes("requestNotifications") || !appJs.includes('data-action="enable-notifications"')) fail("Missing prayer-time notification wiring");
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
