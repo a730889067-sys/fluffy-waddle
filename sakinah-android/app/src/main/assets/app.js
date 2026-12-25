@@ -48,6 +48,22 @@
   function formatNumber(value, minimumDigits) {
     return new Intl.NumberFormat("ar-YE", {minimumIntegerDigits: minimumDigits || 1, maximumFractionDigits: 0}).format(Number(value) || 0);
   }
+  function parseLocalizedNumber(value) {
+    var latin = String(value == null ? "" : value)
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+      .replace(/[^0-9.\-]/g, "");
+    var parsed = Number(latin);
+    return isFinite(parsed) ? parsed : 0;
+  }
+  function localizeVisibleDigits(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    nodes.forEach(function (n) {
+      n.nodeValue = n.nodeValue.replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
+    });
+  }
   function dayKey(date) {
     var d = date || new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -225,7 +241,7 @@
     return '<form id="custom-form" class="form-panel"><h3 class="panel-title">إضافة ذكر جديد</h3>' +
       '<label for="custom-title">اسم الذكر</label><input id="custom-title" name="title" maxlength="70" required placeholder="اكتب اسم الذكر">' +
       '<label for="custom-text">نص الذكر</label><textarea id="custom-text" name="text" maxlength="5000" required placeholder="اكتب نص الذكر كاملًا"></textarea>' +
-      '<label for="custom-target">العدد المطلوب</label><input id="custom-target" name="target" type="number" min="1" max="10000" value="1" required>' +
+      '<label for="custom-target">العدد المطلوب</label><input id="custom-target" name="target" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]+" value="١" required>' +
       '<input id="custom-kind" name="kind" type="hidden" value="' + (view === "tasbih" ? "tasbih" : "adhkar") + '" />' +
       '<label for="custom-period">التوقيت</label><select id="custom-period" name="period"><option value="both">الصباح والمساء</option><option value="morning">الصباح فقط</option><option value="evening">المساء فقط</option><option value="any">دون وقت محدد</option></select>' +
       '<div class="button-row"><button class="primary-button" type="submit">حفظ الذكر</button><button class="quiet-button" type="button" data-action="close-add">إلغاء</button></div></form>';
@@ -368,7 +384,7 @@
       '<div class="counter-name">' + esc(item.text) + '</div><div class="counter-number">' + formatNumber(n) + '</div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
       '<div class="counter-sub">الهدف ' + formatNumber(t) + ' · المتبقي ' + formatNumber(Math.max(0,t-n)) + '</div><button class="counter-tap" type="button" data-action="tasbih-hit">اضغط للتسبيح</button>' +
       '<div class="button-row" style="margin-top:10px"><button class="quiet-button" type="button" data-action="tasbih-undo">تراجع</button><button class="quiet-button" type="button" data-action="tasbih-reset">تصفير هذا الذكر</button></div>' +
-      '<div class="setting-line" style="margin-top:8px"><strong>تعديل الهدف</strong><input id="tasbih-target" type="number" min="1" max="10000" value="' + t + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' + footer;
+      '<div class="setting-line" style="margin-top:8px"><strong>تعديل الهدف</strong><input id="tasbih-target" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]+" value="' + formatNumber(t) + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' + footer;
   }
 
   function lastSevenDays() {
@@ -401,7 +417,7 @@
     var pct = Math.min(100,Math.round(today/goal*100));
     return '<div class="page-heading"><h2>الإحصاءات</h2><span class="subtle">الهدف والنشاط الأسبوعي فقط</span></div>' +
       '<section class="panel"><div class="subtle">هدفك اليومي</div><div class="goal-number">' + formatNumber(today) + ' <span class="subtle">/ ' + formatNumber(goal) + '</span></div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="setting-line"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="number" min="1" max="10000" value="' + goal + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' +
+      '<div class="setting-line"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]+" value="' + formatNumber(goal) + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' +
       '<section class="panel"><h3 class="panel-title">نشاط آخر 7 أيام</h3><div class="activity-grid">' + bars + '</div><div class="location-line"><span>مجموع الأسبوع</span><strong>' + formatNumber(total) + '</strong></div></section>';
   }
 
@@ -450,6 +466,7 @@
     else if (view === "stats") screen.innerHTML = renderStats();
     else if (view === "settings") screen.innerHTML = renderSettings();
     else screen.innerHTML = renderHome();
+    localizeVisibleDigits(screen);
     document.querySelectorAll("[data-nav]").forEach(function (b) { b.classList.toggle("active",b.getAttribute("data-nav") === view); });
     if (reader) requestAnimationFrame(fitReaderText);
   }
@@ -572,9 +589,9 @@
       toast(el.checked ? "تم تفعيل الأذان" : "تم إيقاف الأذان");
       return;
     }
-    if (el.id === "daily-goal") { state.dailyGoal = Math.max(1,Math.min(10000,Number(el.value)||100)); save(); render(); return; }
+    if (el.id === "daily-goal") { state.dailyGoal = Math.max(1,Math.min(10000,parseLocalizedNumber(el.value)||100)); save(); render(); return; }
     if (el.id === "tasbih-target") {
-      state.targetOverrides[selectedTasbih] = Math.max(1,Math.min(10000,Number(el.value)||1));
+      state.targetOverrides[selectedTasbih] = Math.max(1,Math.min(10000,parseLocalizedNumber(el.value)||1));
       save(); render(); return;
     }
   }
@@ -584,7 +601,7 @@
     var form = event.target;
     var title = form.elements.title.value.trim();
     var text = form.elements.text.value.trim();
-    var amount = Math.max(1,Math.min(10000,Number(form.elements.target.value)||1));
+    var amount = Math.max(1,Math.min(10000,parseLocalizedNumber(form.elements.target.value)||1));
     var kind = form.elements.kind.value, period = form.elements.period.value;
     if (!title || !text) { toast("اكتب اسم الذكر ونصه كاملًا"); return; }
     var id = "custom-" + Date.now();

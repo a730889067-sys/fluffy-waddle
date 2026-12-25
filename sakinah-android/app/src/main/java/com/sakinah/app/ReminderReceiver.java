@@ -101,7 +101,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setPriority(Notification.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent)
-                .addAction(android.R.drawable.ic_popup_reminder, "تذكير بعد 10 دقائق", snoozeIntent)
+                .addAction(android.R.drawable.ic_popup_reminder, "تذكير بعد ١٠ دقائق", snoozeIntent)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إغلاق", dismissIntent)
                 .build();
         if (Build.VERSION.SDK_INT < 26) {

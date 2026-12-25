@@ -59,6 +59,7 @@ if (!morning || !morning.text.startsWith("أصبحنا وأصبح الملك ل�
 if (!evening || !evening.text.startsWith("أمسينا وأمسى الملك لله") || /…|\.\.\./.test(evening.text)) fail("Evening form must be complete and contain no ellipses");
 if (!appJs.includes("periodProgress") || !appJs.includes("data-repeat-period")) fail("Missing separate morning/evening completion state");
 if (!appJs.includes("function formatTime12") || !appJs.includes("function timePicker")) fail("Missing 12-hour time display");
+if (!appJs.includes("function localizeVisibleDigits") || !appJs.includes("function parseLocalizedNumber")) fail("Missing Arabic digit rendering/input support");
 if (appJs.includes("مرتبة حسب الملف")) fail("Unwanted source-ordering label remains");
 if (!appJs.includes("window.SakinahNative.setPrayerAdhan")) fail("Missing local prayer alarm bridge");
 if (!appJs.includes("data-nav=\"asma\"")) fail("Missing Asma home button");

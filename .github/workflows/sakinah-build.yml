@@ -51,24 +51,24 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.0.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.1.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-v1.4.0-apk
-          path: dist/sakinah-1.4.0.apk
+          name: sakinah-v1.4.1-apk
+          path: dist/sakinah-1.4.1.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sakinah-v1.4.0
+          tag_name: sakinah-v1.4.1
           target_commitish: ${{ github.sha }}
-          name: SAKINAH 1.4.0
+          name: SAKINAH 1.4.1
           body: |
-            سكينة 1.4.0: واجهة عربية مبسطة، أسماء الله الحسنى، مواقيت الصلاة بطريقة اليمن، وجدولة الأذان المحلي. يجب استيراد ملف الأذان مرة واحدة من الهاتف.
+            سكينة 1.4.1: توحيد عرض الأرقام العربية في الواجهة والعدادات وحقول الأهداف، مع ميزات الإصدار السابق.
             هذه نسخة Debug للاختبار وليست موقعة كتطبيق إنتاج على المتجر.
-          files: dist/sakinah-1.4.0.apk
+          files: dist/sakinah-1.4.1.apk
           make_latest: true
