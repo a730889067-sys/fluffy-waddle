@@ -460,7 +460,8 @@
       '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
       '<div class="setting-line"><div><strong>الأذان والتنبيه للصلوات الخمس</strong><small>إشعار عند دخول الوقت، مع زر لتخطي صوت الأذان</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
       '<div class="setting-line"><div><strong>صوت المؤذن</strong><small>مشاري العفاسي · مدمج داخل التطبيق ويعمل دون إنترنت</small></div></div>' +
-      '<button class="secondary-button full-button" type="button" data-action="test-adhan">تجربة الأذان</button>' +
+      '<button class="outline-button full-button" type="button" data-action="enable-notifications">السماح بإشعارات الصلاة</button>' +
+      '<button class="secondary-button full-button" style="margin-top:8px" type="button" data-action="test-adhan">تجربة الأذان</button>' +
       '<button class="quiet-button full-button" style="margin-top:8px" type="button" data-action="skip-adhan">تخطي / إيقاف الأذان الحالي</button>' +
       (!exact ? '<button class="outline-button full-button" style="margin-top:9px" type="button" data-action="exact-alarms">السماح بالتنبيهات الدقيقة</button>' : '') +
       '</section>' +
@@ -596,6 +597,7 @@
     if (action === "toggle-add") { addOpen = !addOpen; render(); return; }
     if (action === "close-add") { addOpen = false; render(); return; }
     if (action === "locate") { locate(); return; }
+    if (action === "enable-notifications") { askNotifications(); return; }
     if (action === "test-adhan") { if (window.SakinahNative && window.SakinahNative.playAdhanTest) window.SakinahNative.playAdhanTest(); return; }
      if (action === "skip-adhan") { if (window.SakinahNative && window.SakinahNative.skipAdhan) window.SakinahNative.skipAdhan(); else toast("إيقاف الأذان متاح داخل تطبيق أندرويد."); return; }
     if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
