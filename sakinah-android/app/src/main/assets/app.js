@@ -2,9 +2,9 @@
   "use strict";
   var KEY = "sakinah_state_v1";
   var DEFAULTS = {
-    counts: {}, daily: {}, dailyGoal: 100, theme: "navy", hijriOffset: 0,
+    counts: {}, daily: {}, dailyGoal: 100, theme: "navy",
     location: null, morningReminder: false, eveningReminder: false,
-    morningTime: "07:00", eveningTime: "17:00", prayerNotifications: false,
+    morningTime: "07:00", eveningTime: "17:00", adhanEnabled: true,
     customAdhkar: [], targetOverrides: {}, periodProgress: {}
   };
   function loadState() {
@@ -18,6 +18,7 @@
       s.periodProgress = s.periodProgress && typeof s.periodProgress === "object" ? s.periodProgress : {};
       if (old.tasbih && !s.counts.tasbih) s.counts.tasbih = Number(old.tasbih) || 0;
       s.dailyGoal = Math.max(1, Number(s.dailyGoal) || 100);
+      s.adhanEnabled = typeof s.adhanEnabled === "boolean" ? s.adhanEnabled : true;
       return s;
     } catch (e) { return Object.assign({}, DEFAULTS); }
   }
@@ -43,6 +44,9 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+  function formatNumber(value, minimumDigits) {
+    return new Intl.NumberFormat("ar-YE", {minimumIntegerDigits: minimumDigits || 1, maximumFractionDigits: 0}).format(Number(value) || 0);
   }
   function dayKey(date) {
     var d = date || new Date();
@@ -98,7 +102,7 @@
     var h = document.getElementById("hijri-date");
     if (g) g.textContent = new Intl.DateTimeFormat("ar-YE", {weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
     if (h) {
-      var adjusted = new Date(now.getFullYear(),now.getMonth(),now.getDate() + (Number(state.hijriOffset) || 0));
+      var adjusted = new Date(now.getFullYear(),now.getMonth(),now.getDate());
       try { h.textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(adjusted) + " هـ"; }
       catch (e) {
         try { h.textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(adjusted) + " هـ"; }
@@ -129,15 +133,15 @@
     }
     var sunrise = noon - hourAngle(-0.833);
     var sunset = noon + hourAngle(-0.833);
-    var fajr = noon - hourAngle(-18);
-    var isha = noon + hourAngle(-17);
+    var fajr = noon - hourAngle(-18.1);
+    var isha = noon + hourAngle(-16.1);
     var diff = Math.abs(lat - dec);
-    var asrAltitude = -Math.atan(1 / (1 + Math.tan(diff))) * 180 / Math.PI;
-    return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.03,asr:noon+hourAngle(asrAltitude),maghrib:sunset,isha:isha};
+    var asrAltitude = Math.atan(1 / (1 + Math.tan(diff))) * 180 / Math.PI;
+    return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.15,asr:noon+hourAngle(asrAltitude)-1/60,maghrib:sunset+7/60,isha:isha-1/60};
   }
   function format24Clock(hours) {
     hours = ((hours % 24) + 24) % 24;
-    var h = Math.floor(hours), m = Math.round((hours-h)*60);
+    var h = Math.floor(hours), m = Math.ceil((hours-h)*60 - 1e-8);
     if (m >= 60) { h = (h+1)%24; m = 0; }
     return String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0");
   }
@@ -201,22 +205,20 @@
       '</section>';
   }
   function renderHome() {
-    return '<section class="welcome"><span class="eyebrow">سكينة • وردك اليومي</span><div class="verse">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><div class="verse-ref">سورة الرعد: 28</div></section>' +
-      '<div class="period-grid">' +
-      renderPeriodCard("morning","أذكار الصباح","☀",state.morningTime) +
-      renderPeriodCard("evening","أذكار المساء","☾",state.eveningTime) +
-      '</div>' +
-      '<section class="panel"><h2 class="panel-title">مواقيت الصلاة</h2>' + prayerGrid() + '</section>' +
-      '<div class="button-row"><button class="secondary-button" type="button" data-nav="adhkar">مكتبة الأذكار</button><button class="secondary-button" type="button" data-nav="tasbih">التسبيح والصلاة على النبي ﷺ</button></div>';
+    return '<section class="welcome"><span class="eyebrow">سكينة</span><div class="verse">يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا</div><div class="verse-ref">سورة الأحزاب: ٤١</div></section>' +
+      '<div class="home-actions">' +
+      '<button class="home-action" type="button" data-nav="adhkar"><span class="home-action-mark">۞</span><strong>الأذكار</strong><small>الصباح والمساء والنوم</small></button>' +
+      '<button class="home-action" type="button" data-nav="asma"><span class="home-action-mark">ﷲ</span><strong>أسماء الله الحسنى</strong><small>٩٩ اسمًا</small></button>' +
+      '</div><section class="panel"><h2 class="panel-title">مواقيت الصلاة</h2>' + prayerGrid() + '</section>';
   }
 
   function sectionItems(id) {
-    if (id === "custom") return state.customAdhkar || [];
+    if (id === "custom") return (state.customAdhkar || []).filter(function (x) { return x.kind !== "tasbih"; });
     return (window.ADHKAR || []).filter(function (x) { return x.section === id; });
   }
   function renderRow(item,index) {
     var n = count(item), t = target(item);
-    return '<button class="dhikr-row" type="button" data-item="' + esc(item.id) + '"><span class="row-index">' + String(index+1).padStart(2,"0") + '</span><span class="row-copy"><strong>' + esc(item.title) + '</strong><small>' + esc(item.time || "ذكر") + ' · ' + n + ' / ' + t + '</small></span><span class="row-arrow">‹</span></button>';
+    return '<button class="dhikr-row" type="button" data-item="' + esc(item.id) + '"><span class="row-index">' + formatNumber(index+1,2) + '</span><span class="row-copy"><strong>' + esc(item.title) + '</strong><small>' + esc(item.time || "ذكر") + ' · ' + formatNumber(n) + ' / ' + formatNumber(t) + '</small></span><span class="row-arrow">‹</span></button>';
   }
   function renderAddForm() {
     if (!addOpen) return "";
@@ -224,23 +226,28 @@
       '<label for="custom-title">اسم الذكر</label><input id="custom-title" name="title" maxlength="70" required placeholder="اكتب اسم الذكر">' +
       '<label for="custom-text">نص الذكر</label><textarea id="custom-text" name="text" maxlength="5000" required placeholder="اكتب نص الذكر كاملًا"></textarea>' +
       '<label for="custom-target">العدد المطلوب</label><input id="custom-target" name="target" type="number" min="1" max="10000" value="1" required>' +
-      '<label for="custom-kind">مكان العرض</label><select id="custom-kind" name="kind"><option value="adhkar">قائمة أذكاري</option><option value="tasbih">التسبيح والمسبحة</option></select>' +
+      '<input id="custom-kind" name="kind" type="hidden" value="' + (view === "tasbih" ? "tasbih" : "adhkar") + '" />' +
       '<label for="custom-period">التوقيت</label><select id="custom-period" name="period"><option value="both">الصباح والمساء</option><option value="morning">الصباح فقط</option><option value="evening">المساء فقط</option><option value="any">دون وقت محدد</option></select>' +
       '<div class="button-row"><button class="primary-button" type="submit">حفظ الذكر</button><button class="quiet-button" type="button" data-action="close-add">إلغاء</button></div></form>';
   }
   function renderAdhkar() {
-    var title = sectionId ? (sectionId === "custom" ? "أذكاري المضافة" : ((window.SECTIONS.find(function (x) { return x.id === sectionId; }) || {}).title || "الأذكار")) : "مكتبة الأذكار";
+    var title = sectionId ? (sectionId === "custom" ? "أذكاري المضافة" : ((window.SECTIONS.find(function (x) { return x.id === sectionId; }) || {}).title || "الأذكار")) : "الأذكار";
     var html = '<div class="page-heading"><h2>' + esc(title) + '</h2><button class="outline-button" type="button" data-action="toggle-add">+ إضافة ذكر</button></div>' + renderAddForm();
     if (!sectionId) {
-      html += '<div class="section-grid">';
-      (window.SECTIONS || []).forEach(function (s) {
-        html += '<button class="section-card" type="button" data-section="' + esc(s.id) + '"><span>' + esc(s.icon || "۞") + '</span><strong>' + esc(s.title) + '</strong><small>' + sectionItems(s.id).length + ' أذكار</small></button>';
+      html += '<div class="section-grid">' +
+        '<button class="section-card" type="button" data-period="morning"><span>☀</span><strong>أذكار الصباح</strong><small>ورد الصباح</small></button>' +
+        '<button class="section-card" type="button" data-period="evening"><span>☾</span><strong>أذكار المساء</strong><small>ورد المساء</small></button>' +
+        '<button class="section-card" type="button" data-section="sleep"><span>☽</span><strong>أذكار النوم</strong><small>' + formatNumber(sectionItems("sleep").length) + ' أذكار</small></button>';
+      (window.SECTIONS || []).filter(function (s) { return ["quran","protection","rizq"].indexOf(s.id) >= 0; }).forEach(function (s) {
+        html += '<button class="section-card" type="button" data-section="' + esc(s.id) + '"><span>' + esc(s.icon || "۞") + '</span><strong>' + esc(s.title) + '</strong><small>' + formatNumber(sectionItems(s.id).length) + ' أذكار</small></button>';
       });
-      html += '<button class="section-card" type="button" data-section="custom"><span>＋</span><strong>أذكاري المضافة</strong><small>' + state.customAdhkar.length + ' أذكار</small></button></div>';
-      html += '<div class="section-heading"><h2>كل الأذكار</h2><small>مرتبة حسب الملف الأصلي</small></div><div class="list-stack">' + (window.ADHKAR || []).map(renderRow).join("") + '</div>';
+      if ((state.customAdhkar || []).some(function (x) { return x.kind !== "tasbih"; })) {
+        html += '<button class="section-card" type="button" data-section="custom"><span>＋</span><strong>أذكاري المضافة</strong><small>' + formatNumber(sectionItems("custom").length) + ' أذكار</small></button>';
+      }
+      html += '</div>';
     } else {
       var items = sectionItems(sectionId);
-      html += '<div class="button-row" style="margin-bottom:10px"><button class="quiet-button" type="button" data-action="all-sections">كل الأقسام</button><span class="subtle">' + items.length + ' ذكرًا</span></div>';
+      html += '<div class="button-row" style="margin-bottom:10px"><button class="quiet-button" type="button" data-action="all-sections">كل الأقسام</button><span class="subtle">' + formatNumber(items.length) + ' ذكرًا</span></div>';
       html += items.length ? '<div class="list-stack">' + items.map(renderRow).join("") + '</div>' : '<div class="empty-note">لا توجد أذكار مضافة هنا بعد. اضغط «إضافة ذكر».</div>';
     }
     return html;
@@ -273,7 +280,7 @@
     var nextLabel = finalItem && readingPeriod ? "إنهاء الورد" : "الذكر التالي";
     var footer = '<div class="reader-footer"><strong>دعاء لأهل غزة:</strong> اللهم احفظ أهل غزة، وارحم شهداءهم، واشف جرحاهم، وفك كربهم، وأطعم جائعهم، وآمِن خائفهم، واجبر قلوبهم.<br><strong>' + esc(window.APP_META.closingNote || "لا تنسونا من خالص دعائكم") + '</strong></div>';
     return '<section class="reader-card"><div class="reader-top"><strong>' + esc(displayTitle) + '</strong><small>' + esc(item.time || "ذكر") + '</small></div>' +
-      '<div class="reader-meta"><span>' + esc(readTitle) + '</span><span>' + n + ' / ' + t + '</span></div><div class="reader-progress"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="reader-meta"><span>' + esc(readTitle) + '</span><span>' + formatNumber(n) + ' / ' + formatNumber(t) + '</span></div><div class="reader-progress"><span style="width:' + pct + '%"></span></div>' +
       '<div class="reader-text-wrap"><div id="reader-text" class="reader-text">' + esc(text) + '</div></div>' +
       footer +
       '<div class="reader-controls"><button class="primary-button" type="button" data-action="complete-read">سجّلت الذكر</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>' + nextLabel + '</button></div></section>';
@@ -358,8 +365,8 @@
     var footer = '<div class="gaza-note"><strong>دعاء لأهل غزة</strong>اللهم احفظ أهل غزة، وارحم شهداءهم، واشف جرحاهم، وفك كربهم، وأطعم جائعهم، وآمِن خائفهم، واجبر قلوبهم.<br><strong>' + esc(window.APP_META.closingNote || "لا تنسونا من خالص دعائكم") + '</strong></div>';
     return '<div class="page-heading"><h2>التسبيح والصلاة على النبي ﷺ</h2><button class="outline-button" type="button" data-action="toggle-add">+ إضافة تسبيحة</button></div>' +
       renderAddForm() + '<div class="tasbih-choices">' + choices + '</div><section class="panel counter-panel"><div class="subtle">' + esc(item.title) + '</div>' +
-      '<div class="counter-name">' + esc(item.text) + '</div><div class="counter-number">' + n + '</div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="counter-sub">الهدف ' + t + ' · المتبقي ' + Math.max(0,t-n) + '</div><button class="counter-tap" type="button" data-action="tasbih-hit">اضغط للتسبيح</button>' +
+      '<div class="counter-name">' + esc(item.text) + '</div><div class="counter-number">' + formatNumber(n) + '</div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="counter-sub">الهدف ' + formatNumber(t) + ' · المتبقي ' + formatNumber(Math.max(0,t-n)) + '</div><button class="counter-tap" type="button" data-action="tasbih-hit">اضغط للتسبيح</button>' +
       '<div class="button-row" style="margin-top:10px"><button class="quiet-button" type="button" data-action="tasbih-undo">تراجع</button><button class="quiet-button" type="button" data-action="tasbih-reset">تصفير هذا الذكر</button></div>' +
       '<div class="setting-line" style="margin-top:8px"><strong>تعديل الهدف</strong><input id="tasbih-target" type="number" min="1" max="10000" value="' + t + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' + footer;
   }
@@ -373,6 +380,14 @@
     }
     return out;
   }
+  function renderNames() {
+    var names = window.ASMA_ALHUSNA || [];
+    return '<div class="page-heading"><h2>أسماء الله الحسنى</h2><span class="subtle">٩٩ اسمًا</span></div>' +
+      '<div class="names-grid">' + names.map(function (name,index) {
+        return '<div class="name-card"><span>' + formatNumber(index+1,2) + '</span><strong>' + esc(name) + '</strong></div>';
+      }).join("") + '</div>';
+  }
+
   function renderStats() {
     var days = lastSevenDays();
     var today = Number(state.daily[dayKey()]) || 0;
@@ -381,29 +396,36 @@
     var peak = Math.max(1, ...days.map(function (x) { return x.value; }));
     var bars = days.map(function (x) {
       var height = Math.max(3,Math.round(x.value/peak*100));
-      return '<div class="activity-day"><b>' + x.value + '</b><div class="bar-rail"><span class="bar" style="height:' + height + '%"></span></div><small>' + new Intl.DateTimeFormat("ar-YE",{weekday:"short"}).format(x.date) + '</small></div>';
+      return '<div class="activity-day"><b>' + formatNumber(x.value) + '</b><div class="bar-rail"><span class="bar" style="height:' + height + '%"></span></div><small>' + new Intl.DateTimeFormat("ar-YE",{weekday:"short"}).format(x.date) + '</small></div>';
     }).join("");
     var pct = Math.min(100,Math.round(today/goal*100));
     return '<div class="page-heading"><h2>الإحصاءات</h2><span class="subtle">الهدف والنشاط الأسبوعي فقط</span></div>' +
-      '<section class="panel"><div class="subtle">هدفك اليومي</div><div class="goal-number">' + today + ' <span class="subtle">/ ' + goal + '</span></div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
+      '<section class="panel"><div class="subtle">هدفك اليومي</div><div class="goal-number">' + formatNumber(today) + ' <span class="subtle">/ ' + formatNumber(goal) + '</span></div><div class="goal-track"><span style="width:' + pct + '%"></span></div>' +
       '<div class="setting-line"><strong>تعديل الهدف اليومي</strong><input id="daily-goal" type="number" min="1" max="10000" value="' + goal + '" style="width:90px;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);color:var(--ink);text-align:center"></div></section>' +
-      '<section class="panel"><h3 class="panel-title">نشاط آخر 7 أيام</h3><div class="activity-grid">' + bars + '</div><div class="location-line"><span>مجموع الأسبوع</span><strong>' + total + '</strong></div></section>';
+      '<section class="panel"><h3 class="panel-title">نشاط آخر 7 أيام</h3><div class="activity-grid">' + bars + '</div><div class="location-line"><span>مجموع الأسبوع</span><strong>' + formatNumber(total) + '</strong></div></section>';
   }
 
   function renderSettings() {
     var rows = prayerRows();
     var times = rows.length ? '<div class="prayer-grid">' + rows.map(function (r) { return '<div class="prayer-time"><small>' + r[0] + '</small><strong>' + formatClock(r[1]) + '</strong></div>'; }).join("") + '</div>' : '<div class="empty-note">لم يتم تحديد موقع الهاتف بعد.</div>';
-    var offset = Number(state.hijriOffset) || 0;
-    return '<div class="page-heading"><h2>الإعدادات</h2><span class="subtle">الخيارات الأساسية</span></div>' +
-      '<section class="settings-panel"><h3>التاريخ</h3><div class="subtle">التاريخ الميلادي والهجري يتحدثان من الهاتف تلقائيًا.</div><div class="setting-line"><strong>تصحيح التاريخ الهجري</strong><select id="hijri-offset"><option value="-1" ' + (offset === -1 ? "selected" : "") + '>ناقص يوم</option><option value="0" ' + (offset === 0 ? "selected" : "") + '>دون تعديل</option><option value="1" ' + (offset === 1 ? "selected" : "") + '>زائد يوم</option></select></div></section>' +
-      '<section class="settings-panel"><h3>مواقيت الصلاة والموقع</h3>' + times + '<div class="location-line"><span>تحديد تلقائي عبر GPS والشبكة</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
-      '<div class="setting-line"><div><strong>تنبيهات الصلوات الخمس</strong><small>تصل في المواعيد المحسوبة لموقعك</small></div><input id="prayer-alerts" type="checkbox" ' + (state.prayerNotifications ? "checked" : "") + '></div></section>' +
+    var hasAudio = window.SakinahNative && window.SakinahNative.hasAdhanAudio && window.SakinahNative.hasAdhanAudio();
+    var audioStatus = hasAudio ? 'ملف الأذان محفوظ على الجهاز ويعمل دون إنترنت.' : 'اختر ملف الأذان مرة واحدة ليعمل دون إنترنت.';
+    var exact = window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms && window.SakinahNative.canScheduleExactPrayerAlarms();
+    return '<div class="page-heading"><h2>الإعدادات</h2></div>' +
+      '<section class="settings-panel"><h3>مواقيت الصلاة والأذان</h3>' + times +
+      '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
+      '<div class="setting-line"><div><strong>تشغيل الأذان للصلوات الخمس</strong><small>صوت واحد، ويعمل دون إنترنت بعد حفظ الملف</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
+      '<div class="setting-line"><div><strong>صوت الأذان</strong><small>' + audioStatus + '</small></div></div>' +
+      '<div class="button-row"><button class="secondary-button" type="button" data-action="import-adhan">اختيار ملف الأذان</button><button class="quiet-button" type="button" data-action="test-adhan" ' + (hasAudio ? "" : "disabled") + '>تجربة الصوت</button></div>' +
+      (!exact ? '<button class="outline-button full-button" style="margin-top:9px" type="button" data-action="exact-alarms">السماح بالتنبيهات الدقيقة</button>' : '') +
+      '</section>' +
       '<section class="settings-panel"><h3>مواعيد أذكار الصباح والمساء</h3>' +
       timePicker("morning","تنبيه أذكار الصباح",state.morningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه الصباح</strong><input id="morning-enabled" type="checkbox" ' + (state.morningReminder ? "checked" : "") + '></div>' +
       timePicker("evening","تنبيه أذكار المساء",state.eveningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه المساء</strong><input id="evening-enabled" type="checkbox" ' + (state.eveningReminder ? "checked" : "") + '></div>' +
-      '<button class="primary-button full-button" type="button" data-action="save-reminders">حفظ المواعيد</button></section>';
+      '<button class="primary-button full-button" type="button" data-action="save-reminders">حفظ المواعيد</button></section>' +
+      '<section class="settings-panel"><h3>الدعم</h3><button class="outline-button full-button" type="button" data-action="whatsapp">دعم التطبيق عبر واتساب</button></section>';
   }
 
   function renderAudio() { return ""; }
@@ -422,6 +444,7 @@
     var screen = document.getElementById("screen");
     if (view === "home") screen.innerHTML = renderHome();
     else if (view === "adhkar") screen.innerHTML = renderAdhkar();
+    else if (view === "asma") screen.innerHTML = renderNames();
     else if (view === "detail") screen.innerHTML = renderDetail();
     else if (view === "tasbih") screen.innerHTML = renderTasbih();
     else if (view === "stats") screen.innerHTML = renderStats();
@@ -454,19 +477,13 @@
     } else window.SakinahNative.cancelReminder("evening");
   }
   function syncPrayerReminders() {
-    if (!window.SakinahNative) return;
-    var ids = ["fajr","dhuhr","asr","maghrib","isha"];
+    if (!window.SakinahNative || !window.SakinahNative.setPrayerAdhan) return;
     var loc = getCoordinates();
-    if (!state.prayerNotifications || !loc) {
-      ids.forEach(function (id) { window.SakinahNative.cancelReminder("prayer-" + id); });
+    if (!state.adhanEnabled || !loc) {
+      window.SakinahNative.setPrayerAdhan(false,0,0);
       return;
     }
-    var p = prayerHours(new Date(),loc);
-    var prayers = [["fajr","الفجر",p.fajr],["dhuhr","الظهر",p.dhuhr],["asr","العصر",p.asr],["maghrib","المغرب",p.maghrib],["isha","العشاء",p.isha]];
-    prayers.forEach(function (r) {
-      var hm = format24Clock(r[2]).split(":");
-      window.SakinahNative.scheduleDailyReminder("prayer-" + r[0],Number(hm[0]),Number(hm[1]),"سكينة • حان وقت صلاة " + r[1],"دخل وقت صلاة " + r[1] + ". جعلها الله صلاة طمأنينة وقرب.",true,true);
-    });
+    window.SakinahNative.setPrayerAdhan(true,loc.lat,loc.lon);
   }
   function saveReminders() {
     var me = document.getElementById("morning-enabled"), ee = document.getElementById("evening-enabled");
@@ -475,7 +492,7 @@
     if (me) state.morningReminder = me.checked;
     if (ee) state.eveningReminder = ee.checked;
     save();
-    if (state.morningReminder || state.eveningReminder || state.prayerNotifications) askNotifications();
+    if (state.morningReminder || state.eveningReminder) askNotifications();
     syncPeriodReminders();
     syncPrayerReminders();
     render();
@@ -529,6 +546,10 @@
     if (action === "toggle-add") { addOpen = !addOpen; render(); return; }
     if (action === "close-add") { addOpen = false; render(); return; }
     if (action === "locate") { locate(); return; }
+    if (action === "import-adhan") { if (window.SakinahNative && window.SakinahNative.importAdhanAudio) window.SakinahNative.importAdhanAudio(); return; }
+    if (action === "test-adhan") { if (window.SakinahNative && window.SakinahNative.playAdhanTest) window.SakinahNative.playAdhanTest(); return; }
+    if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
+    if (action === "whatsapp") { if (window.SakinahNative && window.SakinahNative.openWhatsAppSupport) window.SakinahNative.openWhatsAppSupport(); return; }
     if (action === "complete-read") { completeRead(); return; }
     if (action === "next-item") { nextItem(); return; }
     if (action === "tasbih-select") { selectedTasbih = button.getAttribute("data-id"); render(); return; }
@@ -543,13 +564,12 @@
 
   function handleChange(event) {
     var el = event.target;
-    if (el.id === "hijri-offset") { state.hijriOffset = Number(el.value) || 0; save(); updateDates(); toast("تم تحديث التاريخ الهجري"); return; }
-    if (el.id === "prayer-alerts") {
-      state.prayerNotifications = el.checked; save();
+    if (el.id === "adhan-enabled") {
+      state.adhanEnabled = el.checked; save();
       if (el.checked) { askNotifications(); if (!getCoordinates()) locate(); }
-      else syncPrayerReminders();
-      if (el.checked && getCoordinates()) syncPrayerReminders();
-      toast(el.checked ? "تم تفعيل تنبيهات الصلاة" : "تم إيقاف تنبيهات الصلاة");
+      if (el.checked && window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms && !window.SakinahNative.canScheduleExactPrayerAlarms()) window.SakinahNative.requestExactPrayerAlarmPermission();
+      syncPrayerReminders();
+      toast(el.checked ? "تم تفعيل الأذان" : "تم إيقاف الأذان");
       return;
     }
     if (el.id === "daily-goal") { state.dailyGoal = Math.max(1,Math.min(10000,Number(el.value)||100)); save(); render(); return; }
@@ -578,10 +598,11 @@
   window.onNativeLocation = function (lat,lon) {
     state.location = {lat:Number(lat),lon:Number(lon)};
     save(); render();
-    if (state.prayerNotifications) syncPrayerReminders();
+    syncPrayerReminders();
     toast("تم تحديد موقعك تلقائيًا");
   };
   window.onNativeLocationError = function () { toast("تعذر تحديد الموقع. فعّل خدمة الموقع وإذن التطبيق ثم أعد المحاولة."); };
+  window.onAdhanImported = function (ok) { render(); toast(ok ? "تم حفظ ملف الأذان على الجهاز" : "تعذر حفظ ملف الأذان"); };
   window.onNativePermissionResult = function (granted) {
     if (!granted) toast("لم يتم السماح بالإشعارات. فعّلها من إعدادات الهاتف.");
     else { syncPeriodReminders(); syncPrayerReminders(); }
@@ -600,7 +621,7 @@
     setTimeout(function () { window.SakinahNative.requestLocation(); },700);
   }
   if (state.morningReminder || state.eveningReminder) syncPeriodReminders();
-  if (state.prayerNotifications && getCoordinates()) syncPrayerReminders();
+  if (state.adhanEnabled && getCoordinates()) syncPrayerReminders();
   window.handleBack = function () {
     if (view === "detail") view = returnView;
     else if (view === "adhkar" && sectionId) sectionId = null;

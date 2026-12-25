@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 42;
     private static final int CREATE_BACKUP = 43;
     private static final int OPEN_BACKUP = 44;
+    private static final int IMPORT_ADHAN = 46;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -127,6 +128,16 @@ public class MainActivity extends Activity {
         Uri uri = data.getData();
         if (uri == null) return;
         try {
+            if (requestCode == IMPORT_ADHAN) {
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(new File(getFilesDir(), "adhan.mp3"))) {
+                    if (in == null) throw new IllegalStateException("Empty adhan file");
+                    byte[] buffer = new byte[8192]; int read;
+                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                }
+                callJs("window.onAdhanImported && window.onAdhanImported(true)");
+                return;
+            }
             if (requestCode == CREATE_BACKUP && pendingBackup != null) {
                 try (OutputStream out = getContentResolver().openOutputStream(uri)) {
                     if (out != null) out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
@@ -153,12 +164,67 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        PrayerAdhanScheduler.restore(this);
+    }
+
     @Override public void onBackPressed() {
         if (webView != null) callJs("window.handleBack && window.handleBack()");
         else super.onBackPressed();
     }
 
     public class SakinahBridge {
+        @JavascriptInterface public void importAdhanAudio() {
+            runOnUiThread(() -> {
+                Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                open.addCategory(Intent.CATEGORY_OPENABLE); open.setType("audio/mpeg");
+                open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivityForResult(open, IMPORT_ADHAN); }
+                catch (Exception e) { callJs("window.onAdhanImported && window.onAdhanImported(false)"); }
+            });
+        }
+        @JavascriptInterface public boolean hasAdhanAudio() {
+            File file = new File(getFilesDir(), "adhan.mp3");
+            return file.exists() && file.length() > 4096;
+        }
+        @JavascriptInterface public void playAdhanTest() {
+            Intent intent = new Intent(MainActivity.this, AdhanPlaybackService.class).setAction(AdhanPlaybackService.ACTION_PLAY);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent); else startService(intent);
+        }
+        @JavascriptInterface public boolean canScheduleExactPrayerAlarms() {
+            if (Build.VERSION.SDK_INT < 31) return true;
+            AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+            return alarms != null && alarms.canScheduleExactAlarms();
+        }
+        @JavascriptInterface public void requestExactPrayerAlarmPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 31 && !canScheduleExactPrayerAlarms()) {
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+        @JavascriptInterface public void setPrayerAdhan(boolean enabled, double lat, double lon) {
+            try {
+                PrayerAdhanScheduler.configure(MainActivity.this, enabled, lat, lon);
+            } catch (Exception e) {
+                callJs("window.onReminderError && window.onReminderError()");
+            }
+        }
+        @JavascriptInterface public void openWhatsAppSupport() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/967730889067"));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح واتساب", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void requestNotifications() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)

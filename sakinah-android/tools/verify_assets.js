@@ -16,6 +16,8 @@ function fail(message) {
 }
 if (!APP_META || !APP_META.title) fail("Missing app metadata");
 if (!Array.isArray(SECTIONS) || SECTIONS.length !== 5) fail("Expected 5 content sections");
+const names = context.window.ASMA_ALHUSNA;
+if (!Array.isArray(names) || names.length !== 99 || new Set(names).size !== 99) fail("Expected 99 unique Asma names");
 if (!Array.isArray(ADHKAR) || ADHKAR.length !== 32) fail("Expected 21 morning/evening source entries plus 11 bedtime adhkar");
 const sleepItems = ADHKAR.filter(x => x.section === "sleep");
 if (sleepItems.length !== 11) fail("Expected 11 bedtime adhkar entries");
@@ -57,5 +59,9 @@ if (!morning || !morning.text.startsWith("أصبحنا وأصبح الملك ل�
 if (!evening || !evening.text.startsWith("أمسينا وأمسى الملك لله") || /…|\.\.\./.test(evening.text)) fail("Evening form must be complete and contain no ellipses");
 if (!appJs.includes("periodProgress") || !appJs.includes("data-repeat-period")) fail("Missing separate morning/evening completion state");
 if (!appJs.includes("function formatTime12") || !appJs.includes("function timePicker")) fail("Missing 12-hour time display");
+if (appJs.includes("مرتبة حسب الملف")) fail("Unwanted source-ordering label remains");
+if (!appJs.includes("window.SakinahNative.setPrayerAdhan")) fail("Missing local prayer alarm bridge");
+if (!appJs.includes("data-nav=\"asma\"")) fail("Missing Asma home button");
+if (!appJs.includes("دعم التطبيق عبر واتساب")) fail("Missing WhatsApp support label");
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");

@@ -41,3 +41,11 @@ body.reader-mode #screen{overflow-y:auto;overflow-x:hidden;padding:8px 14px calc
 body.reader-mode .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
 @media(max-height:680px){.welcome{padding:13px}.verse{font-size:21px;margin:4px 0}.period-card{min-height:72px}.reader-card{gap:5px}.reader-text-wrap{padding:8px}.reader-footer{font-size:9px;padding:3px 7px}.reader-controls button{min-height:39px}}
 @media(max-width:370px){#screen{padding-inline:11px}.topbar{padding-inline:12px}.verse{font-size:22px}.period-card strong{font-size:14px}.reader-text{font-size:20px}.prayer-time strong{font-size:14px}}
+
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 0 14px}
+.home-action{min-height:116px;border:1px solid var(--gold2);border-radius:17px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.home-action-mark{font-family:serif;color:var(--gold);font-size:27px;line-height:1.2}
+.home-action strong{font-size:15px}.home-action small{font-size:10px;color:var(--muted)}
+.names-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.name-card{min-height:74px;border:1px solid var(--line);border-radius:13px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 4px;text-align:center}
+.name-card span{color:var(--gold);font-size:10px}.name-card strong{font-family:serif;font-size:17px;line-height:1.5}
