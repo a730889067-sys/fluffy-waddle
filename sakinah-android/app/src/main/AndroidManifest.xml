@@ -27,6 +27,7 @@
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".TimerReceiver" android:exported="false" />
         <receiver android:name=".PrayerAdhanReceiver" android:exported="false" />
+        <receiver android:name=".AdhanStopReceiver" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
