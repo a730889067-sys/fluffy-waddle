@@ -18,9 +18,21 @@ if (!APP_META || !APP_META.title) fail("Missing app metadata");
 if (!Array.isArray(SECTIONS) || SECTIONS.length !== 5) fail("Expected 5 content sections");
 const names = context.window.ASMA_ALHUSNA;
 if (!Array.isArray(names) || names.length !== 99 || new Set(names).size !== 99) fail("Expected 99 unique Asma names");
+if (names[0] !== "الله" || names[1] !== "الرحمن" || names[2] !== "الرحيم" ||
+    names[97] !== "الرشيد" || names[98] !== "الصبور") fail("Asma order does not match the selected well-known sequence");
 if (!Array.isArray(ADHKAR) || ADHKAR.length !== 32) fail("Expected 21 morning/evening source entries plus 11 bedtime adhkar");
 const sleepItems = ADHKAR.filter(x => x.section === "sleep");
 if (sleepItems.length !== 11) fail("Expected 11 bedtime adhkar entries");
+const sleepById = Object.fromEntries(sleepItems.map(x => [x.id, x]));
+for (const id of ["night_kursi","night_ikhlas","night_falaq","night_nas",
+                  "night_subhanallah","night_alhamdulillah","night_allahuakbar",
+                  "night_bismika","night_aslamtu","night_wadaatu","night_qini"]) {
+  if (!sleepById[id] || !sleepById[id].reference) fail("Missing bedtime dhikr or source: " + id);
+}
+if (sleepById.night_kursi.target !== 1 ||
+    sleepById.night_ikhlas.target !== 3 || sleepById.night_falaq.target !== 3 || sleepById.night_nas.target !== 3 ||
+    sleepById.night_subhanallah.target !== 33 || sleepById.night_alhamdulillah.target !== 33 ||
+    sleepById.night_allahuakbar.target !== 34) fail("Bedtime adhkar counts do not match the requested Sunnah set");
 
 const sectionIds = new Set(SECTIONS.map(x => x.id));
 const itemIds = new Set();
@@ -61,8 +73,15 @@ if (!appJs.includes("periodProgress") || !appJs.includes("data-repeat-period")) 
 if (!appJs.includes("function formatTime12") || !appJs.includes("function timePicker")) fail("Missing 12-hour time display");
 if (!appJs.includes("function localizeVisibleDigits") || !appJs.includes("function parseLocalizedNumber")) fail("Missing Arabic digit rendering/input support");
 if (appJs.includes("مرتبة حسب الملف")) fail("Unwanted source-ordering label remains");
+if (!appJs.includes("namesOrderNote")) fail("Missing Asma order note");
 if (!appJs.includes("window.SakinahNative.setPrayerAdhan")) fail("Missing local prayer alarm bridge");
 if (!appJs.includes("data-nav=\"asma\"")) fail("Missing Asma home button");
-if (!appJs.includes("دعم التطبيق عبر واتساب")) fail("Missing WhatsApp support label");
+if (!appJs.includes("تواصل مع الدعم") || !appJs.includes('data-action="whatsapp"')) fail("Missing WhatsApp support control");
+if (!appJs.includes("readerSessions") || !appJs.includes("persistReaderSession")) fail("Missing saved reader position");
+if (!appJs.includes('data-action="skip-adhan"')) fail("Missing in-app Adhan skip control");
+const serviceJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
+const stopReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanStopReceiver.java"), "utf8");
+if (!serviceJava.includes("تخطي الأذان") || !stopReceiver.includes("stopService")) fail("Missing notification skip action");
+if (!appJs.includes("syncPrayerReminders") || !appJs.includes("requestNotifications")) fail("Missing prayer-time notification wiring");
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
