@@ -92,3 +92,16 @@ jobs:
           path: dist/sakinah-1.4.3.apk
           if-no-files-found: error
           retention-days: 1
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="sakinah-v1.4.3"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" dist/sakinah-1.4.3.apk \
+              --title "سكينة 1.4.3" \
+              --notes "إصدار سكينة 1.4.3. يتضمن تحسينات حفظ موضع قراءة الأذكار، تخطي الأذان، وإشعارات الصلاة."
+          else
+            gh release upload "$tag" dist/sakinah-1.4.3.apk --clobber
+          fi
