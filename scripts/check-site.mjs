@@ -31,9 +31,10 @@ for (const marker of [
   if (!html.includes(marker)) throw new Error("Matjari home page is missing: " + marker);
 }
 
-const scriptBlock = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
-if (!scriptBlock) throw new Error("Matjari page has no inline application script");
-new Script(scriptBlock[1]);
+const scriptStart = html.indexOf("<script>");
+const scriptEnd = html.indexOf("</script>", scriptStart);
+if (scriptStart < 0 || scriptEnd < 0) throw new Error("Matjari page has no inline application script");
+new Script(html.slice(scriptStart + 8, scriptEnd));
 
 const manifest = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
 if (manifest.name !== "مَتجري" || manifest.start_url !== "./" || !Array.isArray(manifest.icons) || !manifest.icons.length) {
