@@ -48,6 +48,9 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg README_AR.md _site/
+          # Include the Matjari applications portal as a published subdirectory.
+          cp -R metjari _site/metjari
+          test -s _site/metjari/index.html
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
