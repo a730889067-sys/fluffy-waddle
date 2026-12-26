@@ -22,7 +22,9 @@ jobs:
       - name: فحص ملفات البرمجة
         run: |
           node --check app.js
+          node --check sw.js
           node --check metjari/sw.js
+          node --check testcraft/sw.js
       - name: التأكد من وجود صفحة مَتجري
         run: |
           test -s metjari/index.html
