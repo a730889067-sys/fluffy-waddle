@@ -1,4 +1,4 @@
-name: TESTCRAFT - Validate and Deploy
+name: التحقق من الموقع والمشاريع
 
 on:
   push:
@@ -7,54 +7,27 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
 
 jobs:
   validate:
-    name: Validate project
+    name: التحقق من ملفات الموقع
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: تنزيل ملفات المستودع
         uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: إعداد بيئة البرمجة
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check JavaScript syntax
-        run: node --check app.js
-      - name: Check site assets and offline setup
-        run: node scripts/check-site.mjs
-
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: validate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Prepare site
+      - name: فحص ملفات البرمجة
         run: |
-          mkdir -p _site
-          cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg README_AR.md _site/
-          # Include the Matjari applications portal as a published subdirectory.
-          cp -R metjari _site/metjari
-          test -s _site/metjari/index.html
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "_site"
-      - name: Deploy site
-        id: deployment
-        uses: actions/deploy-pages@v4
+          node --check app.js
+          node --check metjari/sw.js
+      - name: التأكد من وجود صفحة مَتجري
+        run: |
+          test -s metjari/index.html
+          test -s metjari/manifest.webmanifest
+          test -s metjari/icon.svg
+          test -s metjari/sw.js
+      - name: فحص ملفات الموقع الأساسية
+        run: node scripts/check-site.mjs
