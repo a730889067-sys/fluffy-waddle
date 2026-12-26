@@ -44,8 +44,9 @@ if (manifest.name !== "مَتجري" || manifest.start_url !== "./" || !Array.is
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-for (const asset of ["./index.html", "./manifest.webmanifest", "./icon.svg"]) {
-  if (!sw.includes(asset)) throw new Error("Matjari service worker is missing " + asset);
+if (!sw.includes("self.registration.unregister()") || !sw.includes("caches.delete(name)")) {
+  throw new Error("Legacy service worker cleanup is not configured");
 }
+if (sw.includes("respondWith")) throw new Error("Cleanup worker must not intercept page requests");
 
-console.log("Matjari checks passed: home page, language switch, download, support, manifest, service worker and preserved TestCraft files.");
+console.log("Matjari checks passed: static home page, language switch, download, support, manifest, cleanup worker and preserved TestCraft files.");
