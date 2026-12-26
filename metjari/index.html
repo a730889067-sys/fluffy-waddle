@@ -69,7 +69,6 @@ const $=s=>document.querySelector(s);
 let filter='all';
 const textLabels={count:'تطبيق واحد متاح',empty:'لا توجد نتائج مطابقة لبحثك.'};
 function renderLanguage(){document.documentElement.lang='ar';document.documentElement.dir='rtl';}
-function applyTheme(theme){document.documentElement.dataset.theme=theme;}
 function render(){
  const q=$('#search').value.trim().toLowerCase(),card=document.querySelector('.app');
  const matches=(filter==='all'||card.dataset.category===filter)&&(!q||(card.dataset.name+' '+card.innerText).toLowerCase().includes(q));
