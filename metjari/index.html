@@ -26,7 +26,7 @@
 <div class="wrap">
 <header class="top">
  <a class="brand" href="./"><img src="./icon.svg" alt=""><span>مَتجري<small id="brandline">الأفضل في مكان واحد</small></span></a>
- <div class="tools"><button class="tool" id="theme" aria-label="تبديل المظهر">◐</button><button class="tool" id="language">English</button></div>
+ <div class="tools"><button class="tool" id="theme" aria-label="تبديل المظهر">◐</button></div>
 </header>
 <main>
 <section class="hero">
@@ -45,8 +45,8 @@
     <div><h3>سكينة</h3><span class="muted" id="sakinaSubtitle">الأذكار ومواقيت الصلاة</span></div>
    </div>
    <p id="sakinaDesc">تطبيق عربي للأذكار ومواقيت الصلاة والتنبيهات، بواجهة هادئة وسهلة الاستخدام.</p>
-   <div class="meta"><span id="version">الإصدار 1.4.3</span><span id="size">الحجم 4.04 MiB</span><span id="android">Android 8.0 أو أحدث</span></div>
-   <div class="actions"><a class="btn primary" id="download" href="https://github.com/a730889067-sys/fluffy-waddle/releases/download/sakinah-v1.4.3/sakinah-1.4.3.apk"><span>↓</span><span id="downloadText">تحميل APK</span></a><a class="btn secondary" href="#details" id="detailsLink">تفاصيل التطبيق</a></div>
+   <div class="meta"><span id="version">الإصدار ١٫٤٫٣</span><span id="size">الحجم ٤٫٠٤ ميغابايت</span><span id="android">أندرويد ٨٫٠ أو أحدث</span></div>
+   <div class="actions"><a class="btn primary" id="download" href="https://github.com/a730889067-sys/fluffy-waddle/releases/download/sakinah-v1.4.3/sakinah-1.4.3.apk"><span>↓</span><span id="downloadText">تنزيل تطبيق سكينة</span></a><a class="btn secondary" href="#details" id="detailsLink">تفاصيل التطبيق</a></div>
    <details class="details" id="details"><summary id="detailsTitle">مميزات سكينة</summary><ul id="featuresList"><li>أذكار الصباح والمساء والنوم.</li><li>مواقيت الصلاة وتنبيهاتها وتشغيل الأذان.</li><li>إمكانية تخطي الأذان عند الحاجة.</li><li>حفظ موضع القراءة والعودة إليه عند فتح الورد مجددًا.</li></ul></details>
   </article>
  </div>
@@ -62,19 +62,14 @@
  </div>
 </section>
 </main>
-<footer class="foot"><span>© <span id="year"></span> مَتجري — الأفضل في مكان واحد</span><span class="support" id="support">الدعم عبر البريد الإلكتروني: عنوان البريد سيُضاف لاحقًا</span></footer>
+<footer class="foot"><span>© <span id="year"></span> مَتجري — الأفضل في مكان واحد</span><a class="support" id="support" href="mailto:mmr339452@gmail.com">الدعم عبر البريد الإلكتروني: mmr339452@gmail.com</a></footer>
 </div>
 <script>
 const $=s=>document.querySelector(s);
-let lang='ar',filter='all';
-const dict={
- ar:{brand:'الأفضل في مكان واحد',eyebrow:'متجر تطبيقاتك الموثوقة',headline:'الأفضل في مكان واحد.',intro:'اكتشف تطبيقات مفيدة، اقرأ تفاصيلها، وحمّل النسخة المتاحة مباشرة إلى هاتفك.',placeholder:'ابحث عن تطبيق...',search:'بحث',smalltitle:'انطلاقة مَتجري',appsTitle:'التطبيقات المتاحة',count:'تطبيق واحد متاح',all:'الكل',islamic:'إسلاميات',subtitle:'الأذكار ومواقيت الصلاة',desc:'تطبيق عربي للأذكار ومواقيت الصلاة والتنبيهات، بواجهة هادئة وسهلة الاستخدام.',version:'الإصدار 1.4.3',size:'الحجم 4.04 MiB',android:'Android 8.0 أو أحدث',download:'تحميل APK',details:'تفاصيل التطبيق',detailsTitle:'مميزات سكينة',features:['أذكار الصباح والمساء والنوم.','مواقيت الصلاة وتنبيهاتها وتشغيل الأذان.','إمكانية تخطي الأذان عند الحاجة.','حفظ موضع القراءة والعودة إليه عند فتح الورد مجددًا.'],notice:'هذه بداية مَتجري: سكينة هو التطبيق الأول حاليًا. ستُضاف تطبيقات أخرى لاحقًا دون الحاجة إلى إعادة بناء هوية الموقع.',whyline:'تجربة واضحة ومباشرة',whytitle:'لماذا مَتجري؟',f1:'اكتشاف سهل',f1p:'ابحث عن التطبيق وتعرّف على تفاصيله قبل التنزيل.',f2:'تحميل مباشر',f2p:'روابط واضحة لملفات الإصدارات المنشورة.',f3:'واجهة مرنة',f3p:'تصميم يناسب الهاتف والكمبيوتر مع الوضع الفاتح والداكن.',support:'الدعم عبر البريد الإلكتروني: عنوان البريد سيُضاف لاحقًا',empty:'لا توجد نتائج مطابقة لبحثك.'},
- en:{brand:'The best in one place',eyebrow:'A home for useful apps',headline:'The best in one place.',intro:'Discover useful apps, review their details, and download available releases directly to your phone.',placeholder:'Search for an app...',search:'Search',smalltitle:'The beginning of Matjari',appsTitle:'Available apps',count:'1 app available',all:'All',islamic:'Islamic',subtitle:'Dhikr and prayer times',desc:'An Arabic app for daily dhikr, prayer times and alerts, with a calm and simple interface.',version:'Version 1.4.3',size:'Size 4.04 MiB',android:'Android 8.0 or newer',download:'Download APK',details:'App details',detailsTitle:'Sakinah features',features:['Morning, evening and bedtime adhkar.','Prayer times, alerts and Adhan playback.','Option to skip the Adhan when needed.','Saves reading position and resumes the current wird.'],notice:'This is the beginning of Matjari: Sakinah is currently the first app. More apps can be added later without redesigning the site.',whyline:'Clear and direct experience',whytitle:'Why Matjari?',f1:'Easy discovery',f1p:'Find the app and review its details before downloading.',f2:'Direct downloads',f2p:'Clear links to published app releases.',f3:'Flexible interface',f3p:'Responsive on phones and computers, with light and dark themes.',support:'Email support: address will be added later',empty:'No matching apps found.'}
-};
-function applyLang(){
- const w=dict[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
- $('#brandline').textContent=w.brand;$('#eyebrow').textContent=w.eyebrow;$('#headline').textContent=w.headline;$('#intro').textContent=w.intro;$('#search').placeholder=w.placeholder;$('#searchBtn').textContent=w.search;$('#smalltitle').textContent=w.smalltitle;$('#appsTitle').textContent=w.appsTitle;$('#count').textContent=w.count;$('#sakinaSubtitle').textContent=w.subtitle;$('#sakinaDesc').textContent=w.desc;$('#version').textContent=w.version;$('#size').textContent=w.size;$('#android').textContent=w.android;$('#downloadText').textContent=w.download;$('#detailsLink').textContent=w.details;$('#detailsTitle').textContent=w.detailsTitle;$('#notice').textContent=w.notice;$('#whyline').textContent=w.whyline;$('#whytitle').textContent=w.whytitle;$('#f1').textContent=w.f1;$('#f1p').textContent=w.f1p;$('#f2').textContent=w.f2;$('#f2p').textContent=w.f2p;$('#f3').textContent=w.f3;$('#f3p').textContent=w.f3p;$('#support').textContent=w.support;$('#empty').textContent=w.empty;$('#language').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('.chip').forEach((b,i)=>b.textContent=i===0?w.all:w.islamic);$('#featuresList').innerHTML=w.features.map(x=>'<li>'+x+'</li>').join('');render();
-}
+let filter='all';
+const textLabels={count:'تطبيق واحد متاح',empty:'لا توجد نتائج مطابقة لبحثك.'};
+function renderLanguage(){document.documentElement.lang='ar';document.documentElement.dir='rtl';}
+function applyTheme(theme){document.documentElement.dataset.theme=theme;}
 function render(){
  const q=$('#search').value.trim().toLowerCase(),card=document.querySelector('.app');
  const matches=(filter==='all'||card.dataset.category===filter)&&(!q||(card.dataset.name+' '+card.innerText).toLowerCase().includes(q));
@@ -85,8 +80,8 @@ document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{fi
 function applyTheme(theme){document.documentElement.dataset.theme=theme;}
 $('#theme').onclick=()=>{const now=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(now);localStorage.setItem('matjari-theme',now);};
 const saved=localStorage.getItem('matjari-theme');if(saved)applyTheme(saved);else applyTheme(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-$('#language').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang();};
-$('#year').textContent=new Date().getFullYear();applyLang();
+
+$('#year').textContent=new Date().getFullYear();renderLanguage();render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
