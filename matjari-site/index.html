@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f8ff">
+<meta name="description" content="مَتجري — الأفضل في مكان واحد. تطبيقات مفيدة بروابط مباشرة.">
+<title>مَتجري | الأفضل في مكان واحد</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{--bg:#f4f8ff;--card:#fff;--ink:#14233d;--muted:#61728d;--line:#e1e9f4;--blue:#1769e8;--soft:#eaf2ff}
+html[data-theme=dark]{--bg:#091426;--card:#10213a;--ink:#eff5ff;--muted:#a8bad4;--line:#263a58;--blue:#78adff;--soft:#1a3455;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}.wrap{width:min(960px,calc(100% - 28px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:850}.brand img{width:46px;height:46px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}.tools{display:flex;gap:8px}button,.button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--card);color:var(--ink);text-decoration:none}
+.hero{margin-top:10px;border-radius:24px;padding:34px;background:linear-gradient(120deg,#0b3474,#1769e8 65%,#69adff);color:white}.hero small{color:#d5e6ff}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:10px 0}.hero p{max-width:620px;color:#e5efff;margin:0}
+section{margin:26px 0}.section-title{font-size:24px;margin:0 0 14px}.app{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}.app-head{display:flex;align-items:center;gap:14px}.app-icon{width:60px;height:60px;display:grid;place-items:center;border-radius:17px;background:#f7e9c8;color:#9d7627;font-size:30px}.app h3{font-size:21px;margin:0}.muted{color:var(--muted);font-size:13px}.app p{color:var(--muted);margin:14px 0}.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tags span{font-size:12px;border:1px solid var(--line);border-radius:9px;padding:5px 9px;color:var(--muted)}.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:750;display:inline-block}.secondary{background:var(--soft);color:var(--blue);border-color:transparent}.actions{display:flex;gap:9px;flex-wrap:wrap}.notice,.feature{padding:15px;background:var(--soft);border-radius:14px;color:var(--muted);font-size:13px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature b{display:block;color:var(--ink);margin-bottom:5px}footer{border-top:1px solid var(--line);padding:20px 0;margin-top:30px;color:var(--muted);font-size:13px}footer a{color:var(--blue)}[hidden]{display:none!important}
+@media(max-width:650px){.features{grid-template-columns:1fr}.hero{padding:25px}.actions .button{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><img src="./icon.svg" alt=""><span>مَتجري<small id="tagline">الأفضل في مكان واحد</small></span></div>
+ <div class="tools"><button id="lang" type="button">English</button><button id="theme" type="button" aria-label="تبديل المظهر">الوضع الليلي</button></div>
+</header>
+<main>
+ <div class="hero">
+  <small id="eyebrow">متجر تطبيقاتك الموثوقة</small>
+  <h1 id="headline">الأفضل في مكان واحد.</h1>
+  <p id="intro">اكتشف تطبيقات مفيدة، اقرأ تفاصيلها، وحمّل النسخة المتاحة مباشرة إلى هاتفك.</p>
+ </div>
+ <section>
+  <h2 class="section-title" id="appsTitle">التطبيقات المتاحة</h2>
+  <article class="app">
+   <div class="app-head"><div class="app-icon" aria-hidden="true">☾</div><div><h3>سكينة</h3><div class="muted" id="subtitle">الأذكار ومواقيت الصلاة</div></div></div>
+   <p id="description">تطبيق عربي للأذكار ومواقيت الصلاة والتنبيهات، بواجهة هادئة وسهلة الاستخدام.</p>
+   <div class="tags"><span id="version">الإصدار ١٫٤٫٣</span><span id="size">الحجم ٤٫٠٤ ميغابايت</span><span id="android">أندرويد ٨ أو أحدث</span></div>
+   <div class="actions"><a class="button primary" id="download" href="https://github.com/a730889067-sys/fluffy-waddle/releases/download/sakinah-v1.4.3/sakinah-1.4.3.apk">تنزيل تطبيق سكينة</a><a class="button secondary" id="repo" href="https://github.com/a730889067-sys/fluffy-waddle/releases">الإصدارات</a></div>
+   <details style="margin-top:16px"><summary id="detailsTitle">مميزات سكينة</summary><ul id="features"><li>أذكار الصباح والمساء والنوم.</li><li>مواقيت الصلاة وتنبيهاتها وتشغيل الأذان.</li><li>إمكانية تخطي الأذان عند الحاجة.</li><li>حفظ موضع القراءة والعودة إليه.</li></ul></details>
+  </article>
+  <p class="notice" id="notice">هذه بداية مَتجري: سكينة هو التطبيق الأول حاليًا، وستُضاف تطبيقات أخرى لاحقًا.</p>
+ </section>
+ <section>
+  <h2 class="section-title" id="why">لماذا مَتجري؟</h2>
+  <div class="features">
+   <div class="feature"><b id="f1">اكتشاف سهل</b><span id="f1p">ابحث عن التطبيق وتعرّف على تفاصيله قبل التنزيل.</span></div>
+   <div class="feature"><b id="f2">تحميل مباشر</b><span id="f2p">روابط واضحة لملفات الإصدارات المنشورة.</span></div>
+   <div class="feature"><b id="f3">واجهة مرنة</b><span id="f3p">تصميم يناسب الهاتف والكمبيوتر.</span></div>
+  </div>
+ </section>
+</main>
+<footer><span id="copyright">© مَتجري — الأفضل في مكان واحد</span> · <a href="mailto:mmr339452@gmail.com" id="support">الدعم عبر البريد الإلكتروني: mmr339452@gmail.com</a></footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let lang='ar';
+const ar={
+tagline:'الأفضل في مكان واحد',eyebrow:'متجر تطبيقاتك الموثوقة',headline:'الأفضل في مكان واحد.',intro:'اكتشف تطبيقات مفيدة، اقرأ تفاصيلها، وحمّل النسخة المتاحة مباشرة إلى هاتفك.',
+appsTitle:'التطبيقات المتاحة',subtitle:'الأذكار ومواقيت الصلاة',description:'تطبيق عربي للأذكار ومواقيت الصلاة والتنبيهات، بواجهة هادئة وسهلة الاستخدام.',
+version:'الإصدار ١٫٤٫٣',size:'الحجم ٤٫٠٤ ميغابايت',android:'أندرويد ٨ أو أحدث',download:'تنزيل تطبيق سكينة',repo:'الإصدارات',detailsTitle:'مميزات سكينة',
+features:['أذكار الصباح والمساء والنوم.','مواقيت الصلاة وتنبيهاتها وتشغيل الأذان.','إمكانية تخطي الأذان عند الحاجة.','حفظ موضع القراءة والعودة إليه.'],
+notice:'هذه بداية مَتجري: سكينة هو التطبيق الأول حاليًا، وستُضاف تطبيقات أخرى لاحقًا.',
+why:'لماذا مَتجري؟',f1:'اكتشاف سهل',f1p:'ابحث عن التطبيق وتعرّف على تفاصيله قبل التنزيل.',f2:'تحميل مباشر',f2p:'روابط واضحة لملفات الإصدارات المنشورة.',f3:'واجهة مرنة',f3p:'تصميم يناسب الهاتف والكمبيوتر.',
+support:'الدعم عبر البريد الإلكتروني: mmr339452@gmail.com',theme:'الوضع الليلي',language:'English'
+};
+const en={
+tagline:'The best in one place',eyebrow:'A home for useful apps',headline:'The best in one place.',intro:'Discover useful apps, review their details, and download available releases directly to your phone.',
+appsTitle:'Available apps',subtitle:'Daily dhikr and prayer times',description:'An Arabic app for daily remembrance, prayer times and alerts, with a calm and simple interface.',
+version:'Version 1.4.3',size:'Size 4.04 MB',android:'Android 8 or newer',download:'Download Sakinah',repo:'Releases',detailsTitle:'Sakinah features',
+features:['Morning, evening and bedtime remembrance.','Prayer times, notifications and Adhan playback.','Option to skip the Adhan when needed.','Saves your reading position.'],
+notice:'This is the beginning of Matjari: Sakinah is the first available app. More apps will be added later.',
+why:'Why Matjari?',f1:'Easy discovery',f1p:'Find an app and review its details before downloading.',f2:'Direct downloads',f2p:'Clear links to published releases.',f3:'Flexible interface',f3p:'Designed for phones and computers.',
+support:'Email support: mmr339452@gmail.com',theme:'Dark mode',language:'العربية'
+};
+function render(){
+ const d=lang==='ar'?ar:en;
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ for(const id of Object.keys(d)){if(id==='features'){$('features').innerHTML=d.features.map(x=>'<li></li>').join('');[...$('features').children].forEach((li,i)=>li.textContent=d.features[i]);}else if($(id))$(id).textContent=d[id];}
+ $('lang').textContent=d.language;
+ $('theme').textContent=document.documentElement.dataset.theme==='dark'?(lang==='ar'?'الوضع الفاتح':'Light mode'):d.theme;
+}
+$('lang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';render();});
+$('theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';render();});
+render();
+})();
+</script>
+</body></html>
