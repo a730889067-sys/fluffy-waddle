@@ -26,7 +26,7 @@
 <div class="wrap">
 <header class="top">
  <a class="brand" href="./"><img src="./icon.svg" alt=""><span>مَتجري<small id="brandline">الأفضل في مكان واحد</small></span></a>
- <div class="tools"><button class="tool" id="theme" aria-label="تبديل المظهر">◐</button></div>
+ <div class="tools"><button class="tool" id="language" type="button">English</button><button class="tool" id="theme" type="button" aria-label="تبديل المظهر">◐</button></div>
 </header>
 <main>
 <section class="hero">
@@ -65,23 +65,179 @@
 <footer class="foot"><span>© <span id="year"></span> مَتجري — الأفضل في مكان واحد</span><a class="support" id="support" href="mailto:mmr339452@gmail.com">الدعم عبر البريد الإلكتروني: mmr339452@gmail.com</a></footer>
 </div>
 <script>
-const $=s=>document.querySelector(s);
-let filter='all';
-const textLabels={count:'تطبيق واحد متاح',empty:'لا توجد نتائج مطابقة لبحثك.'};
-function renderLanguage(){document.documentElement.lang='ar';document.documentElement.dir='rtl';}
-function render(){
- const q=$('#search').value.trim().toLowerCase(),card=document.querySelector('.app');
- const matches=(filter==='all'||card.dataset.category===filter)&&(!q||(card.dataset.name+' '+card.innerText).toLowerCase().includes(q));
- card.style.display=matches?'flex':'none';$('#empty').style.display=matches?'none':'block';
-}
-$('#searchForm').addEventListener('submit',e=>{e.preventDefault();render()});$('#search').addEventListener('input',render);
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()}));
-function applyTheme(theme){document.documentElement.dataset.theme=theme;}
-$('#theme').onclick=()=>{const now=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(now);localStorage.setItem('matjari-theme',now);};
-const saved=localStorage.getItem('matjari-theme');if(saved)applyTheme(saved);else applyTheme(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const $ = (selector) => document.querySelector(selector);
+let language = 'ar';
+let filter = 'all';
 
-$('#year').textContent=new Date().getFullYear();renderLanguage();render();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const translations = {
+  ar: {
+    brand: 'الأفضل في مكان واحد',
+    eyebrow: 'متجر تطبيقاتك الموثوقة',
+    headline: 'الأفضل في مكان واحد.',
+    intro: 'اكتشف تطبيقات مفيدة، اقرأ تفاصيلها، وحمّل النسخة المتاحة مباشرة إلى هاتفك.',
+    searchPlaceholder: 'ابحث عن تطبيق...',
+    searchButton: 'بحث',
+    smallTitle: 'انطلاقة مَتجري',
+    appsTitle: 'التطبيقات المتاحة',
+    all: 'الكل',
+    islamic: 'إسلاميات',
+    countOne: 'تطبيق واحد متاح',
+    countMany: 'تطبيقات متاحة',
+    sakinaSubtitle: 'الأذكار ومواقيت الصلاة',
+    sakinaDesc: 'تطبيق عربي للأذكار ومواقيت الصلاة والتنبيهات، بواجهة هادئة وسهلة الاستخدام.',
+    version: 'الإصدار ١٫٤٫٣',
+    size: 'الحجم ٤٫٠٤ ميغابايت',
+    android: 'أندرويد ٨٫٠ أو أحدث',
+    download: 'تنزيل تطبيق سكينة',
+    detailsLink: 'تفاصيل التطبيق',
+    detailsTitle: 'مميزات سكينة',
+    features: [
+      'أذكار الصباح والمساء والنوم.',
+      'مواقيت الصلاة وتنبيهاتها وتشغيل الأذان.',
+      'إمكانية تخطي الأذان عند الحاجة.',
+      'حفظ موضع القراءة والعودة إليه عند فتح الورد مجددًا.'
+    ],
+    notice: 'هذه بداية مَتجري: سكينة هو التطبيق الأول حاليًا. ستُضاف تطبيقات أخرى لاحقًا دون الحاجة إلى إعادة بناء هوية الموقع.',
+    whyLine: 'تجربة واضحة ومباشرة',
+    whyTitle: 'لماذا مَتجري؟',
+    feature1: 'اكتشاف سهل',
+    feature1p: 'ابحث عن التطبيق وتعرّف على تفاصيله قبل التنزيل.',
+    feature2: 'تحميل مباشر',
+    feature2p: 'روابط واضحة لملفات الإصدارات المنشورة.',
+    feature3: 'واجهة مرنة',
+    feature3p: 'تصميم يناسب الهاتف والكمبيوتر مع الوضع الفاتح والداكن.',
+    support: 'الدعم عبر البريد الإلكتروني: mmr339452@gmail.com',
+    empty: 'لا توجد نتائج مطابقة لبحثك.',
+    languageButton: 'English',
+    themeLabel: 'تبديل المظهر'
+  },
+  en: {
+    brand: 'The best in one place',
+    eyebrow: 'A home for useful apps',
+    headline: 'The best in one place.',
+    intro: 'Discover useful apps, review their details, and download available releases directly to your phone.',
+    searchPlaceholder: 'Search for an app...',
+    searchButton: 'Search',
+    smallTitle: 'The beginning of Matjari',
+    appsTitle: 'Available apps',
+    all: 'All',
+    islamic: 'Islamic',
+    countOne: '1 app available',
+    countMany: 'apps available',
+    sakinaSubtitle: 'Daily dhikr and prayer times',
+    sakinaDesc: 'An Arabic app for daily remembrance, prayer times and alerts, with a calm and simple interface.',
+    version: 'Version 1.4.3',
+    size: 'Size 4.04 MB',
+    android: 'Android 8.0 or newer',
+    download: 'Download Sakinah',
+    detailsLink: 'App details',
+    detailsTitle: 'Sakinah features',
+    features: [
+      'Morning, evening and bedtime remembrance.',
+      'Prayer times, notifications and Adhan playback.',
+      'Option to skip the Adhan when needed.',
+      'Saves your reading position and resumes your current section.'
+    ],
+    notice: 'This is the beginning of Matjari: Sakinah is the first available app. More apps can be added later without redesigning the website.',
+    whyLine: 'A clear and direct experience',
+    whyTitle: 'Why Matjari?',
+    feature1: 'Easy discovery',
+    feature1p: 'Find an app and review its details before downloading.',
+    feature2: 'Direct downloads',
+    feature2p: 'Clear links to published app releases.',
+    feature3: 'Flexible interface',
+    feature3p: 'Designed for phones and computers, with light and dark themes.',
+    support: 'Email support: mmr339452@gmail.com',
+    empty: 'No matching apps found.',
+    languageButton: 'العربية',
+    themeLabel: 'Change appearance'
+  }
+};
+
+function applyLanguage() {
+  const t = translations[language];
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  $('#brandline').textContent = t.brand;
+  $('#eyebrow').textContent = t.eyebrow;
+  $('#headline').textContent = t.headline;
+  $('#intro').textContent = t.intro;
+  $('#search').placeholder = t.searchPlaceholder;
+  $('#search').setAttribute('aria-label', t.searchPlaceholder);
+  $('#searchBtn').textContent = t.searchButton;
+  $('#smalltitle').textContent = t.smallTitle;
+  $('#appsTitle').textContent = t.appsTitle;
+  $('#sakinaSubtitle').textContent = t.sakinaSubtitle;
+  $('#sakinaDesc').textContent = t.sakinaDesc;
+  $('#version').textContent = t.version;
+  $('#size').textContent = t.size;
+  $('#android').textContent = t.android;
+  $('#downloadText').textContent = t.download;
+  $('#detailsLink').textContent = t.detailsLink;
+  $('#detailsTitle').textContent = t.detailsTitle;
+  $('#featuresList').innerHTML = t.features.map(item => '<li></li>').join('');
+  [...$('#featuresList').children].forEach((item, index) => item.textContent = t.features[index]);
+  $('#notice').textContent = t.notice;
+  $('#whyline').textContent = t.whyLine;
+  $('#whytitle').textContent = t.whyTitle;
+  $('#f1').textContent = t.feature1;
+  $('#f1p').textContent = t.feature1p;
+  $('#f2').textContent = t.feature2;
+  $('#f2p').textContent = t.feature2p;
+  $('#f3').textContent = t.feature3;
+  $('#f3p').textContent = t.feature3p;
+  $('#support').textContent = t.support;
+  $('#empty').textContent = t.empty;
+  $('#language').textContent = t.languageButton;
+  $('#theme').setAttribute('aria-label', t.themeLabel);
+  document.querySelector('[data-filter="all"]').textContent = t.all;
+  document.querySelector('[data-filter="islamic"]').textContent = t.islamic;
+  render();
+}
+
+function render() {
+  const query = $('#search').value.trim().toLowerCase();
+  const card = document.querySelector('.app');
+  const matches = (filter === 'all' || card.dataset.category === filter)
+    && (!query || (card.dataset.name + ' ' + card.innerText + ' Sakinah').toLowerCase().includes(query));
+  card.style.display = matches ? 'flex' : 'none';
+  $('#empty').style.display = matches ? 'none' : 'block';
+  const t = translations[language];
+  $('#count').textContent = matches ? t.countOne : (language === 'ar' ? '٠ تطبيقات متاحة' : '0 apps available');
+}
+
+$('#searchForm').addEventListener('submit', event => { event.preventDefault(); render(); });
+$('#search').addEventListener('input', render);
+document.querySelectorAll('.chip').forEach(button => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    document.querySelectorAll('.chip').forEach(item => item.classList.toggle('active', item === button));
+    render();
+  });
+});
+
+$('#language').addEventListener('click', () => {
+  language = language === 'ar' ? 'en' : 'ar';
+  applyLanguage();
+});
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+}
+$('#theme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('matjari-theme', next); } catch (_) {}
+});
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('matjari-theme'); } catch (_) {}
+applyTheme(savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#year').textContent = new Date().getFullYear();
+applyLanguage();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
