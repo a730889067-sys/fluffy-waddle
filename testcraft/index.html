@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="description" content="TESTCRAFT — تعلّم، تحدّ، أتقن">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css"><title>TESTCRAFT — تعلّم، تحدّ، أتقن</title>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+<a class="brand" href="#"><span class="brand-mark">T</span><span><b>TESTCRAFT</b><small>STUDY · PLAY · MASTER</small></span></a>
+<div class="top-actions"><span id="connection" class="connection"><i></i><span>متصل</span></span><select id="language" class="control" aria-label="اللغة"><option value="ar">العربية</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select><button id="role" class="button soft">🎓 الطالب</button></div>
+</header>
+<nav class="nav" aria-label="التنقل">
+<button class="nav-btn active" data-view="home">⌂ الرئيسية</button><button class="nav-btn" data-view="quiz">⚡ التحديات</button><button class="nav-btn" data-view="cards">▤ بطاقات الحفظ</button><button class="nav-btn" data-view="teacher">✎ مساحة المعلم</button><button class="nav-btn" data-view="progress">↗ تقدمي</button>
+</nav>
+<main>
+<section class="view active" id="home">
+<div class="hero-grid">
+<article class="panel hero"><span class="eyebrow">مهمتك تبدأ الآن</span><h1>كل سؤال يقربك من القمة.</h1><p>تعلّم قليلًا كل يوم، اجمع نقاط الخبرة، وحوّل المراجعة إلى مغامرة ممتعة.</p><div class="actions"><button class="button primary" id="daily">ابدأ مهمة اليوم</button><button class="button soft" data-go="cards">راجع البطاقات</button></div>
+<div class="stats"><div class="stat"><span>نقاط الخبرة</span><b id="xp">0 XP</b></div><div class="stat"><span>إجابات صحيحة</span><b id="right">0</b></div><div class="stat"><span>سلسلة الأيام</span><b id="streak">0 🔥</b></div></div></article>
+<article class="panel level"><span class="eyebrow">مستواك الحالي</span><h2 id="levelName">01 · المستكشف</h2><p class="muted">واصل التحدي لفتح المستوى التالي.</p><div class="progress"><i id="levelBar"></i></div><div class="between muted"><span>التقدم للمستوى التالي</span><b id="levelText">0 / 100 XP</b></div><div class="mission"><span>🎯</span><div><b>تحدي اليوم</b><small>أجب عن خمسة أسئلة لتقوية ذاكرتك.</small></div><span class="badge" id="mission">0/5</span></div></article>
+</div>
+<div class="section-title"><div><span class="eyebrow">اختر مسارك</span><h2>مغامرات التعلم</h2></div><span class="muted">تحديات قصيرة — تقدّم مستمر</span></div>
+<div class="subjects">
+<button class="subject purple" data-topic="math"><span class="subject-icon">∑</span><span><b>مملكة الرياضيات</b><small>حساب ومنطق وأنماط</small></span><em>←</em></button>
+<button class="subject cyan" data-topic="science"><span class="subject-icon">⚗</span><span><b>مختبر العلوم</b><small>اكتشف كيف يعمل العالم</small></span><em>←</em></button>
+<button class="subject gold" data-topic="language"><span class="subject-icon">文</span><span><b>بوابة اللغات</b><small>مفردات ومعانٍ</small></span><em>←</em></button>
+<button class="subject green" data-go="cards"><span class="subject-icon">▤</span><span><b>غرفة الذاكرة</b><small>استرجع ما تعلمته</small></span><em>←</em></button>
+</div>
+<div class="section-title"><div><span class="eyebrow">واصل التقدم</span><h2>أدواتك السريعة</h2></div></div>
+<div class="quick"><button data-go="teacher"><b>✎ أنشئ اختبارًا</b><small>جهّز أسئلة لطلابك</small></button><button data-go="progress"><b>◷ راجع أخطاءك</b><small>تعلم من كل محاولة</small></button><button id="backup"><b>⇩ نسخة احتياطية</b><small>احتفظ ببياناتك</small></button></div>
+</section>
+<section class="view" id="quiz">
+<div class="section-title"><div><span class="eyebrow">غرفة التحدي</span><h2 id="quizTitle">هل أنت مستعد؟</h2></div><button class="button soft" data-go="home">العودة</button></div>
+<article class="panel quiz-panel"><div class="between"><span class="badge" id="topicBadge">—</span><span class="muted" id="counter">0 / 0</span></div><div class="progress"><i id="quizBar"></i></div><div id="quizBody" class="quiz-empty"><div>⚡</div><h3>اختر مغامرة من الرئيسية لتبدأ.</h3><p class="muted">كل إجابة صحيحة تمنحك نقاط خبرة.</p></div><p id="feedback" class="feedback" aria-live="polite"></p><div class="between quiz-foot"><span id="score" class="muted"></span><button class="button primary" id="next" disabled>السؤال التالي</button></div></article>
+</section>
+<section class="view" id="cards">
+<div class="section-title"><div><span class="eyebrow">غرفة الذاكرة</span><h2>بطاقات الاسترجاع</h2></div><span class="badge" id="cardCount">0 / 0</span></div>
+<article class="panel flash-panel"><p class="muted">حاول تذكر الإجابة قبل قلب البطاقة. المراجعة المتكررة تثبّت المعلومة.</p><button id="flash" class="flash"><small id="flashSide">السؤال</small><b id="flashText">اضغط لبدء المراجعة</b><small>اضغط لقلب البطاقة</small></button><div class="actions center"><button class="button soft" id="prevCard">السابق</button><button class="button soft" id="markAgain">أحتاج مراجعة</button><button class="button primary" id="markKnown">أتقنتها</button><button class="button soft" id="nextCard">التالي</button></div><p id="cardMessage" class="muted center"></p></article>
+</section>
+<section class="view" id="teacher">
+<div class="section-title"><div><span class="eyebrow">استوديو المعلم</span><h2>ابنِ اختبارك</h2></div><span class="badge">حفظ محلي</span></div>
+<div class="teacher-grid">
+<article class="panel"><h3>إضافة سؤال جديد</h3><p class="muted">أدخل السؤال وأربع اختيارات، ثم حدّد الإجابة الصحيحة. تُحفظ الأسئلة على جهازك.</p>
+<form id="questionForm">
+<label for="subject">المادة</label><select class="control field" id="subject"><option value="math">رياضيات</option><option value="science">علوم</option><option value="language">لغات</option></select>
+<label for="question">نص السؤال</label><textarea class="control field" id="question" rows="3" maxlength="500" required></textarea>
+<div class="options"><input class="control field" id="opt0" placeholder="الخيار الأول" required maxlength="160"><input class="control field" id="opt1" placeholder="الخيار الثاني" required maxlength="160"><input class="control field" id="opt2" placeholder="الخيار الثالث" required maxlength="160"><input class="control field" id="opt3" placeholder="الخيار الرابع" required maxlength="160"></div>
+<label for="correct">الإجابة الصحيحة</label><select class="control field" id="correct"><option value="0">الخيار الأول</option><option value="1">الخيار الثاني</option><option value="2">الخيار الثالث</option><option value="3">الخيار الرابع</option></select>
+<label for="explanation">شرح الإجابة (اختياري)</label><textarea class="control field" id="explanation" rows="2" maxlength="500"></textarea>
+<button class="button primary wide" type="submit">حفظ السؤال</button></form><p id="teacherMessage" class="success"></p></article>
+<article class="panel"><h3>بنك أسئلتك</h3><p class="muted">أنشئ نسختين مختلفتين من الاختبار مع مفتاح إجابة منفصل.</p><div class="bank-count"><b id="customCount">0</b><span>سؤال محفوظ</span></div><div id="questionList" class="question-list"></div>
+<div class="teacher-actions"><button id="printExams" class="button primary">طباعة النموذجين A وB</button><button id="exportQuestions" class="button soft">تصدير بنك الأسئلة</button><label class="button soft file-button" for="importQuestions">استيراد أسئلة</label><input id="importQuestions" type="file" accept="application/json,.json" hidden></div><small class="muted">ستُنشأ ورقتا اختبار ومفتاح إجابة للمعلم. راجعها قبل التوزيع.</small></article>
+</div>
+</section>
+<section class="view" id="progress">
+<div class="section-title"><div><span class="eyebrow">رحلتك التعليمية</span><h2>كل خطوة مهمة</h2></div><button id="exportProgress" class="button soft">تنزيل نسخة احتياطية</button></div>
+<div class="stats progress-stats"><div class="stat"><span>نقاط الخبرة</span><b id="pXp">0</b></div><div class="stat"><span>إجابات صحيحة</span><b id="pRight">0</b></div><div class="stat"><span>إجمالي المحاولات</span><b id="attempts">0</b></div></div>
+<div class="progress-grid"><article class="panel"><h3>أداؤك حسب المادة</h3><div id="performance"></div></article><article class="panel"><h3>أسئلة تحتاج إلى مراجعة</h3><div id="mistakes"></div><button id="reviewMistakes" class="button primary">راجع الآن</button></article></div>
+<article class="panel data-panel"><div><h3>بياناتك على هذا الجهاز</h3><p class="muted">لا يوجد حساب سحابي. صدّر نسخة احتياطية عند تغيير الجهاز أو المتصفح.</p></div><button id="reset" class="button danger">مسح البيانات المحلية</button></article>
+</section>
+</main>
+<footer><b>TESTCRAFT</b><span>نسخة تجريبية تعليمية — بياناتك محفوظة في متصفح هذا الجهاز.</span><a href="./README_AR.md">عن المشروع</a></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="./app.js" defer></script>
+</body></html>
