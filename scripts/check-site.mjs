@@ -19,16 +19,18 @@ for (const file of required) {
 
 const html = fs.readFileSync("index.html", "utf8");
 for (const marker of [
-  'id="language"',
+  'id="lang"',
   'id="theme"',
   'id="download"',
   'id="support"',
   "https://github.com/a730889067-sys/fluffy-waddle/releases/download/sakinah-v1.4.3/sakinah-1.4.3.apk",
   "mailto:mmr339452@gmail.com",
+  "id=\"appsTitle\"",
+  "id=\"headline\"",
   "./manifest.webmanifest",
   "./icon.svg"
 ]) {
-  if (!html.includes(marker)) throw new Error("Matjari home page is missing: " + marker);
+  if (!html.includes(marker)) throw new Error("Matjari static-first home page is missing: " + marker);
 }
 
 const scriptStart = html.indexOf("<script>");
