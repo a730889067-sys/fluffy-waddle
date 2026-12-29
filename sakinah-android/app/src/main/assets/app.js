@@ -231,12 +231,18 @@
         : '<button class="secondary-button full-button" type="button" data-period="' + period + '">بدء الورد</button>') +
       '</section>';
   }
+  function designerCredit() {
+    return '<div class="designer-credit"><span class="designer-credit-mark" aria-hidden="true">۞</span>' +
+      '<span class="designer-credit-copy"><small>تصميم التطبيق</small><strong>عمر مختار المنصوب</strong></span>' +
+      '<span class="designer-credit-label">المصمم</span></div>';
+  }
+
   function renderHome() {
     return '<section class="welcome"><span class="eyebrow">سكينة</span><div class="verse">يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا</div><div class="verse-ref">سورة الأحزاب: ٤١</div></section>' +
       '<div class="home-actions">' +
       '<button class="home-action" type="button" data-nav="adhkar"><span class="home-action-mark">۞</span><strong>الأذكار</strong><small>الصباح والمساء والنوم</small></button>' +
       '<button class="home-action" type="button" data-nav="asma"><span class="home-action-mark">ﷲ</span><strong>أسماء الله الحسنى</strong><small>٩٩ اسمًا</small></button>' +
-      '</div><section class="panel"><h2 class="panel-title">مواقيت الصلاة</h2>' + prayerGrid() + '</section>';
+      '</div><section class="panel"><h2 class="panel-title">مواقيت الصلاة</h2>' + prayerGrid() + '</section>' + designerCredit();
   }
 
   function sectionItems(id) {
@@ -474,7 +480,8 @@
       '<section class="settings-panel support-panel"><h3>الدعم والمساعدة</h3>' +
       '<button class="support-button" type="button" data-action="whatsapp"><span class="support-icon" aria-hidden="true">✆</span>' +
       '<span class="support-copy"><strong>تواصل مع الدعم</strong><small>اقتراح أو ملاحظة أو الإبلاغ عن مشكلة عبر واتساب</small></span>' +
-      '<span class="support-arrow" aria-hidden="true">‹</span></button></section>';
+      '<span class="support-arrow" aria-hidden="true">‹</span></button></section>' +
+      '<div class="note">تُجهّز مواعيد الأذان والتذكيرات للأيام الثلاثين القادمة وتُحدّث تلقائيًا. للسماح بالتنبيه في الخلفية، لا تقيّد تشغيل سكينة من إعدادات البطارية.</div>' + designerCredit();
   }
 
   function renderAudio() { return ""; }
