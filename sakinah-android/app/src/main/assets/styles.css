@@ -59,3 +59,24 @@ body.reader-mode .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
 .support-copy small{font-size:10px;line-height:1.5;color:var(--muted)}
 .support-arrow{font-size:24px;color:var(--gold);line-height:1}
 .support-button:active{transform:scale(.99);background:var(--surface2)}
+
+
+/* توقيع المصمم – متناسق مع هوية سكينة الكحلية والذهبية والعاجية */
+.designer-credit{
+  display:flex;align-items:center;gap:11px;margin:14px 0 5px;padding:12px 14px;
+  border:1px solid var(--gold2);border-radius:16px;
+  background:linear-gradient(135deg,var(--surface2),var(--surface));
+  box-shadow:0 5px 18px rgba(0,0,0,.08)
+}
+.designer-credit-mark{
+  width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;
+  border:1px solid var(--gold2);border-radius:13px;background:var(--surface);
+  color:var(--gold);font-family:serif;font-size:23px
+}
+.designer-credit-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.designer-credit-copy small{color:var(--muted);font-size:10px}
+.designer-credit-copy strong{color:var(--gold);font-size:13px;line-height:1.5}
+.designer-credit-label{
+  padding:5px 9px;border:1px solid var(--line);border-radius:9px;
+  color:var(--muted);font-size:9px;white-space:nowrap
+}
