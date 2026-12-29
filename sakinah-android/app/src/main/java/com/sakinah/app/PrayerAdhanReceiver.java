@@ -1,8 +1,10 @@
 package com.sakinah.app;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+
 public class PrayerAdhanReceiver extends BroadcastReceiver {
     private static String prayerName(String id) {
         switch (id) {
@@ -14,13 +16,24 @@ public class PrayerAdhanReceiver extends BroadcastReceiver {
             default: return "الصلاة";
         }
     }
-    @Override public void onReceive(Context c,Intent intent){
-        if(intent==null||!PrayerAdhanScheduler.isEnabled(c))return;
-        String id=intent.getStringExtra("prayerId");if(id==null)return;
-        Intent play=new Intent(c,AdhanPlaybackService.class).setAction(AdhanPlaybackService.ACTION_PLAY);
-        play.putExtra("prayerId",id);
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (intent == null || !PrayerAdhanScheduler.isEnabled(context)) return;
+        String id = intent.getStringExtra("prayerId");
+        if (id == null || id.trim().isEmpty()) return;
+
+        // Refill the next 30 days before playback, so a playback failure
+        // can never break the future prayer schedule.
+        PrayerAdhanScheduler.scheduleAll(context);
+
+        Intent play = new Intent(context, AdhanPlaybackService.class)
+                .setAction(AdhanPlaybackService.ACTION_PLAY);
+        play.putExtra("prayerId", id);
         play.putExtra("prayerName", prayerName(id));
-        try{if(Build.VERSION.SDK_INT>=26)c.startForegroundService(play);else c.startService(play);}catch(Exception ignored){}
-        PrayerAdhanScheduler.scheduleNext(c,id);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(play);
+            else context.startService(play);
+        } catch (Exception ignored) { }
     }
 }
