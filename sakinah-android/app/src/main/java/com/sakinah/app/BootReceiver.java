@@ -5,13 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 
 public class BootReceiver extends BroadcastReceiver {
-    @Override public void onReceive(Context context, Intent intent) {
+    @Override
+    public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+                || Intent.ACTION_DATE_CHANGED.equals(action)
                 || Intent.ACTION_TIME_CHANGED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
-                || "android.intent.action.MY_PACKAGE_REPLACED".equals(action)) {
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             ReminderScheduler.restore(context);
             FocusTimerScheduler.restore(context);
             PrayerAdhanScheduler.restore(context);
