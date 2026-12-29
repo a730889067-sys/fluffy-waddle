@@ -155,6 +155,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        ReminderScheduler.restore(this);
         PrayerAdhanScheduler.restore(this);
     }
 
