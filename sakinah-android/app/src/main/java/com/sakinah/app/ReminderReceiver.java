@@ -22,6 +22,10 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+        if (ACTION_SHOW.equals(action)) {
+            String reminderId = intent.getStringExtra("reminderId");
+            if (reminderId != null) ReminderScheduler.refresh(context, reminderId);
+        }
         int id = intent.getIntExtra("notificationId", 1);
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
