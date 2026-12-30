@@ -1,0 +1,10 @@
+Audio attribution and licence
+
+Recitation by Muhammad Jumah for OpenDua.
+Audio files bundled for offline playback:
+- OD-053.mp3: Salat Ibrahimiyya upon the Prophet (peace and blessings be upon him).
+- OD-069.mp3: Post-prayer tasbih, tahmid, takbir and completion dhikr.
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Licence terms: https://opendua.org/licence/audio
+The recordings are included in this application for offline playback. No endorsement by OpenDua or the Human Development Fund is implied.

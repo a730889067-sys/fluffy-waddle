@@ -47,8 +47,8 @@ public final class IntervalReminderScheduler {
     }
     static String nextBody(Context c){
         boolean salawat=nextIsSalawat(c);
-        return salawat?"صَلِّ عَلَى النَّبِيِّ. اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ."
-                :"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.";
+        return salawat?"الصلاة الإبراهيمية على النبي ﷺ"
+                :"التسبيح والتحميد والتكبير بعد الصلاة.";
     }
     static boolean nextIsSalawat(Context c){
         SharedPreferences p=prefs(c); String type=p.getString(KEY_TYPE,"mixed"); boolean salawat;

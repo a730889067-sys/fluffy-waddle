@@ -86,6 +86,8 @@ if (!appJs.includes("readerSessions") || !appJs.includes("persistReaderSession")
 if (!appJs.includes('data-action="skip-adhan"')) fail("Missing in-app Adhan skip control");
 const audioService = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "DhikrAudioPlaybackService.java"), "utf8");
 if (!audioService.includes("R.raw.salawat") || !audioService.includes("R.raw.tasbih")) fail("Missing bundled salawat/tasbih voice assets");
+const audioCredits = fs.readFileSync(path.join(assets, "audio-credits.txt"), "utf8");
+if (!audioCredits.includes("Recitation by Muhammad Jumah for OpenDua.") || !audioCredits.includes("CC BY 4.0") || !audioCredits.includes("https://opendua.org/licence/audio")) fail("Missing OpenDua audio attribution/licence notice");
 const serviceJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
 const stopReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanStopReceiver.java"), "utf8");
 if (!serviceJava.includes("تخطي الأذان") || !stopReceiver.includes("stopService")) fail("Missing notification skip action");
