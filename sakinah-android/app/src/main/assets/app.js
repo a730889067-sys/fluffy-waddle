@@ -771,7 +771,8 @@
   applyTheme();
   render();
   setInterval(updateDates,60000);
-  if (!getCoordinates() && window.SakinahNative && window.SakinahNative.requestLocation) {
+  if (window.SakinahNative && window.SakinahNative.requestLocation &&
+      (state.adhanEnabled || !getCoordinates())) {
     setTimeout(function () { window.SakinahNative.requestLocation(); },700);
   }
   if (state.morningReminder || state.eveningReminder) syncPeriodReminders();
