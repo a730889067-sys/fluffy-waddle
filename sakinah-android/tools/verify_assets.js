@@ -76,7 +76,11 @@ if (appJs.includes("مرتبة حسب الملف")) fail("Unwanted source-orderi
 if (!appJs.includes("namesOrderNote")) fail("Missing Asma order note");
 if (!appJs.includes("window.SakinahNative.setPrayerAdhan")) fail("Missing local prayer alarm bridge");
 if (!appJs.includes("data-nav=\"asma\"")) fail("Missing Asma home button");
-if (!appJs.includes("تواصل مع الدعم") || !appJs.includes('data-action="whatsapp"')) fail("Missing WhatsApp support control");
+if (appJs.includes("تواصل مع الدعم") || appJs.includes('data-action="whatsapp"')) fail("Obsolete WhatsApp support control remains");
+if (!appJs.includes('data-action="read-dhikr"') || !mainJava.includes("isOfflineArabicSpeechReady")) fail("Missing offline adhkar speech control");
+if (/audio\\.opendua\\.org|audio-license/i.test(appJs)) fail("Old streamed audio or license panel remains");
+const speechJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "DhikrSpeech.java"), "utf8");
+if (!speechJava.includes("isNetworkConnectionRequired") || !speechJava.includes("findOfflineArabicVoice")) fail("Adhkar speech must select an offline Arabic voice");
 if (!appJs.includes("readerSessions") || !appJs.includes("persistReaderSession")) fail("Missing saved reader position");
 if (!appJs.includes('data-action="skip-adhan"')) fail("Missing in-app Adhan skip control");
 const serviceJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
