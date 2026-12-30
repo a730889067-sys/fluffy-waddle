@@ -525,7 +525,7 @@
       '<div class="setting-line"><strong>مدة التذكير</strong><select id="dhikr-reminder-minutes">' + intervalChoices + '</select></div>' +
       '<div class="setting-line"><strong>نوع الذكر</strong><select id="dhikr-reminder-type">' + reminderTypeChoices + '</select></div>' +
       '<div class="setting-line"><div><strong>الاهتزاز</strong></div><input id="dhikr-reminder-vibration" type="checkbox" ' + (state.dhikrReminderVibration ? "checked" : "") + '></div>' +
-      '<small class="audio-credit-note">سينطق التطبيق الذكر في كل موعد بالصوت العربي غير المتصل المثبت على الهاتف.</small></section>' +
+      '<small class="audio-credit-note">تسجيل بشري مرخّص ومضمّن داخل التطبيق؛ يعمل دون إنترنت.</small></section>' +
       '<div class="note">تُجهّز مواعيد الأذان والتذكيرات للأيام الثلاثين القادمة وتُحدّث تلقائيًا. للسماح بالتنبيه في الخلفية، لا تقيّد تشغيل سكينة من إعدادات البطارية.</div>' + designerCredit();
   }
 

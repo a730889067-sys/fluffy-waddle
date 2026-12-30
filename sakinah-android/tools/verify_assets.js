@@ -92,6 +92,8 @@ if (!serviceJava.includes("تخطي الأذان") || !stopReceiver.includes("st
 if (!appJs.includes("syncPrayerReminders") || !appJs.includes("requestNotifications") || !appJs.includes('data-action="enable-notifications"')) fail("Missing prayer-time notification wiring");
 if (!appJs.includes('view === "duas"') || !html.includes('data-nav="duas"') || !appJs.includes("function renderDuas(")) fail("Missing duas section and navigation");
 if (!Array.isArray(context.window.DUAS) || context.window.DUAS.length < 6) fail("Missing verified dua collection");
+if (!context.window.DUAS.some(x => x.id === "moon_sighting" && /٣٤٥١/.test(x.reference))) fail("Missing moon-sighting dua reference");
+if (!context.window.DUAS.some(x => x.id === "after_dhikr" && /١٥٢٢/.test(x.reference))) fail("Missing authenticated after-prayer dua");
 for (const dua of context.window.DUAS) if (!dua.title || !dua.text || !dua.reference) fail("Dua missing source/reference: " + (dua.id || "unknown"));
 const prayerScheduler = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "PrayerAdhanScheduler.java"), "utf8");
 if (!prayerScheduler.includes("scheduleNext(Context c,String id)") || prayerScheduler.includes("WINDOW_DAYS")) fail("Prayer scheduler must keep only the next alarm per prayer");
