@@ -525,8 +525,8 @@
       '<div class="setting-line"><strong>مدة التذكير</strong><select id="dhikr-reminder-minutes">' + intervalChoices + '</select></div>' +
       '<div class="setting-line"><strong>نوع الذكر</strong><select id="dhikr-reminder-type">' + reminderTypeChoices + '</select></div>' +
       '<div class="setting-line"><div><strong>الاهتزاز</strong></div><input id="dhikr-reminder-vibration" type="checkbox" ' + (state.dhikrReminderVibration ? "checked" : "") + '></div>' +
-      '<small class="audio-credit-note">تسجيل بشري للقارئ محمد جمعة؛ مضمّن ويعمل دون إنترنت.</small></section>' +
-      '<div class="note">تُجهّز مواعيد الأذان والتذكيرات للأيام الثلاثين القادمة وتُحدّث تلقائيًا. للسماح بالتنبيه في الخلفية، لا تقيّد تشغيل سكينة من إعدادات البطارية.</div>' + designerCredit();
+      '<small class="audio-credit-note">التسجيل بصوت القارئ محمد جمعة لصالح OpenDua، بترخيص المشاع الإبداعي (CC BY 4.0). <a href="https://opendua.org/licence/audio" target="_blank" rel="noopener">تفاصيل الترخيص</a>. التسجيل مضمّن ويعمل دون إنترنت.</small></section>' +
+      '<div class="note">يضبط التطبيق موعد التنبيه القادم ويجدّد الجدولة تلقائيًا. قد يؤثر توفير البطارية أو منع التنبيهات الدقيقة في وقت وصول الإشعار؛ اسمح لسكينة بالتنبيهات الدقيقة وشغّلها دون تقييد البطارية.</div>' + designerCredit();
   }
 
   function renderAudio() { return ""; }
