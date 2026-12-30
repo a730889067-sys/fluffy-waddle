@@ -25,6 +25,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".IntervalReminderReceiver" android:exported="false" />
         <receiver android:name=".TimerReceiver" android:exported="false" />
         <receiver android:name=".PrayerAdhanReceiver" android:exported="false" />
         <receiver android:name=".AdhanStopReceiver" android:exported="false" />

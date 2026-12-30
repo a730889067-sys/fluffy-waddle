@@ -5,7 +5,9 @@
     counts: {}, daily: {}, dailyGoal: 100, theme: "navy",
     location: null, morningReminder: false, eveningReminder: false,
     morningTime: "07:00", eveningTime: "17:00", adhanEnabled: true,
-    customAdhkar: [], targetOverrides: {}, periodProgress: {}, readerSessions: {}
+    customAdhkar: [], targetOverrides: {}, periodProgress: {}, readerSessions: {},
+    dhikrReminderEnabled: false, dhikrReminderMinutes: 10, dhikrReminderType: "mixed",
+    dhikrReminderSound: true, dhikrReminderVibration: true
   };
   function loadState() {
     try {
@@ -20,6 +22,11 @@
       if (old.tasbih && !s.counts.tasbih) s.counts.tasbih = Number(old.tasbih) || 0;
       s.dailyGoal = Math.max(1, Number(s.dailyGoal) || 100);
       s.adhanEnabled = typeof s.adhanEnabled === "boolean" ? s.adhanEnabled : true;
+      s.dhikrReminderEnabled = !!s.dhikrReminderEnabled;
+      s.dhikrReminderMinutes = [10,15,20,30,60].indexOf(Number(s.dhikrReminderMinutes)) >= 0 ? Number(s.dhikrReminderMinutes) : 10;
+      s.dhikrReminderType = ["tasbih","salawat","mixed"].indexOf(s.dhikrReminderType) >= 0 ? s.dhikrReminderType : "mixed";
+      s.dhikrReminderSound = typeof s.dhikrReminderSound === "boolean" ? s.dhikrReminderSound : true;
+      s.dhikrReminderVibration = typeof s.dhikrReminderVibration === "boolean" ? s.dhikrReminderVibration : true;
       return s;
     } catch (e) { return Object.assign({}, DEFAULTS); }
   }
@@ -30,6 +37,20 @@
 
   var MORNING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","morning_protection","great_dhikr"];
   var EVENING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","evening","tasbih","tahlil","satan","great_dhikr"];
+  var RECITATION_BASE = "https://audio.opendua.org/hisn/v0.0.3/";
+  var RECITATION_AUDIO = {
+    muawwidhat: {url:RECITATION_BASE + "OD-076.mp3",title:"المعوّذات الثلاث"},
+    morning: {url:RECITATION_BASE + "OD-077-1.mp3",title:"ذكر الصباح"},
+    evening: {url:RECITATION_BASE + "OD-077-2.mp3",title:"ذكر المساء"},
+    istighfar: {url:RECITATION_BASE + "OD-079.mp3",title:"سيّد الاستغفار"},
+    tasbih: {url:RECITATION_BASE + "OD-091.mp3",title:"التسبيح والحمد"},
+    tahlil: {url:RECITATION_BASE + "OD-092.mp3",title:"التهليل"},
+    night_kursi: {url:RECITATION_BASE + "OD-100.mp3",title:"آية الكرسي"},
+    baqarah: {url:RECITATION_BASE + "OD-101.mp3",title:"خواتيم سورة البقرة"},
+    night_wadaatu: {url:RECITATION_BASE + "OD-102.mp3",title:"دعاء وضع الجنب"},
+    night_qini: {url:RECITATION_BASE + "OD-104.mp3",title:"دعاء الاستعاذة من العذاب"},
+    night_bismika: {url:RECITATION_BASE + "OD-105.mp3",title:"دعاء النوم"}
+  };
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -300,6 +321,15 @@
       el.style.lineHeight = "";
     }
   }
+  function renderAudioControls(item) {
+    var track = RECITATION_AUDIO[item.id];
+    if (!track) return "";
+    return '<div class="reader-audio-controls"><div class="reader-audio-buttons">' +
+      '<button class="primary-button" type="button" data-action="play-dhikr-audio" data-dhikr-id="' + esc(item.id) + '">▶ استمع بصوت القارئ</button>' +
+      '<button class="quiet-button" type="button" data-action="pause-dhikr-audio">إيقاف مؤقت</button>' +
+      '<button class="quiet-button" type="button" data-action="stop-dhikr-audio">إيقاف</button></div>' +
+      '<small>القارئ محمد جمعة · يتطلب اتصالًا بالإنترنت</small></div>';
+  }
   function renderDetail() {
     var item = currentItem();
     if (!item) return renderAdhkar();
@@ -315,6 +345,7 @@
     return '<section class="reader-card"><div class="reader-top"><strong>' + esc(displayTitle) + '</strong><small>' + esc(item.time || "ذكر") + '</small></div>' +
       '<div class="reader-meta"><span>' + esc(readTitle) + '</span><span>' + formatNumber(n) + ' / ' + formatNumber(t) + '</span></div><div class="reader-progress"><span style="width:' + pct + '%"></span></div>' +
       '<div class="reader-text-wrap"><div id="reader-text" class="reader-text">' + esc(text) + '</div></div>' +
+      renderAudioControls(item) +
       footer +
       '<div class="reader-controls"><button class="primary-button" type="button" data-action="complete-read">سجّلت الذكر</button><button class="secondary-button" type="button" data-action="next-item" ' + (done ? "" : "disabled") + '>' + nextLabel + '</button></div></section>';
   }
@@ -461,6 +492,12 @@
     var rows = prayerRows();
     var times = rows.length ? '<div class="prayer-grid">' + rows.map(function (r) { return '<div class="prayer-time"><small>' + r[0] + '</small><strong>' + formatClock(r[1]) + '</strong></div>'; }).join("") + '</div>' : '<div class="empty-note">لم يتم تحديد موقع الهاتف بعد.</div>';
     var exact = window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms && window.SakinahNative.canScheduleExactPrayerAlarms();
+    var intervalChoices = [10,15,20,30,60].map(function (n) {
+      return '<option value="' + n + '" ' + (Number(state.dhikrReminderMinutes) === n ? "selected" : "") + '>كل ' + formatNumber(n) + ' دقائق</option>';
+    }).join("");
+    var reminderTypeChoices = '<option value="tasbih" ' + (state.dhikrReminderType === "tasbih" ? "selected" : "") + '>التسبيح</option>' +
+      '<option value="salawat" ' + (state.dhikrReminderType === "salawat" ? "selected" : "") + '>الصلاة على النبي ﷺ</option>' +
+      '<option value="mixed" ' + (state.dhikrReminderType === "mixed" ? "selected" : "") + '>التبديل بينهما</option>';
     return '<div class="page-heading"><h2>الإعدادات</h2></div>' +
       '<section class="settings-panel"><h3>مواقيت الصلاة والأذان</h3>' + times +
       '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
@@ -477,6 +514,14 @@
       timePicker("evening","تنبيه أذكار المساء",state.eveningTime) +
       '<div class="setting-line"><strong>تفعيل تنبيه المساء</strong><input id="evening-enabled" type="checkbox" ' + (state.eveningReminder ? "checked" : "") + '></div>' +
       '<button class="primary-button full-button" type="button" data-action="save-reminders">حفظ المواعيد</button></section>' +
+      '<section class="settings-panel"><h3>تذكير التسبيح والصلاة على النبي ﷺ</h3>' +
+      '<div class="setting-line"><div><strong>تفعيل التذكير الدوري</strong><small>يظهر لك تذكير متكرر حتى توقفه</small></div><input id="dhikr-reminder-enabled" type="checkbox" ' + (state.dhikrReminderEnabled ? "checked" : "") + '></div>' +
+      '<div class="setting-line"><strong>مدة التذكير</strong><select id="dhikr-reminder-minutes">' + intervalChoices + '</select></div>' +
+      '<div class="setting-line"><strong>نوع الذكر</strong><select id="dhikr-reminder-type">' + reminderTypeChoices + '</select></div>' +
+      '<div class="setting-line"><div><strong>صوت التنبيه</strong><small>نغمة الإشعار الافتراضية في الهاتف</small></div><input id="dhikr-reminder-sound" type="checkbox" ' + (state.dhikrReminderSound ? "checked" : "") + '></div>' +
+      '<div class="setting-line"><div><strong>الاهتزاز</strong></div><input id="dhikr-reminder-vibration" type="checkbox" ' + (state.dhikrReminderVibration ? "checked" : "") + '></div>' +
+      '<button class="primary-button full-button" type="button" data-action="save-dhikr-reminder">حفظ تذكير الذكر</button></section>' +
+      '<section class="settings-panel"><h3>التلاوة الصوتية للأذكار</h3><p class="audio-credit-copy">التسجيلات المتاحة بصوت القارئ محمد جمعة لصالح OpenDua.</p><p class="audio-credit-copy"><b>Recitation by Muhammad Jumah for OpenDua.</b><br>مرخصة بموجب CC BY 4.0. لا يعني استخدام التسجيلات وجود تزكية من OpenDua.</p><button class="outline-button full-button" type="button" data-action="audio-license">عرض الترخيص</button><small class="audio-credit-note">التسجيلات متاحة لبعض الأذكار المطابقة فقط، وتشغيلها يحتاج إلى الإنترنت.</small></section>' +
       '<section class="settings-panel support-panel"><h3>الدعم والمساعدة</h3>' +
       '<button class="support-button" type="button" data-action="whatsapp"><span class="support-icon" aria-hidden="true">✆</span>' +
       '<span class="support-copy"><strong>تواصل مع الدعم</strong><small>اقتراح أو ملاحظة أو الإبلاغ عن مشكلة عبر واتساب</small></span>' +
@@ -533,6 +578,15 @@
       window.SakinahNative.scheduleDailyReminder("evening",Number(e[0]),Number(e[1]),"موعد أذكار المساء","حان الآن موعد أذكار المساء (" + formatStoredTime(state.eveningTime) + "). اضغط لفتح الورد.",true,true);
     } else window.SakinahNative.cancelReminder("evening");
   }
+  function syncDhikrIntervalReminder() {
+    if (!window.SakinahNative) return;
+    if (state.dhikrReminderEnabled && window.SakinahNative.scheduleDhikrIntervalReminder) {
+      window.SakinahNative.scheduleDhikrIntervalReminder(Number(state.dhikrReminderMinutes) || 10,
+        state.dhikrReminderType || "mixed", !!state.dhikrReminderSound, !!state.dhikrReminderVibration);
+    } else if (window.SakinahNative.cancelDhikrIntervalReminder) {
+      window.SakinahNative.cancelDhikrIntervalReminder();
+    }
+  }
   function syncPrayerReminders() {
     if (!window.SakinahNative || !window.SakinahNative.setPrayerAdhan) return;
     var loc = getCoordinates();
@@ -554,6 +608,23 @@
     syncPrayerReminders();
     render();
     toast("تم حفظ مواعيد التنبيه");
+  }
+  function saveDhikrIntervalReminder() {
+    var enabled = document.getElementById("dhikr-reminder-enabled");
+    var minutes = document.getElementById("dhikr-reminder-minutes");
+    var type = document.getElementById("dhikr-reminder-type");
+    var sound = document.getElementById("dhikr-reminder-sound");
+    var vibration = document.getElementById("dhikr-reminder-vibration");
+    state.dhikrReminderEnabled = !!(enabled && enabled.checked);
+    state.dhikrReminderMinutes = [10,15,20,30,60].indexOf(Number(minutes && minutes.value)) >= 0 ? Number(minutes.value) : 10;
+    state.dhikrReminderType = ["tasbih","salawat","mixed"].indexOf(type && type.value) >= 0 ? type.value : "mixed";
+    state.dhikrReminderSound = !!(sound && sound.checked);
+    state.dhikrReminderVibration = !!(vibration && vibration.checked);
+    save();
+    if (state.dhikrReminderEnabled) askNotifications();
+    syncDhikrIntervalReminder();
+    render();
+    toast(state.dhikrReminderEnabled ? "تم تفعيل التذكير الدوري" : "تم إيقاف التذكير الدوري");
   }
   function recordTasbih(delta) {
     var item = itemById(selectedTasbih);
@@ -609,6 +680,17 @@
      if (action === "skip-adhan") { if (window.SakinahNative && window.SakinahNative.skipAdhan) window.SakinahNative.skipAdhan(); else toast("إيقاف الأذان متاح داخل تطبيق أندرويد."); return; }
     if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
     if (action === "whatsapp") { if (window.SakinahNative && window.SakinahNative.openWhatsAppSupport) window.SakinahNative.openWhatsAppSupport(); return; }
+    if (action === "save-dhikr-reminder") { saveDhikrIntervalReminder(); return; }
+    if (action === "play-dhikr-audio") {
+      var dhikrId = button.getAttribute("data-dhikr-id");
+      var track = RECITATION_AUDIO[dhikrId];
+      if (!track || !window.SakinahNative || !window.SakinahNative.playAudio) { toast("التشغيل الصوتي غير متاح الآن"); return; }
+      window.SakinahNative.playAudio(track.url, track.title, "Recitation by Muhammad Jumah for OpenDua");
+      toast("جارٍ تشغيل التلاوة الصوتية"); return;
+    }
+    if (action === "pause-dhikr-audio") { if (window.SakinahNative && window.SakinahNative.pauseAudio) window.SakinahNative.pauseAudio(); return; }
+    if (action === "stop-dhikr-audio") { if (window.SakinahNative && window.SakinahNative.stopAudio) window.SakinahNative.stopAudio(); return; }
+    if (action === "audio-license") { if (window.SakinahNative && window.SakinahNative.openExternalUrl) window.SakinahNative.openExternalUrl("https://opendua.org/licence/audio"); return; }
     if (action === "complete-read") { completeRead(); return; }
     if (action === "next-item") { nextItem(); return; }
     if (action === "tasbih-select") { selectedTasbih = button.getAttribute("data-id"); render(); return; }
@@ -663,7 +745,7 @@
   window.onNativeLocationError = function () { toast("تعذر تحديد الموقع. فعّل خدمة الموقع وإذن التطبيق ثم أعد المحاولة."); };
   window.onNativePermissionResult = function (granted) {
     if (!granted) toast("لم يتم السماح بالإشعارات. فعّلها من إعدادات الهاتف.");
-    else { syncPeriodReminders(); syncPrayerReminders(); }
+    else { syncPeriodReminders(); syncPrayerReminders(); syncDhikrIntervalReminder(); }
   };
   window.onReminderScheduled = function () {};
   window.onReminderError = function () { toast("تعذر ضبط التنبيه. تحقق من إعدادات الإشعارات."); };

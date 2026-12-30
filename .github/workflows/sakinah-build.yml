@@ -83,13 +83,13 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.4.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.5.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-v1.4.4-apk
-          path: dist/sakinah-1.4.4.apk
+          name: sakinah-v1.4.5-apk
+          path: dist/sakinah-1.4.5.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -97,11 +97,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="sakinah-v1.4.4"
+          tag="sakinah-v1.4.5"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" dist/sakinah-1.4.4.apk \
-              --title "سكينة 1.4.4" \
-              --notes "إصدار سكينة 1.4.4. يعالج توقف الأذان والتذكيرات عبر جدولة متجددة لمدة 30 يومًا واستعادة المواعيد عند فتح التطبيق أو إعادة تشغيل الهاتف أو تغيّر التاريخ."
+            gh release create "$tag" dist/sakinah-1.4.5.apk \
+              --title "سكينة 1.4.5" \
+              --notes "إصدار سكينة 1.4.5: إضافة تذكير دوري بالتسبيح والصلاة على النبي ﷺ، وتشغيل تسجيلات أذكار بشرية مختارة بصوت محمد جمعة من OpenDua، مع إبقاء التذكيرات والأذان الحاليين."
           else
-            gh release upload "$tag" dist/sakinah-1.4.4.apk --clobber
+            gh release upload "$tag" dist/sakinah-1.4.5.apk --clobber
           fi

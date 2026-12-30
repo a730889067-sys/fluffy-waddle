@@ -157,6 +157,7 @@ public class MainActivity extends Activity {
         super.onResume();
         ReminderScheduler.restore(this);
         PrayerAdhanScheduler.restore(this);
+        IntervalReminderScheduler.restore(this);
     }
 
     @Override public void onBackPressed() {
@@ -199,6 +200,16 @@ public class MainActivity extends Activity {
                 callJs("window.onReminderError && window.onReminderError()");
             }
         }
+        @JavascriptInterface public void openExternalUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    if (url == null || !(url.equals("https://opendua.org/licence/audio") || url.equals("https://creativecommons.org/licenses/by/4.0/"))) return;
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح صفحة الترخيص", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void openWhatsAppSupport() {
             runOnUiThread(() -> {
                 try {
@@ -230,6 +241,13 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void cancelReminder(String id) {
             ReminderScheduler.cancelDaily(MainActivity.this, id);
+        }
+        @JavascriptInterface public void scheduleDhikrIntervalReminder(int minutes, String type, boolean sound, boolean vibration) {
+            try { IntervalReminderScheduler.configure(MainActivity.this, minutes, type, sound, vibration); }
+            catch (Exception e) { callJs("window.onReminderError && window.onReminderError()"); }
+        }
+        @JavascriptInterface public void cancelDhikrIntervalReminder() {
+            IntervalReminderScheduler.cancel(MainActivity.this);
         }
         @JavascriptInterface public void scheduleFocusTimer(long delayMs) {
             try {

@@ -80,3 +80,15 @@ body.reader-mode .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
   padding:5px 9px;border:1px solid var(--line);border-radius:9px;
   color:var(--muted);font-size:9px;white-space:nowrap
 }
+
+
+/* مشغل تسجيلات الأذكار */
+.reader-audio-controls{
+  margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface2);display:flex;flex-direction:column;gap:8px
+}
+.reader-audio-buttons{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:7px}
+.reader-audio-buttons button{min-width:0;padding:9px 6px;font-size:10px}
+.reader-audio-controls small,.audio-credit-note{color:var(--muted);font-size:10px;line-height:1.7}
+.audio-credit-copy{color:var(--ink);font-size:11px;line-height:1.8;margin:6px 0}
+.audio-credit-note{display:block;margin-top:8px}
