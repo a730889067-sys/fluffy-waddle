@@ -539,6 +539,9 @@
       '<div class="setting-line"><strong>نوع الذكر</strong><select id="dhikr-reminder-type">' + reminderTypeChoices + '</select></div>' +
       '<div class="setting-line"><div><strong>الاهتزاز</strong></div><input id="dhikr-reminder-vibration" type="checkbox" ' + (state.dhikrReminderVibration ? "checked" : "") + '></div>' +
       '<small class="audio-credit-note">التسجيل بصوت القارئ محمد جمعة لصالح OpenDua، بترخيص المشاع الإبداعي (CC BY 4.0). <a href="https://opendua.org/licence/audio" target="_blank" rel="noopener">تفاصيل الترخيص</a>. التسجيل مضمّن ويعمل دون إنترنت.</small></section>' +
+      '<section class="settings-panel"><h3>النسخ الاحتياطي المحلي</h3><p class="note">احفظ تقدم الأذكار والعدادات والإعدادات في ملف على هاتفك، ثم استعده عند الحاجة.</p>' +
+      '<button class="outline-button full-button" type="button" data-action="export-backup">حفظ نسخة احتياطية</button>' +
+      '<button class="secondary-button full-button" style="margin-top:8px" type="button" data-action="import-backup">استعادة نسخة احتياطية</button></section>' +
       '<div class="note">يضبط التطبيق موعد التنبيه القادم ويجدّد الجدولة تلقائيًا. قد يؤثر توفير البطارية أو منع التنبيهات الدقيقة في وقت وصول الإشعار؛ اسمح لسكينة بالتنبيهات الدقيقة وشغّلها دون تقييد البطارية.</div>' + designerCredit();
   }
 
@@ -691,6 +694,25 @@
     if (action === "test-adhan") { if (window.SakinahNative && window.SakinahNative.playAdhanTest) window.SakinahNative.playAdhanTest(); return; }
      if (action === "skip-adhan") { if (window.SakinahNative && window.SakinahNative.skipAdhan) window.SakinahNative.skipAdhan(); else toast("إيقاف الأذان متاح داخل تطبيق أندرويد."); return; }
     if (action === "exact-alarms") { if (window.SakinahNative && window.SakinahNative.requestExactPrayerAlarmPermission) window.SakinahNative.requestExactPrayerAlarmPermission(); return; }
+    if (action === "export-backup") {
+      if (!window.SakinahNative || !window.SakinahNative.createBackup) {
+        toast("ميزة النسخ الاحتياطي غير متاحة في هذا الإصدار من أندرويد.");
+        return;
+      }
+      var backup = {format:"sakinah-backup",schema:1,createdAt:new Date().toISOString(),state:state};
+      window.SakinahNative.createBackup(JSON.stringify(backup));
+      return;
+    }
+    if (action === "import-backup") {
+      if (!window.SakinahNative || !window.SakinahNative.openBackup) {
+        toast("ميزة استعادة النسخة غير متاحة في هذا الإصدار من أندرويد.");
+        return;
+      }
+      if (window.confirm("ستُستبدل البيانات الحالية بالبيانات الموجودة في ملف النسخة الاحتياطية. هل تريد المتابعة؟")) {
+        window.SakinahNative.openBackup();
+      }
+      return;
+    }
     if (action === "save-dhikr-reminder") { saveDhikrIntervalReminder(); return; }
     if (action === "read-dhikr") {
       var readingItem = itemById(button.getAttribute("data-dhikr-id"));
@@ -776,6 +798,34 @@
   };
   window.onReminderScheduled = function () {};
   window.onReminderError = function () { toast("تعذر ضبط التنبيه. تحقق من إعدادات الإشعارات."); };
+  window.onBackupSaved = function () {
+    toast("تم حفظ النسخة الاحتياطية على الهاتف");
+  };
+  window.onBackupError = function () {
+    toast("تعذر قراءة ملف النسخة الاحتياطية أو حفظه");
+  };
+  window.onBackupLoaded = function (raw) {
+    try {
+      var parsed = JSON.parse(raw);
+      var restored = parsed && parsed.format === "sakinah-backup" ? parsed.state :
+        (parsed && parsed.state && typeof parsed.state === "object" ? parsed.state : parsed);
+      if (!restored || typeof restored !== "object" || Array.isArray(restored) ||
+          !restored.counts || typeof restored.counts !== "object" ||
+          !restored.daily || typeof restored.daily !== "object") {
+        throw new Error("invalid backup structure");
+      }
+      localStorage.setItem(KEY, JSON.stringify(restored));
+      state = loadState();
+      save();
+      syncPeriodReminders();
+      syncDhikrIntervalReminder();
+      syncPrayerReminders();
+      render();
+      toast("تمت استعادة بيانات سكينة بنجاح");
+    } catch (e) {
+      toast("ملف النسخة الاحتياطية غير صالح أو تالف");
+    }
+  };
 
   document.addEventListener("click",handleClick);
   document.addEventListener("change",handleChange);

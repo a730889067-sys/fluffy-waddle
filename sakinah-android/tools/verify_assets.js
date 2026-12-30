@@ -116,5 +116,13 @@ if (!reminderReceiver.includes("سكينة | الأذكار والصلاة") || 
 if (!adhanService.includes("حان الآن موعد صلاة") || !adhanService.includes("تخطي الأذان")) fail("Arabic prayer notification text/action is missing");
 if (!dhikrService.includes("صوت الذكر") || !dhikrService.includes("تذكير بذكر الله")) fail("Arabic voice reminder notification text is missing");
 
+
+if (!appJs.includes('data-action="export-backup"') || !appJs.includes('data-action="import-backup"')) fail("Local backup controls are missing");
+if (!appJs.includes("window.onBackupLoaded") || !appJs.includes("window.onBackupSaved")) fail("Local backup restore/save callbacks are missing");
+const mainActivity = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "MainActivity.java"), "utf8");
+if (!mainActivity.includes("@JavascriptInterface public void createBackup") || !mainActivity.includes("@JavascriptInterface public void openBackup")) fail("Native local backup file picker bridge is missing");
+const gradle = fs.readFileSync(path.join(root, "app", "build.gradle"), "utf8");
+if (!gradle.includes("applicationId 'com.sakinah.app.fresh'")) fail("Fresh side-by-side package identifier is missing");
+
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
