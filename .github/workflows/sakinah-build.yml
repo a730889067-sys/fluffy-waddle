@@ -36,6 +36,17 @@ jobs:
           node --check app/src/main/assets/app.js
           node tools/verify_assets.js
 
+      - name: Validate Android manifest and prayer calculations
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.parse("sakinah-android/app/src/main/AndroidManifest.xml")
+          print("AndroidManifest XML is valid")
+          PY
+          mkdir -p /tmp/sakinah-prayer-test
+          javac -d /tmp/sakinah-prayer-test sakinah-android/app/src/main/java/com/sakinah/app/PrayerTimes.java sakinah-android/tools/PrayerTimesSelfTest.java
+          java -cp /tmp/sakinah-prayer-test com.sakinah.app.PrayerTimesSelfTest
+
       - name: Create Arabic launcher icon
         run: |
           sudo apt-get update
@@ -75,6 +86,8 @@ jobs:
           test "$(stat -c%s sakinah-android/app/src/main/res/raw/tasbih.mp3)" -gt 3000
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 sakinah-android/app/src/main/res/raw/salawat.mp3
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 sakinah-android/app/src/main/res/raw/tasbih.mp3
+          ffmpeg -v error -i sakinah-android/app/src/main/res/raw/salawat.mp3 -f null -
+          ffmpeg -v error -i sakinah-android/app/src/main/res/raw/tasbih.mp3 -f null -
 
       - name: Build debug APK
         working-directory: sakinah-android
@@ -94,13 +107,13 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.7.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.8.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-v1.4.7-apk
-          path: dist/sakinah-1.4.7.apk
+          name: sakinah-v1.4.8-apk
+          path: dist/sakinah-1.4.8.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -108,11 +121,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="sakinah-v1.4.7"
+          tag="sakinah-v1.4.8"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" dist/sakinah-1.4.7.apk \
-              --title "سكينة 1.4.7" \
-              --notes "إصدار سكينة 1.4.7: إصلاح جدولة مواقيت الصلاة وتقليل عدد المنبهات، وإضافة قسم الأدعية، وتشغيل تذكير التسبيح والصلاة على النبي بصوت بشري مرخّص دون اتصال بعد تثبيت ملفات الصوت داخل التطبيق."
+            gh release create "$tag" dist/sakinah-1.4.8.apk \
+              --title "سكينة 1.4.8" \
+              --notes "إصدار سكينة 1.4.8: توحيد حساب مواقيت الصلاة بين العرض والتنبيه، تحسين تحديد الموقع، تعزيز جدولة المنبهات، اختبار مواقيت صنعاء، وإضافة تسجيلات بشرية مرخّصة للتسبيح والصلاة على النبي ﷺ دون إنترنت، مع قسم الأدعية وإشعارات عربية."
           else
-            gh release upload "$tag" dist/sakinah-1.4.7.apk --clobber
+            gh release upload "$tag" dist/sakinah-1.4.8.apk --clobber
           fi

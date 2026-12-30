@@ -115,33 +115,88 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(script, null); });
     }
 
+    private boolean isUsableLocation(Location location, long now, long maxAgeMillis) {
+        if (location == null) return false;
+        long age = now - location.getTime();
+        if (age < 0 || age > maxAgeMillis) return false;
+        return !location.hasAccuracy() || location.getAccuracy() <= 20000.0f;
+    }
+
     private void deliverLocation() {
         try {
             LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
-            if (lm == null) { callJs("window.onNativeLocationError('تعذر الوصول إلى خدمة الموقع')"); return; }
+            if (lm == null) {
+                callJs("window.onNativeLocationError('تعذر الوصول إلى خدمة الموقع')");
+                return;
+            }
+
+            boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+            if (!fine && !coarse) {
+                callJs("window.onNativeLocationError('لم يتم منح إذن الموقع')");
+                return;
+            }
+
+            long now = System.currentTimeMillis();
             Location best = null;
-            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                for (String provider : lm.getProviders(true)) {
-                    try {
-                        Location l = lm.getLastKnownLocation(provider);
-                        if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
-                    } catch (SecurityException ignored) { }
-                }
+            for (String provider : lm.getProviders(true)) {
+                try {
+                    Location candidate = lm.getLastKnownLocation(provider);
+                    if (isUsableLocation(candidate, now, 10L * 60L * 1000L)
+                            && (best == null || candidate.getTime() > best.getTime()
+                            || (candidate.getTime() == best.getTime() && candidate.hasAccuracy()
+                            && (!best.hasAccuracy() || candidate.getAccuracy() < best.getAccuracy())))) {
+                        best = candidate;
+                    }
+                } catch (SecurityException ignored) { }
             }
-            if (best != null) {
-                callJs("window.onNativeLocation(" + best.getLatitude() + "," + best.getLongitude() + ")");
+
+            final Location cached = best;
+            if (cached != null) {
+                callJs("window.onNativeLocation(" + cached.getLatitude() + "," + cached.getLongitude() + ")");
             }
-            String provider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                    ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
-            lm.requestSingleUpdate(provider, new LocationListener() {
+
+            final boolean[] liveDelivered = {false};
+            final LocationListener listener = new LocationListener() {
                 @Override public void onLocationChanged(Location location) {
+                    if (liveDelivered[0] || !isUsableLocation(location,
+                            System.currentTimeMillis(), 2L * 60L * 1000L)) return;
+                    liveDelivered[0] = true;
+                    try { lm.removeUpdates(this); } catch (SecurityException ignored) { }
                     callJs("window.onNativeLocation(" + location.getLatitude() + "," + location.getLongitude() + ")");
                 }
-                @Override public void onProviderDisabled(String p) { callJs("window.onNativeLocationError('خدمة الموقع متوقفة')"); }
-                @Override public void onProviderEnabled(String p) { }
-                @Override public void onStatusChanged(String p, int status, Bundle extras) { }
-            }, Looper.getMainLooper());
+                @Override public void onProviderDisabled(String provider) { }
+                @Override public void onProviderEnabled(String provider) { }
+                @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+            };
+
+            int requested = 0;
+            String[] providers = {LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER};
+            for (String provider : providers) {
+                if (LocationManager.GPS_PROVIDER.equals(provider) && !fine) continue;
+                try {
+                    if (lm.isProviderEnabled(provider)) {
+                        lm.requestSingleUpdate(provider, listener, Looper.getMainLooper());
+                        requested++;
+                    }
+                } catch (SecurityException | IllegalArgumentException ignored) { }
+            }
+
+            if (requested == 0 && cached == null) {
+                callJs("window.onNativeLocationError('تعذر تحديد موقع حديث. فعّل GPS أو خدمة الموقع ثم أعد المحاولة.')");
+                return;
+            }
+
+            new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (!liveDelivered[0]) {
+                    try { lm.removeUpdates(listener); } catch (SecurityException ignored) { }
+                    if (cached == null) {
+                        callJs("window.onNativeLocationError('لم يصل تحديث موقع حديث. حاول مرة أخرى في مكان مفتوح.')");
+                    }
+                }
+            }, 30000L);
         } catch (SecurityException e) {
             callJs("window.onNativeLocationError('لم يتم منح إذن الموقع')");
         } catch (Exception e) {

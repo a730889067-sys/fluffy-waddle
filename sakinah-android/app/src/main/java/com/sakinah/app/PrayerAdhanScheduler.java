@@ -116,23 +116,39 @@ final class PrayerAdhanScheduler {
     private static Uri alarmUri(String id) { return Uri.parse("sakinah://prayer/"+id); }
 
     private static void scheduleAt(Context c,String id,long at) {
-        int i=indexOf(id); if(i<0) return;
+        int i=indexOf(id);
+        if(i<0) return;
         Intent intent=new Intent(c,PrayerAdhanReceiver.class);
-        intent.setAction(ACTION); intent.setData(alarmUri(id)); intent.putExtra("prayerId",id);
+        intent.setAction(ACTION);
+        intent.setData(alarmUri(id));
+        intent.putExtra("prayerId",id);
         PendingIntent pi=PendingIntent.getBroadcast(c,REQUEST_BASE+i,intent,
                 PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarms=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
         if(alarms==null) return;
+
+        boolean scheduled=false;
         try {
             if(Build.VERSION.SDK_INT>=31 && !alarms.canScheduleExactAlarms()) {
                 if(Build.VERSION.SDK_INT>=23) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
                 else alarms.set(AlarmManager.RTC_WAKEUP,at,pi);
-            } else if(Build.VERSION.SDK_INT>=23) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
-            else alarms.setExact(AlarmManager.RTC_WAKEUP,at,pi);
-            prefs(c).edit().putLong("next_"+id,at).apply();
+                scheduled=true;
+            } else if(Build.VERSION.SDK_INT>=23) {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+                scheduled=true;
+            } else {
+                alarms.setExact(AlarmManager.RTC_WAKEUP,at,pi);
+                scheduled=true;
+            }
         } catch(SecurityException ex) {
-            try { alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi); } catch(Exception ignored) { }
+            try {
+                if(Build.VERSION.SDK_INT>=23) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
+                else alarms.set(AlarmManager.RTC_WAKEUP,at,pi);
+                scheduled=true;
+            } catch(Exception ignored) { }
         } catch(Exception ignored) { }
+
+        if(scheduled) prefs(c).edit().putLong("next_"+id,at).apply();
     }
 
     private static int indexOf(String id) {

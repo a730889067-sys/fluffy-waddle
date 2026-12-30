@@ -154,23 +154,36 @@
     var start = new Date(day.getFullYear(),0,0);
     var doy = Math.floor((day - start) / 86400000);
     var gamma = 2 * Math.PI / 365 * (doy - 1);
-    var eq = 229.18 * (0.000075 + 0.001868*Math.cos(gamma) - 0.032077*Math.sin(gamma) - 0.014615*Math.cos(2*gamma) - 0.040849*Math.sin(2*gamma));
-    var dec = 0.006918 - 0.399912*Math.cos(gamma) + 0.070257*Math.sin(gamma) - 0.006758*Math.cos(2*gamma) + 0.000907*Math.sin(2*gamma) - 0.002697*Math.cos(3*gamma) + 0.00148*Math.sin(3*gamma);
-    var lat = loc.lat * Math.PI / 180, lon = loc.lon, tz = -date.getTimezoneOffset() / 60;
-    var noon = 12 + tz - lon / 15 - eq / 60;
+    var eq = 229.18 * (0.000075 + 0.001868*Math.cos(gamma) - 0.032077*Math.sin(gamma)
+      - 0.014615*Math.cos(2*gamma) - 0.040849*Math.sin(2*gamma));
+    var dec = 0.006918 - 0.399912*Math.cos(gamma) + 0.070257*Math.sin(gamma)
+      - 0.006758*Math.cos(2*gamma) + 0.000907*Math.sin(2*gamma)
+      - 0.002697*Math.cos(3*gamma) + 0.00148*Math.sin(3*gamma);
+    var lat = loc.lat * Math.PI / 180;
+    var tz = -date.getTimezoneOffset() / 60;
+    var noon = 12 + tz - loc.lon / 15 - eq / 60;
     function hourAngle(altitude) {
       var alt = altitude * Math.PI / 180;
-      var c = (Math.sin(alt) - Math.sin(lat)*Math.sin(dec)) / (Math.cos(lat)*Math.cos(dec));
-      c = Math.max(-1,Math.min(1,c));
-      return Math.acos(c) * 180 / Math.PI / 15;
+      var denominator = Math.cos(lat) * Math.cos(dec);
+      if (Math.abs(denominator) < 1e-12) return 0;
+      var cosine = (Math.sin(alt) - Math.sin(lat)*Math.sin(dec)) / denominator;
+      cosine = Math.max(-1,Math.min(1,cosine));
+      return Math.acos(cosine) * 180 / Math.PI / 15;
+    }
+    function ceilMinute(hours) {
+      var normalized = ((hours % 24) + 24) % 24;
+      return Math.ceil(normalized * 60 - 1e-8);
     }
     var sunrise = noon - hourAngle(-0.833);
     var sunset = noon + hourAngle(-0.833);
-    var fajr = noon - hourAngle(-18.1);
-    var isha = noon + hourAngle(-16.1);
+    var fajr = noon - hourAngle(-18.5);
     var diff = Math.abs(lat - dec);
     var asrAltitude = Math.atan(1 / (1 + Math.tan(diff))) * 180 / Math.PI;
-    return {fajr:fajr,sunrise:sunrise,dhuhr:noon+0.15,asr:noon+hourAngle(asrAltitude)-1/60,maghrib:sunset+7/60,isha:isha-1/60};
+    var asr = noon + hourAngle(asrAltitude);
+    var maghribMinutes = (ceilMinute(sunset) + 1) % 1440;
+    var ishaMinutes = (maghribMinutes + 90) % 1440;
+    return {fajr:fajr,sunrise:sunrise,dhuhr:noon,asr:asr,
+      maghrib:maghribMinutes/60,isha:ishaMinutes/60};
   }
   function format24Clock(hours) {
     hours = ((hours % 24) + 24) % 24;
@@ -224,7 +237,7 @@
     if (!rows.length) return '<div class="empty-note">يحدد التطبيق موقعك تلقائيًا عند السماح بإذن الموقع.</div><button class="outline-button full-button" type="button" data-action="locate">تحديد موقعي تلقائيًا</button>';
     return '<div class="prayer-grid">' + rows.map(function (r) {
       return '<div class="prayer-time"><small>' + r[0] + '</small><strong>' + formatClock(r[1]) + '</strong></div>';
-    }).join("") + '</div><div class="location-line"><span>مواقيت محسوبة حسب موقع الهاتف</span><button type="button" class="quiet-button" data-action="locate">تحديث الموقع</button></div>';
+    }).join("") + '</div><div class="location-line"><span>مواقيت محسوبة حسب موقع الهاتف · أم القرى</span><button type="button" class="quiet-button" data-action="locate">تحديث الموقع</button></div>';
   }
 
   function renderPeriodCard(period, title, mark, time) {
@@ -506,7 +519,7 @@
       '<option value="mixed" ' + (state.dhikrReminderType === "mixed" ? "selected" : "") + '>التبديل بينهما</option>';
     return '<div class="page-heading"><h2>الإعدادات</h2></div>' +
       '<section class="settings-panel"><h3>مواقيت الصلاة والأذان</h3>' + times +
-      '<div class="location-line"><span>حساب اليمن – طريقة صنعاء</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
+      '<div class="location-line"><span>طريقة الحساب: أم القرى · حسب إحداثيات الهاتف</span><button class="outline-button" type="button" data-action="locate">تحديث الموقع</button></div>' +
       '<div class="setting-line"><div><strong>الأذان والتنبيه للصلوات الخمس</strong><small>إشعار عند دخول الوقت، مع زر لتخطي صوت الأذان</small></div><input id="adhan-enabled" type="checkbox" ' + (state.adhanEnabled ? "checked" : "") + '></div>' +
       '<div class="setting-line"><div><strong>صوت المؤذن</strong><small>مشاري العفاسي · مدمج داخل التطبيق ويعمل دون إنترنت</small></div></div>' +
       '<button class="outline-button full-button" type="button" data-action="enable-notifications">السماح بإشعارات الصلاة</button>' +
@@ -755,7 +768,7 @@
     else {
       syncPeriodReminders();
       syncDhikrIntervalReminder();
-      if (state.dhikrReminderEnabled && window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms &&
+      if ((state.adhanEnabled || state.dhikrReminderEnabled) && window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms &&
           !window.SakinahNative.canScheduleExactPrayerAlarms() && window.SakinahNative.requestExactPrayerAlarmPermission) {
         window.SakinahNative.requestExactPrayerAlarmPermission();
       }

@@ -57,6 +57,8 @@ for (const name of ["index.html", "styles.css", "app.js"]) {
 
 const appJs = fs.readFileSync(path.join(assets, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(assets, "index.html"), "utf8");
+const manifest = fs.readFileSync(path.join(root, "app", "src", "main", "AndroidManifest.xml"), "utf8");
+const prayerTimesJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "PrayerTimes.java"), "utf8");
 for (const fn of ["renderHome", "renderAdhkar", "renderDetail", "renderTasbih", "renderStats",
                   "renderSettings", "renderAudio", "renderFocus", "syncPrayerReminders"]) {
   if (!appJs.includes("function " + fn + "(")) fail("Missing JS function: " + fn);
@@ -101,5 +103,18 @@ const prayerScheduler = fs.readFileSync(path.join(root, "app", "src", "main", "j
 if (!prayerScheduler.includes("scheduleNext(Context c,String id)") || prayerScheduler.includes("private static final int WINDOW_DAYS")) fail("Prayer scheduler must keep only the next alarm per prayer");
 const intervalReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "IntervalReminderReceiver.java"), "utf8");
 if (!intervalReceiver.includes("DhikrAudioPlaybackService")) fail("Missing bundled human voice playback service");
+
+if (manifest.includes("\\n")) fail("AndroidManifest contains a literal escaped newline");
+if (!prayerTimesJava.includes("hourAngle(-18.5") || !prayerTimesJava.includes("(maghribMinute + 90) % 1440")) fail("Android prayer calculation is not the shared Umm al-Qura configuration");
+if (!appJs.includes("hourAngle(-18.5)") || !appJs.includes("(maghribMinutes + 90) % 1440")) fail("Displayed prayer times do not match the Android alarm calculation");
+if (appJs.includes("hourAngle(-18.1)") || appJs.includes("sunset+7/60") || appJs.includes("noon+0.15")) fail("Obsolete inconsistent prayer offsets remain");
+if (appJs.includes("حساب اليمن – طريقة صنعاء")) fail("Obsolete fixed-Sanaa prayer label remains");
+const reminderReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "ReminderReceiver.java"), "utf8");
+const adhanService = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
+const dhikrService = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "DhikrAudioPlaybackService.java"), "utf8");
+if (!reminderReceiver.includes("سكينة | الأذكار والصلاة") || !reminderReceiver.includes("تذكير بعد ١٠ دقائق") || !reminderReceiver.includes("إغلاق")) fail("Arabic reminder notification labels are missing");
+if (!adhanService.includes("حان الآن موعد صلاة") || !adhanService.includes("تخطي الأذان")) fail("Arabic prayer notification text/action is missing");
+if (!dhikrService.includes("صوت الذكر") || !dhikrService.includes("تذكير بذكر الله")) fail("Arabic voice reminder notification text is missing");
+
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");
