@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
                     } catch (SecurityException ignored) { }
                 }
             }
-            if (best != null) {
+            if (best != null && System.currentTimeMillis() - best.getTime() <= 15L * 60L * 1000L) {
                 callJs("window.onNativeLocation(" + best.getLatitude() + "," + best.getLongitude() + ")");
                 return;
             }

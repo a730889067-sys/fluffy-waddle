@@ -39,12 +39,14 @@ final class PrayerAdhanScheduler {
         if (nextEnabled) scheduleAll(c); else cancelAll(c);
     }
 
-    static void restore(Context c) {
+    static void restore(Context c) { restore(c,false); }
+
+    static void restore(Context c,boolean force) {
         SharedPreferences p = prefs(c);
         if (!p.getBoolean("enabled", false)) return;
         String today = dateKey(Calendar.getInstance());
         String zone = TimeZone.getDefault().getID();
-        boolean stale = !today.equals(p.getString("scheduled_day",""))
+        boolean stale = force || !today.equals(p.getString("scheduled_day",""))
                 || !zone.equals(p.getString("scheduled_zone",""));
         long now = System.currentTimeMillis();
         for (String id : IDS) if (p.getLong("next_"+id,0L) <= now) stale = true;

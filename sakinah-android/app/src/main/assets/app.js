@@ -754,7 +754,6 @@
     if (!granted) toast("لم يتم السماح بالإشعارات. فعّلها من إعدادات الهاتف.");
     else {
       syncPeriodReminders();
-      syncPrayerReminders();
       syncDhikrIntervalReminder();
       if (state.dhikrReminderEnabled && window.SakinahNative && window.SakinahNative.canScheduleExactPrayerAlarms &&
           !window.SakinahNative.canScheduleExactPrayerAlarms() && window.SakinahNative.requestExactPrayerAlarmPermission) {

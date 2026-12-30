@@ -17,7 +17,10 @@ public class BootReceiver extends BroadcastReceiver {
             ReminderScheduler.restore(context);
             IntervalReminderScheduler.restore(context);
             FocusTimerScheduler.restore(context);
-            PrayerAdhanScheduler.restore(context);
+            boolean clockChanged = Intent.ACTION_DATE_CHANGED.equals(action)
+                    || Intent.ACTION_TIME_CHANGED.equals(action)
+                    || Intent.ACTION_TIMEZONE_CHANGED.equals(action);
+            PrayerAdhanScheduler.restore(context,clockChanged);
         }
     }
 }

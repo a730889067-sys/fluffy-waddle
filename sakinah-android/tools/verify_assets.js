@@ -56,6 +56,7 @@ for (const name of ["index.html", "styles.css", "app.js"]) {
 }
 
 const appJs = fs.readFileSync(path.join(assets, "app.js"), "utf8");
+const html = fs.readFileSync(path.join(assets, "index.html"), "utf8");
 for (const fn of ["renderHome", "renderAdhkar", "renderDetail", "renderTasbih", "renderStats",
                   "renderSettings", "renderAudio", "renderFocus", "syncPrayerReminders"]) {
   if (!appJs.includes("function " + fn + "(")) fail("Missing JS function: " + fn);
