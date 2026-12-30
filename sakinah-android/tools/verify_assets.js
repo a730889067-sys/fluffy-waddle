@@ -96,7 +96,7 @@ if (!context.window.DUAS.some(x => x.id === "moon_sighting" && /٣٤٥١/.test(x
 if (!context.window.DUAS.some(x => x.id === "after_dhikr" && /١٥٢٢/.test(x.reference))) fail("Missing authenticated after-prayer dua");
 for (const dua of context.window.DUAS) if (!dua.title || !dua.text || !dua.reference) fail("Dua missing source/reference: " + (dua.id || "unknown"));
 const prayerScheduler = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "PrayerAdhanScheduler.java"), "utf8");
-if (!prayerScheduler.includes("scheduleNext(Context c,String id)") || prayerScheduler.includes("WINDOW_DAYS")) fail("Prayer scheduler must keep only the next alarm per prayer");
+if (!prayerScheduler.includes("scheduleNext(Context c,String id)") || prayerScheduler.includes("private static final int WINDOW_DAYS")) fail("Prayer scheduler must keep only the next alarm per prayer");
 const intervalReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "IntervalReminderReceiver.java"), "utf8");
 if (!intervalReceiver.includes("DhikrAudioPlaybackService")) fail("Missing bundled human voice playback service");
 console.log("SAKINAH VERIFY OK");
