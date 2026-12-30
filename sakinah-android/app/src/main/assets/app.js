@@ -37,7 +37,7 @@
 
   var MORNING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","morning","tasbih","tahlil","morning_protection","great_dhikr"];
   var EVENING_IDS = ["kursi","muawwidhat","bismillah","asma","istidaa","tawakkul","afiyah","istighfar","evening","tasbih","tahlil","satan","great_dhikr"];
-  function save() {  function save() {
+  function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { toast("تعذر حفظ البيانات على هذا الجهاز"); }
   }
@@ -313,7 +313,6 @@
       esc(item.id) + '">◖ اقرأ هذا الذكر بصوت</button>' +
       '<small class="audio-credit-note">قراءة مباشرة دون إنترنت عند توفر صوت عربي غير متصل في الهاتف.</small>';
   }
-  function renderDetail() {
   function renderDetail() {
     var item = currentItem();
     if (!item) return renderAdhkar();

@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
                 callJs("window.onReminderError && window.onReminderError()");
             }
         }
-        @JavascriptInterface public void requestNotifications() {        @JavascriptInterface public void requestNotifications() {
+        @JavascriptInterface public void requestNotifications() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
