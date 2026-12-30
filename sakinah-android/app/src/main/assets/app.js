@@ -243,6 +243,29 @@
       '<span class="designer-credit-label">المصمم</span></div>';
   }
 
+  function renderDuas() {
+    var groups = {};
+    (window.DUAS || []).forEach(function (item) {
+      var key = item.category || "أدعية";
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+    });
+    var html = '<div class="page-heading"><h2>الأدعية</h2></div><p class="duas-intro">أدعية وأذكار ثابتة، مع بيان المصدر ودرجة الرواية عند الحاجة.</p>';
+    Object.keys(groups).forEach(function (group) {
+      html += '<section class="duas-group"><h3>' + esc(group) + '</h3>';
+      groups[group].forEach(function (item) {
+        html += '<article class="dua-card"><strong>' + esc(item.title) + '</strong>' +
+          (item.count ? '<small class="dua-count">' + esc(item.count) + '</small>' : '') +
+          '<p>' + esc(item.text).replace(/\n/g,"<br>") + '</p>' +
+          '<small class="dua-source">' + esc(item.reference || "") + '</small>' +
+          (item.note ? '<small class="dua-note">' + esc(item.note) + '</small>' : '') +
+          '</article>';
+      });
+      html += '</section>';
+    });
+    return html;
+  }
+
   function renderHome() {
     return '<section class="welcome"><span class="eyebrow">سكينة</span><div class="verse">يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا</div><div class="verse-ref">سورة الأحزاب: ٤١</div></section>' +
       '<div class="home-actions">' +
@@ -526,6 +549,7 @@
     else if (view === "detail") screen.innerHTML = renderDetail();
     else if (view === "tasbih") screen.innerHTML = renderTasbih();
     else if (view === "stats") screen.innerHTML = renderStats();
+    else if (view === "duas") screen.innerHTML = renderDuas();
     else if (view === "settings") screen.innerHTML = renderSettings();
     else screen.innerHTML = renderHome();
     localizeVisibleDigits(screen);
@@ -582,7 +606,6 @@
     save();
     if (state.morningReminder || state.eveningReminder) askNotifications();
     syncPeriodReminders();
-    syncPrayerReminders();
     render();
     toast("تم حفظ مواعيد التنبيه");
   }

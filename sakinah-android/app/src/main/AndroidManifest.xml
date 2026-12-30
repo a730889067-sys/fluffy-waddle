@@ -53,6 +53,10 @@
             </intent-filter>
         </receiver>
         <service
+            android:name=".DhikrAudioPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
             android:name=".AdhanPlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />

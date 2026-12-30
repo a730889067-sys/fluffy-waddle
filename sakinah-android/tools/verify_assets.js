@@ -83,9 +83,18 @@ const speechJava = fs.readFileSync(path.join(root, "app", "src", "main", "java",
 if (!speechJava.includes("isNetworkConnectionRequired") || !speechJava.includes("findOfflineArabicVoice")) fail("Adhkar speech must select an offline Arabic voice");
 if (!appJs.includes("readerSessions") || !appJs.includes("persistReaderSession")) fail("Missing saved reader position");
 if (!appJs.includes('data-action="skip-adhan"')) fail("Missing in-app Adhan skip control");
+const audioService = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "DhikrAudioPlaybackService.java"), "utf8");
+if (!audioService.includes("R.raw.salawat") || !audioService.includes("R.raw.tasbih")) fail("Missing bundled salawat/tasbih voice assets");
 const serviceJava = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanPlaybackService.java"), "utf8");
 const stopReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "AdhanStopReceiver.java"), "utf8");
 if (!serviceJava.includes("تخطي الأذان") || !stopReceiver.includes("stopService")) fail("Missing notification skip action");
 if (!appJs.includes("syncPrayerReminders") || !appJs.includes("requestNotifications") || !appJs.includes('data-action="enable-notifications"')) fail("Missing prayer-time notification wiring");
+if (!appJs.includes('view === "duas"') || !html.includes('data-nav="duas"') || !appJs.includes("function renderDuas(")) fail("Missing duas section and navigation");
+if (!Array.isArray(context.window.DUAS) || context.window.DUAS.length < 6) fail("Missing verified dua collection");
+for (const dua of context.window.DUAS) if (!dua.title || !dua.text || !dua.reference) fail("Dua missing source/reference: " + (dua.id || "unknown"));
+const prayerScheduler = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "PrayerAdhanScheduler.java"), "utf8");
+if (!prayerScheduler.includes("scheduleNext(Context c,String id)") || prayerScheduler.includes("WINDOW_DAYS")) fail("Prayer scheduler must keep only the next alarm per prayer");
+const intervalReceiver = fs.readFileSync(path.join(root, "app", "src", "main", "java", "com", "sakinah", "app", "IntervalReminderReceiver.java"), "utf8");
+if (!intervalReceiver.includes("DhikrAudioPlaybackService")) fail("Missing bundled human voice playback service");
 console.log("SAKINAH VERIFY OK");
 console.log("Sections: " + SECTIONS.length + " | Dhikr entries: " + ADHKAR.length + " | Bedtime entries: " + sleepItems.length + " | Offline wallpapers: 4");

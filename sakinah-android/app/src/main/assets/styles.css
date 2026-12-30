@@ -11,7 +11,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
 .header-back{font-size:27px;line-height:1;flex:0 0 39px}.header-back[hidden]{display:none}
 .date-strip{height:38px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line)}
 #screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:15px 16px calc(16px + env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.bottom-nav{height:66px;min-height:66px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav{height:66px;min-height:66px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
 .bottom-nav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.bottom-nav button span{font-size:21px}.bottom-nav button small{font-size:10px}.bottom-nav button.active{color:var(--gold)}
 body.reader-mode #screen{overflow-y:auto;overflow-x:hidden;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}body.reader-mode .date-strip,body.reader-mode .bottom-nav{display:none}body.reader-mode .topbar{height:52px;min-height:52px}
 .welcome{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:20px 17px;margin-bottom:14px}.eyebrow{font-size:10px;color:var(--gold);font-weight:700}
@@ -92,3 +92,12 @@ body.reader-mode .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
 .reader-audio-controls small,.audio-credit-note{color:var(--muted);font-size:10px;line-height:1.7}
 .audio-credit-copy{color:var(--ink);font-size:11px;line-height:1.8;margin:6px 0}
 .audio-credit-note{display:block;margin-top:8px}
+
+.duas-intro{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.7}
+.duas-group{margin:0 0 15px}
+.duas-group h3{font-size:13px;color:var(--gold);margin:0 0 8px}
+.dua-card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:13px;margin:0 0 8px}
+.dua-card>strong{display:block;font-size:13px}
+.dua-card p{font-family:serif;font-size:19px;line-height:2;text-align:center;margin:12px 0;color:var(--ink);white-space:pre-wrap}
+.dua-count,.dua-source,.dua-note{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:5px}
+.dua-note{color:var(--gold)}

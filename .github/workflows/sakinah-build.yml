@@ -65,6 +65,17 @@ jobs:
           fi
           file sakinah-android/app/src/main/res/raw/adhan.mp3
 
+      - name: Download licensed human dhikr voice clips
+        working-directory: sakinah-android
+        run: python tools/download_dhikr_audio.py
+
+      - name: Verify dhikr voice assets
+        run: |
+          test "$(stat -c%s sakinah-android/app/src/main/res/raw/salawat.mp3)" -gt 3000
+          test "$(stat -c%s sakinah-android/app/src/main/res/raw/tasbih.mp3)" -gt 3000
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 sakinah-android/app/src/main/res/raw/salawat.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 sakinah-android/app/src/main/res/raw/tasbih.mp3
+
       - name: Build debug APK
         working-directory: sakinah-android
         run: gradle :app:assembleDebug --no-daemon
@@ -83,12 +94,12 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.6.apk
+          cp sakinah-android/app/build/outputs/apk/debug/app-debug.apk dist/sakinah-1.4.7.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sakinah-v1.4.6-apk
+          name: sakinah-v1.4.7-apk
           path: dist/sakinah-1.4.6.apk
           if-no-files-found: error
           retention-days: 1
@@ -97,11 +108,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="sakinah-v1.4.6"
+          tag="sakinah-v1.4.7"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" dist/sakinah-1.4.6.apk \
-              --title "سكينة 1.4.6" \
-              --notes "إصدار سكينة 1.4.6: قراءة الأذكار بصوت عربي محلي دون إنترنت عند توفره، ونطق التذكير الدوري بالتسبيح والصلاة على النبي ﷺ. إزالة تشغيل الصوت عبر الشبكة ولوحة الترخيص وزر واتساب."
+              --title "سكينة 1.4.7" \
+              --notes "إصدار سكينة 1.4.7: إصلاح جدولة مواقيت الصلاة وتقليل عدد المنبهات، وإضافة قسم الأدعية، وتشغيل تذكير التسبيح والصلاة على النبي بصوت بشري مرخّص دون اتصال بعد تثبيت ملفات الصوت داخل التطبيق."
           else
             gh release upload "$tag" dist/sakinah-1.4.6.apk --clobber
           fi
