@@ -23,6 +23,9 @@ import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -38,6 +41,9 @@ import java.util.Calendar;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private TextToSpeech dhikrTts;
+    private volatile boolean offlineArabicSpeechReady = false;
+    private String currentDhikrSpeech = "";
     private String pendingBackup = null;
     private String pendingExport = null;
     private static final int SAVE_EXPORT = 45;
@@ -48,6 +54,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        initializeOfflineDhikrSpeech();
         getWindow().setStatusBarColor(android.graphics.Color.rgb(7,18,37));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(7,18,37));
         webView = new WebView(this);
@@ -65,6 +72,43 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new SakinahBridge(), "SakinahNative");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void initializeOfflineDhikrSpeech() {
+        try {
+            dhikrTts = new TextToSpeech(getApplicationContext(), status -> {
+                boolean ready = false;
+                try {
+                    if (status == TextToSpeech.SUCCESS && dhikrTts != null) {
+                        Voice voice = DhikrSpeech.findOfflineArabicVoice(dhikrTts);
+                        if (voice != null && dhikrTts.setVoice(voice) == TextToSpeech.SUCCESS) {
+                            dhikrTts.setSpeechRate(0.90f);
+                            dhikrTts.setPitch(1.0f);
+                            ready = true;
+                        }
+                    }
+                } catch (Exception ignored) { }
+                offlineArabicSpeechReady = ready;
+                if (ready && dhikrTts != null) {
+                    dhikrTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) {
+                            callJs("window.onSpeechState && window.onSpeechState(true)");
+                        }
+                        @Override public void onDone(String utteranceId) {
+                            currentDhikrSpeech = "";
+                            callJs("window.onSpeechState && window.onSpeechState(false)");
+                        }
+                        @Override public void onError(String utteranceId) {
+                            currentDhikrSpeech = "";
+                            callJs("window.onSpeechUnavailable && window.onSpeechUnavailable()");
+                        }
+                    });
+                }
+                callJs("window.onSpeechEngineReady && window.onSpeechEngineReady(" + ready + ")");
+            });
+        } catch (Exception e) {
+            offlineArabicSpeechReady = false;
+        }
     }
 
     private void callJs(String script) {
@@ -160,12 +204,53 @@ public class MainActivity extends Activity {
         IntervalReminderScheduler.restore(this);
     }
 
+    @Override protected void onDestroy() {
+        if (dhikrTts != null) {
+            try { dhikrTts.stop(); dhikrTts.shutdown(); } catch (Exception ignored) { }
+            dhikrTts = null;
+        }
+        offlineArabicSpeechReady = false;
+        super.onDestroy();
+    }
+
     @Override public void onBackPressed() {
         if (webView != null) callJs("window.handleBack && window.handleBack()");
         else super.onBackPressed();
     }
 
     public class SakinahBridge {
+        @JavascriptInterface public boolean isOfflineArabicSpeechReady() {
+            return offlineArabicSpeechReady && dhikrTts != null;
+        }
+        @JavascriptInterface public void speakDhikr(String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            runOnUiThread(() -> {
+                if (!offlineArabicSpeechReady || dhikrTts == null) {
+                    callJs("window.onSpeechUnavailable && window.onSpeechUnavailable()");
+                    return;
+                }
+                String value = text.trim();
+                try {
+                    if (dhikrTts.isSpeaking() && value.equals(currentDhikrSpeech)) {
+                        dhikrTts.stop();
+                        currentDhikrSpeech = "";
+                        callJs("window.onSpeechState && window.onSpeechState(false)");
+                        return;
+                    }
+                    dhikrTts.stop();
+                    currentDhikrSpeech = value;
+                    int result = dhikrTts.speak(value, TextToSpeech.QUEUE_FLUSH, null,
+                            "sakinah-dhikr-" + android.os.SystemClock.elapsedRealtime());
+                    if (result != TextToSpeech.SUCCESS) {
+                        currentDhikrSpeech = "";
+                        callJs("window.onSpeechUnavailable && window.onSpeechUnavailable()");
+                    }
+                } catch (Exception e) {
+                    currentDhikrSpeech = "";
+                    callJs("window.onSpeechUnavailable && window.onSpeechUnavailable()");
+                }
+            });
+        }
         @JavascriptInterface public boolean hasAdhanAudio() { return true; }
         @JavascriptInterface public void playAdhanTest() {
             Intent intent = new Intent(MainActivity.this, AdhanPlaybackService.class).setAction(AdhanPlaybackService.ACTION_PLAY);
@@ -200,27 +285,7 @@ public class MainActivity extends Activity {
                 callJs("window.onReminderError && window.onReminderError()");
             }
         }
-        @JavascriptInterface public void openExternalUrl(String url) {
-            runOnUiThread(() -> {
-                try {
-                    if (url == null || !(url.equals("https://opendua.org/licence/audio") || url.equals("https://creativecommons.org/licenses/by/4.0/"))) return;
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر فتح صفحة الترخيص", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-        @JavascriptInterface public void openWhatsAppSupport() {
-            runOnUiThread(() -> {
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/967730889067"));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر فتح واتساب", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-        @JavascriptInterface public void requestNotifications() {
+        @JavascriptInterface public void requestNotifications() {        @JavascriptInterface public void requestNotifications() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);

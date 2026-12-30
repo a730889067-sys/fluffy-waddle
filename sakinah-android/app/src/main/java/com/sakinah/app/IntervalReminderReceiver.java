@@ -8,7 +8,6 @@ public class IntervalReminderReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         if (!IntervalReminderScheduler.isEnabled(context)) return;
         String body = IntervalReminderScheduler.nextBody(context);
-        boolean sound = IntervalReminderScheduler.soundEnabled(context);
         boolean vibration = IntervalReminderScheduler.vibrationEnabled(context);
         IntervalReminderScheduler.scheduleNext(context);
 
@@ -17,8 +16,12 @@ public class IntervalReminderReceiver extends BroadcastReceiver {
         notification.putExtra("notificationId", 9361);
         notification.putExtra("title", "تذكير بذكر الله");
         notification.putExtra("body", body);
-        notification.putExtra("sound", sound);
+        notification.putExtra("sound", false);
         notification.putExtra("vibration", vibration);
         context.sendBroadcast(notification);
+        if (!ReminderReceiver.isQuietNow(context)) {
+            BroadcastReceiver.PendingResult pendingResult = goAsync();
+            DhikrSpeech.speakFromReceiver(context, body, pendingResult);
+        }
     }
 }

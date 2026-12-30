@@ -115,7 +115,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         manager.notify(id, notification);
     }
 
-    private boolean isQuietNow(Context context) {
+    static boolean isQuietNow(Context context) {
         android.content.SharedPreferences p = ReminderScheduler.prefs(context);
         if (!p.getBoolean("quiet_enabled", false)) return false;
         String start = p.getString("quiet_start", "22:00");
@@ -129,7 +129,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         return from < to ? now >= from && now < to : now >= from || now < to;
     }
 
-    private int parsePart(String time, int part) {
+    private static int parsePart(String time, int part) {
         try { return Integer.parseInt(time.split(":")[part]); }
         catch (Exception e) { return part == 0 ? 22 : 0; }
     }

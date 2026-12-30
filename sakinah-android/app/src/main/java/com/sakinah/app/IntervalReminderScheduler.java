@@ -89,7 +89,9 @@ public final class IntervalReminderScheduler {
             useSalawat = next == 1;
             p.edit().putInt(KEY_MIXED_NEXT, useSalawat ? 0 : 1).apply();
         }
-        return useSalawat ? "اللهم صل وسلم على نبينا محمد ﷺ" : "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ";
+        return useSalawat
+                ? "صَلِّ عَلَى النَّبِيِّ. اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ."
+                : "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.";
     }
 
     private static void scheduleAt(Context context, long atMillis) {
@@ -100,8 +102,17 @@ public final class IntervalReminderScheduler {
         prefs(context).edit().putLong(KEY_NEXT_AT, atMillis).apply();
         alarms.cancel(pending);
         try {
-            if (Build.VERSION.SDK_INT >= 23) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
-            else alarms.set(AlarmManager.RTC_WAKEUP, atMillis, pending);
+            if (Build.VERSION.SDK_INT >= 23) {
+                if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+                    try {
+                        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
+                        return;
+                    } catch (SecurityException ignored) { }
+                }
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending);
+            } else {
+                alarms.setExact(AlarmManager.RTC_WAKEUP, atMillis, pending);
+            }
         } catch (Exception ignored) { }
     }
 
