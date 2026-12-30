@@ -14,7 +14,7 @@ for name, page in ASSETS.items():
     req = urllib.request.Request(page, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=45) as response:
         source = html.unescape(response.read().decode("utf-8", "replace")).replace("\\/", "/")
-    matches = re.findall(r'https://cdn\.pixabay\.com/audio/[^"<> ]+?\.mp3(?:\\?[^"<> ]*)?', source)
+    matches = re.findall(r'https://cdn\.pixabay\.com/audio/[^"<> ]+?\.mp3', source)
     matches = list(dict.fromkeys(matches))
     if not matches:
         raise SystemExit("Could not locate the Pixabay MP3 for " + name)
