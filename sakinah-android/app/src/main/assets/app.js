@@ -504,7 +504,7 @@
       '<div class="setting-line"><strong>نوع الذكر</strong><select id="dhikr-reminder-type">' + reminderTypeChoices + '</select></div>' +
       '<div class="setting-line"><div><strong>الاهتزاز</strong></div><input id="dhikr-reminder-vibration" type="checkbox" ' + (state.dhikrReminderVibration ? "checked" : "") + '></div>' +
       '<small class="audio-credit-note">سينطق التطبيق الذكر في كل موعد بالصوت العربي غير المتصل المثبت على الهاتف.</small></section>' +
-      '<div class="note">      '<div class="note">تُجهّز مواعيد الأذان والتذكيرات للأيام الثلاثين القادمة وتُحدّث تلقائيًا. للسماح بالتنبيه في الخلفية، لا تقيّد تشغيل سكينة من إعدادات البطارية.</div>' + designerCredit();
+      '<div class="note">تُجهّز مواعيد الأذان والتذكيرات للأيام الثلاثين القادمة وتُحدّث تلقائيًا. للسماح بالتنبيه في الخلفية، لا تقيّد تشغيل سكينة من إعدادات البطارية.</div>' + designerCredit();
   }
 
   function renderAudio() { return ""; }
