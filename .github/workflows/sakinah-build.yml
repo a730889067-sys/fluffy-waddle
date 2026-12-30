@@ -100,7 +100,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sakinah-v1.4.7-apk
-          path: dist/sakinah-1.4.6.apk
+          path: dist/sakinah-1.4.7.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -110,9 +110,9 @@ jobs:
         run: |
           tag="sakinah-v1.4.7"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" dist/sakinah-1.4.6.apk \
+            gh release create "$tag" dist/sakinah-1.4.7.apk \
               --title "سكينة 1.4.7" \
               --notes "إصدار سكينة 1.4.7: إصلاح جدولة مواقيت الصلاة وتقليل عدد المنبهات، وإضافة قسم الأدعية، وتشغيل تذكير التسبيح والصلاة على النبي بصوت بشري مرخّص دون اتصال بعد تثبيت ملفات الصوت داخل التطبيق."
           else
-            gh release upload "$tag" dist/sakinah-1.4.6.apk --clobber
+            gh release upload "$tag" dist/sakinah-1.4.7.apk --clobber
           fi
