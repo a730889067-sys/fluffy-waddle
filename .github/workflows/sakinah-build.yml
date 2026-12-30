@@ -1,5 +1,5 @@
 name: Sakinah Android APK
-# 1.4.8 verified prayer-time and audio validation pipeline
+# 1.4.8 verified prayer-time, audio, side-by-side install, and local backup pipeline
 
 on:
   push:
